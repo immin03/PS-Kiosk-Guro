@@ -20,8 +20,8 @@ export function canWebGL() {
 const CSS = `
 .ph{display:flex;flex-direction:column;align-items:center;padding:48px 24px 32px;text-align:center}
 .ph-qr{padding:16px;border-radius:20px;background:#fff;border:1px solid ${LINE}}
-.ph h2{margin:28px 0 0;font-size:24px;font-weight:600;line-height:1.35;color:${INK};word-break:keep-all}
-.ph p{margin:8px 0 0;font-size:16px;line-height:1.6;color:${SUB};word-break:keep-all}
+.ph h2{margin:28px 0 0;font-size:24px;font-weight:600;line-height:1.35;color:${INK};word-break:keep-all;text-wrap:balance}
+.ph p{margin:8px 0 0;font-size:16px;line-height:1.6;color:${SUB};word-break:keep-all;text-wrap:balance}
 .ph-out{margin-top:28px;height:56px;min-width:200px;padding:0 28px;border-radius:14px;border:1px solid ${LINE};background:#fff;color:${INK};font-size:17px;font-weight:600;cursor:pointer}
 `;
 
@@ -33,7 +33,7 @@ export default function PhoneHandoff({ url, name, onExit }) {
       <style>{CSS}</style>
       <div className="ph-qr"><Qr text={url} size={240} /></div>
       <h2>{topic(name)}<br />휴대폰에서 열어 주세요</h2>
-      <p>이 화면은 3D 를 지원하지 않아요.<br />휴대폰 카메라로 QR 을 찍으면 바로 열려요.</p>
+      <p>이 기기에서는 3D 화면이 열리지 않아요.<br />휴대폰 카메라로 QR을 찍으면 바로 열려요.</p>
       {onExit && <button type="button" className="ph-out" onClick={onExit}>나가기</button>}
     </div>
   );
