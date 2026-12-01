@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { INK, SUB, LINE, SOFT, MINT } from "../ui.jsx";
-import { stampsFor, STAMP_MAX, STAMP_EVERY, SHIELD_AFTER, SPEED_EVERY, RANDOM_DIR_AT } from "./cut.js";
+import { stampsFor, STAMP_MAX, STAMP_EVERY } from "./cut.js";
 import pamiHi from "./pami-hi.webp";
 import pamiPeek from "./pami-peek.webp";
 import ScoreSave from "../arcade/ScoreSave.jsx";
@@ -22,6 +22,7 @@ const CSS = `
 /* 안내 카드 — 파미빵 타이쿤과 한 꼴: 판 한가운데 · 화면 높이 안 · 파미는 카드 안에(2026-11-27) */
 .pb-card{z-index:4;position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);max-width:480px;margin:0 auto;max-height:calc(100% - 24px);overflow-y:auto;box-sizing:border-box;background:#fff;border-radius:20px;padding:16px 18px 16px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 .pb-card .pb-pami{display:block;width:60px!important;max-width:none!important;height:auto;margin:0 auto 4px}
+.pb-foot{font-size:13px!important}
 .pb-rules{margin:12px 0 0;padding:12px 0 0;border-top:1px solid ${LINE};display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;text-align:left}
 .pb-rules div{display:flex;gap:10px;align-items:flex-start}
 .pb-card .pb-rules p{margin:0}
@@ -120,13 +121,9 @@ export default function PamiTopGame({ onExit }) {
           <div className="pb-card">
             <img className="pb-pami" src={pamiHi} alt="" />
             <h2>파미탑</h2>
-            <p>움직이는 파미가 아래 파미와 겹칠 때 화면을 누르세요.<br />어긋난 만큼 잘려요. {STAMP_EVERY}층마다 스탬프 하나!</p>
-            <div className="pb-rules">
-              <div><i style={{ fontSize: 20 }}>+</i><p><b>퍼펙트</b><span>이어 맞출수록 점수 더</span></p></div>
-              <div><i><svg width="16" height="18" viewBox="0 0 18 20" aria-hidden="true"><path d="M9 1 L17 4 V10 C17 14.5 13.5 17.8 9 19 C4.5 17.8 1 14.5 1 10 V4 Z" fill="#A7E4DD" stroke={INK} strokeWidth="1.6" /></svg></i><p><b>실드</b><span>{SHIELD_AFTER}연속이면 한 번 버텨요</span></p></div>
-              <div><i>{SPEED_EVERY}층</i><p><b>점점 빨라져요</b><span>{SPEED_EVERY}층마다 한 단계씩</span></p></div>
-              <div><i>{RANDOM_DIR_AT}층</i><p><b>방향이 바뀌어요</b><span>나오는 쪽이 무작위</span></p></div>
-            </div>
+            {/* 첫 화면은 할 일만(2026-12-01 사용자 「너무 복잡」) — 실드 · 빨라짐 · 방향 바뀜은 게임 중 화면에 뜬다 */}
+            <p>움직이는 파미가 아래 파미와 겹칠 때 눌러요.<br />어긋난 만큼 잘려요.</p>
+            <p className="pb-foot">{STAMP_EVERY}층마다 스탬프 하나</p>
             <div className="pb-btns"><button type="button" className="pb-btn main" onClick={start}>시작하기</button></div>
           </div>
         )}
