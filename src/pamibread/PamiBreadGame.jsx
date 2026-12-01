@@ -90,7 +90,7 @@ const CSS = `
 .pt-stamps i.on{background:${MINT};border-color:${MINT}}
 `;
 
-const TOAST = { wait: "아직 덜 익었어요", full: "쟁반이 꽉 찼어요. 손님에게 먼저 건네요", short: "쟁반에 빵이 모자라요", burn: `앗, 탔어요! 재료비 ${BURN_COST}원`, leave: "손님이 기다리다 갔어요. 하트 하나 잃었어요", heat: "불이 세졌어요! 더 빨리 익어요" };
+const TOAST = { wait: "아직 덜 익었어요", full: "쟁반이 꽉 찼어요. 손님에게 먼저 건네요", short: "쟁반에 빵이 모자라요", burn: `앗, 탔어요! 재료비 ${BURN_COST}원`, leave: "손님이 기다리다 갔어요. 하트 하나 잃었어요", heat: "불이 세졌어요! 빨리 익고 금방 타요" };
 
 function Heart({ on }) {
   return <svg width="22" height="20" viewBox="0 0 22 20" aria-hidden="true"><path d="M11 19 C4 13.5 1 10 1 6.2 1 3.2 3.4 1 6.2 1 8.3 1 10 2.3 11 4 12 2.3 13.7 1 15.8 1 18.6 1 21 3.2 21 6.2 21 10 18 13.5 11 19Z" fill={on ? "#FF7A6B" : "rgba(255,255,255,.18)"} /></svg>;
