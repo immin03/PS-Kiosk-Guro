@@ -77,6 +77,7 @@ const CSS = `
 .pt-sum div{display:flex;flex-direction:column;gap:2px}
 .pt-sum span{font-size:13px;color:${SUB}}
 .pt-sum strong{font-size:22px;font-weight:600;color:${INK}}
+.pt-score{display:block;margin:6px 0 0;font-size:32px;font-weight:600;color:${INK};font-variant-numeric:tabular-nums}
 .pt-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
 .pt-btn{flex:1;height:52px;border-radius:14px;font-size:17px;font-weight:600;cursor:pointer;border:1px solid ${LINE};background:#fff;color:${INK}}
 .pt-btn.main{border:none;background:${MINT};color:#fff}
@@ -84,7 +85,7 @@ const CSS = `
 .pt-stampbox{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#F2F5F5}
 .pt-stampbox b{display:block;font-size:15px;font-weight:600;color:${INK}}
 .pt-card .pt-stampbox p{margin:6px 0 0;font-size:13px}
-.pt-stamps{display:flex;gap:8px;justify-content:center;margin:8px 0 0}
+.pt-stamps{display:flex;gap:8px;justify-content:center;margin:12px 0 0}
 .pt-stamps i{width:30px;height:30px;border-radius:50%;background:${SOFT};border:2px solid ${LINE}}
 .pt-stamps i.on{background:${MINT};border-color:${MINT}}
 `;
@@ -231,18 +232,12 @@ export default function PamiBreadGame({ onExit, tabBar = 64 }) {
           <div className="pt-card">
             <img className="pt-pami" src={pamiHi} alt="" />
             <h2>{g.end === "hearts" ? "손님을 세 번 놓쳤어요" : `${g.sold}개 팔았어요`}</h2>
-            <div className="pt-sum">
-              <div><span>점수(매출)</span><strong>{won(g.money)}</strong></div>
-              <div><span>잘 구운 빵</span><strong>{g.perfectSold}개</strong></div>
-              <div><span>최고 연속</span><strong>{g.bestCombo}</strong></div>
+            {/* 결과는 점수 하나 · 스탬프 한 줄(2026-12-01 사용자 「결과 카드도 단순하게」) — 잘 구운 빵 · 최고 연속 · 스탬프 판은 뺌 */}
+            <strong className="pt-score">{won(g.money)}</strong>
+            <div className="pt-stamps" aria-label={`스탬프 ${stamps} / ${STAMP_MAX}`}>
+              {Array.from({ length: STAMP_MAX }, (_, i) => <i key={i} className={i < stamps ? "on" : ""} />)}
             </div>
-            <div className="pt-stampbox">
-              <b>{stamps > 0 ? `스탬프 ${stamps}개 받았어요` : "아직 스탬프가 없어요"}</b>
-              <div className="pt-stamps" aria-label={`스탬프 ${stamps} / ${STAMP_MAX}`}>
-                {Array.from({ length: STAMP_MAX }, (_, i) => <i key={i} className={i < stamps ? "on" : ""} />)}
-              </div>
-              <p>{stamps > 0 ? "이 화면을 직원에게 보여 주면 봉투 겉에 찍어 드려요." : `매출 ${won(STAMP_WON)}마다 하나씩 받아요.`}</p>
-            </div>
+            <p className="pt-foot">{stamps > 0 ? `스탬프 ${stamps}개, 직원에게 보여 주세요` : `매출 ${won(STAMP_WON)}부터 스탬프를 받아요`}</p>
             <ScoreSave game="tycoon" score={g.money} detail={{ sold: g.sold, perfect: g.perfectSold, combo: g.bestCombo }} />
             <div className="pt-btns">
               <button type="button" className="pt-btn" onClick={onExit}>나가기</button>

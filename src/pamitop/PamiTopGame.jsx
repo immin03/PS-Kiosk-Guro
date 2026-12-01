@@ -37,7 +37,7 @@ const CSS = `
 .pb-stampbox{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#F2F5F5}
 .pb-stampbox b{display:block;font-size:15px;font-weight:600;color:${INK}}
 .pb-card .pb-stampbox p{margin:6px 0 0;font-size:13px}
-.pb-stamps{display:flex;gap:8px;justify-content:center;margin:8px 0 0}
+.pb-stamps{display:flex;gap:8px;justify-content:center;margin:12px 0 0}
 .pb-stamps i{width:30px;height:30px;border-radius:50%;background:${SOFT};border:2px solid ${LINE}}
 .pb-stamps i.on{background:${MINT};border-color:${MINT}}
 .pb-shield{z-index:2;position:absolute;left:16px;top:18px;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;font-weight:600;pointer-events:none}
@@ -46,6 +46,7 @@ const CSS = `
 .pb-sum div{display:flex;flex-direction:column;gap:2px}
 .pb-sum span{font-size:13px;color:${SUB}}
 .pb-sum strong{font-size:22px;font-weight:600;color:${INK}}
+.pb-score{display:block;margin:6px 0 0;font-size:32px;font-weight:600;color:${INK};font-variant-numeric:tabular-nums}
 `;
 
 export default function PamiTopGame({ onExit }) {
@@ -132,17 +133,12 @@ export default function PamiTopGame({ onExit }) {
           <div className="pb-card">
             <img className="pb-pami" src={pamiHi} alt="" />
             <h2>{score}층 쌓았어요</h2>
-            <div className="pb-sum">
-              <div><span>점수</span><strong>{points}</strong></div>
-              <div><span>층</span><strong>{score}</strong></div>
+            {/* 결과는 점수 하나 · 스탬프 한 줄(2026-12-01 사용자 「결과 카드도 단순하게」) */}
+            <strong className="pb-score">{points}점</strong>
+            <div className="pb-stamps" aria-label={`스탬프 ${stamps} / ${STAMP_MAX}`}>
+              {Array.from({ length: STAMP_MAX }, (_, i) => <i key={i} className={i < stamps ? "on" : ""} />)}
             </div>
-            <div className="pb-stampbox">
-              <b>{stamps > 0 ? `스탬프 ${stamps}개 받았어요` : "아직 스탬프가 없어요"}</b>
-              <div className="pb-stamps" aria-label={`스탬프 ${stamps} / ${STAMP_MAX}`}>
-                {Array.from({ length: STAMP_MAX }, (_, i) => <i key={i} className={i < stamps ? "on" : ""} />)}
-              </div>
-              <p>{stamps > 0 ? "이 화면을 직원에게 보여 주면 봉투 겉에 찍어 드려요." : `${STAMP_EVERY}층마다 하나씩 받아요.`}</p>
-            </div>
+            <p className="pb-foot">{stamps > 0 ? `스탬프 ${stamps}개, 직원에게 보여 주세요` : `${STAMP_EVERY}층부터 스탬프를 받아요`}</p>
             <ScoreSave game="pamitop" score={points} detail={{ floors: score }} />
             <div className="pb-btns">
               <button type="button" className="pb-btn" onClick={onExit}>나가기</button>
