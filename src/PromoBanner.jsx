@@ -31,6 +31,16 @@ export function applyFeed(list, feed, store = STORE) {
       if (/^\d{4}-\d{2}$/.test(from)) { if (!to) to = from + "-31"; from = from + "-01"; }
       if (from) { q.from = from; q.to = to || null; }
     }
+    /* 상세 페이지 글(PS-OS 프칼 정보 탭 「상세 페이지」 에서 고친 것) — 내용 · 좋은 점 · 위치 · 유의사항을 그 자리에서 덮는다(2026-12-01).
+       사진 · 상품 · 사은품은 동기화 때 정해진 그대로 */
+    if (o.page && q.page) {
+      const g = o.page, pg = { ...q.page };
+      if (Array.isArray(g.offer)) pg.offer = g.offer;
+      if (Array.isArray(g.points)) pg.points = g.points;
+      if (g.where) pg.where = Array.isArray(g.where) ? g.where[0] || null : g.where;
+      if (Array.isArray(g.notes)) pg.notes = (pg.baseNotes || []).concat(g.notes.map((n) => (typeof n === "string" ? n : n && n.t)).filter(Boolean));
+      q.page = pg;
+    }
     return [q];
   });
 }
