@@ -49,6 +49,9 @@ const CSS = `
 .pt-tray{flex:1;display:flex;flex-direction:column;align-items:flex-end;gap:4px;color:#fff}
 .pt-tray small{font-size:12px;opacity:.7}
 .pt-tray div{display:flex;gap:10px;font-size:17px;font-weight:600}
+.pt-tray span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+/* 폰 폭 — 「팔 0」 이 두 줄로 꺾였다(2026-12-01). 속 칩 · 쟁반 글자를 한 단계 줄여 한 줄에 */
+@media (max-width:420px){.pt-bottom{gap:8px;padding:0 12px 6px}.pt-chip{padding:0 12px;font-size:16px;gap:6px}.pt-tray div{gap:8px;font-size:15px}.pt-tray .pt-bread{width:20px;height:16px}}
 .pt-bread{display:inline-block;position:relative;width:24px;height:19px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FAD99A,#D9984D);vertical-align:middle}
 .pt-bread:before,.pt-bread:after{content:"";position:absolute;top:-4px;width:10px;height:10px;border-radius:50%;background:#E3A85C}
 .pt-bread:before{left:0}.pt-bread:after{right:0}
