@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { INK, SUB, LINE, SOFT, MINT } from "../ui.jsx";
-import { stampsFor, STAMP_MAX, STAMP_EVERY } from "./cut.js";
+import { stampsFor, STAMP_MAX, STAMP_EVERY, SPEED_EVERY, RANDOM_DIR_AT } from "./cut.js";
 import pamiHi from "./pami-hi.webp";
 import pamiPeek from "./pami-peek.webp";
 import ScoreSave from "../arcade/ScoreSave.jsx";
@@ -14,6 +14,8 @@ const CSS = `
 .pb-hud b{display:block;font-size:64px;font-weight:600;line-height:1;text-shadow:0 4px 18px rgba(0,0,0,.25)}
 .pb-hud span{display:block;margin-top:8px;font-size:15px;opacity:.85}
 .pb-pop{z-index:2;position:absolute;left:0;right:0;top:132px;text-align:center;font-size:28px;text-shadow:0 2px 12px rgba(0,0,0,.3);font-weight:600;color:#A7E4DD;pointer-events:none;animation:pbPop .7s ease-out forwards}
+.pb-note{z-index:2;position:absolute;left:50%;top:184px;transform:translateX(-50%);padding:8px 16px;border-radius:20px;background:rgba(20,20,20,.7);color:#fff;font-size:16px;font-weight:600;white-space:nowrap;pointer-events:none;animation:pbNote 1.8s forwards}
+@keyframes pbNote{0%{opacity:0;transform:translate(-50%,6px)}12%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 @keyframes pbPop{0%{transform:scale(.6);opacity:0}25%{transform:scale(1.15);opacity:1}100%{transform:translateY(-24px);opacity:0}}
 .pb-peek{z-index:2;position:absolute;right:-16px;bottom:-6px;width:92px!important;max-width:none!important;height:auto;pointer-events:none;transition:transform .25s}
 .pb-peek.cheer{animation:pbCheer .5s ease-out}
@@ -57,6 +59,7 @@ export default function PamiTopGame({ onExit }) {
   const [points, setPoints] = useState(0);   // 점수(층 + 퍼펙트 연속 보너스)
   const [shield, setShield] = useState(false);
   const [pop, setPop] = useState(null);
+  const [note, setNote] = useState(null);   // 빨라짐 · 방향 바뀜 알림 — 퍼펙트 글자에 덮이지 않게 따로
   const [cheer, setCheer] = useState(0);
   const [stageH, setStageH] = useState(640);
 
@@ -79,7 +82,12 @@ export default function PamiTopGame({ onExit }) {
       if (!alive || !stageRef.current) return;
       try {
         engRef.current = new PamiStack(stageRef.current, {
-          onScore: (n, p) => { setScore(n); setPoints(p); },
+          onScore: (n, p) => {
+            setScore(n); setPoints(p);
+            /* 규칙이 바뀌는 순간 한 줄(2026-12-01 사용자 「띄워 줘」) — 첫 화면에서 규칙 칸을 뺐다 */
+            const t = n === RANDOM_DIR_AT ? "이제 양쪽에서 나와요!" : n > 0 && n % SPEED_EVERY === 0 ? "더 빨라져요!" : null;
+            if (t) setNote({ text: t, k: Date.now() });
+          },
           onPerfect: (c) => { setPop({ text: c > 1 ? `퍼펙트 ${c}연속` : "퍼펙트", k: Date.now() }); setCheer((x) => x + 1); },
           onShield: (on, why) => {
             setShield(on);
@@ -95,7 +103,7 @@ export default function PamiTopGame({ onExit }) {
     return () => { alive = false; engRef.current?.dispose(); engRef.current = null; };
   }, []);
 
-  const start = () => { setScore(0); setPoints(0); setShield(false); setPop(null); setPhase("play"); engRef.current?.start(); };
+  const start = () => { setScore(0); setPoints(0); setShield(false); setPop(null); setNote(null); setPhase("play"); engRef.current?.start(); };
   const stamps = stampsFor(score);
 
   return (
@@ -115,6 +123,7 @@ export default function PamiTopGame({ onExit }) {
           </div>
         )}
         {phase === "play" && pop && <div key={pop.k} className="pb-pop">{pop.text}</div>}
+        {phase === "play" && note && <div key={note.k} className="pb-note">{note.text}</div>}
         {phase === "play" && <img key={cheer} className={"pb-peek" + (cheer ? " cheer" : "")} src={pamiPeek} alt="" />}
 
         {phase !== "play" && <div className="pb-dim" />}   {/* 안내 카드 뒤 딤(2026-11-26 사용자 「뒤에 딤드 넣어」) */}
