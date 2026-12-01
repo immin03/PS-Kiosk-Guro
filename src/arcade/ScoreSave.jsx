@@ -19,10 +19,10 @@ export function Qr({ text, size = 112 }) {
 }
 
 const CSS = `
-.ss{display:flex;gap:14px;align-items:center;margin:14px 0 0;padding:12px;border-radius:14px;background:#F2F5F5;text-align:left}
+.ss{display:flex;gap:14px;align-items:center;margin:12px 0 0;padding:12px;border-radius:14px;background:#F2F5F5;text-align:left}
 .ss b{display:block;font-size:16px;font-weight:600;color:#2D373D}
 .ss span{display:block;margin-top:4px;font-size:14px;line-height:1.5;color:#5E6A70;word-break:keep-all}
-.ss-go{display:block;margin:14px 0 0;padding:14px 16px;border-radius:14px;background:#F2F5F5;text-align:left;text-decoration:none}
+.ss-go{display:block;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#F2F5F5;text-align:left;text-decoration:none}
 .ss-go b{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:600;color:#2D373D}
 .ss-go span{display:block;margin-top:4px;font-size:14px;line-height:1.5;color:#5E6A70;word-break:keep-all}
 `;

@@ -280,6 +280,11 @@ function TopBar({ title, onBack, isHome, lang, setLang, onStart, badge, sub, onH
 /* 75" 입구 판 안쪽(&inner=1) — OS 자판 대신 바깥 판의 화면 자판(Shell75)이 올라온다(2026-11-22).
  * 검색 칸을 누르면 바깥에 알리고, 바깥이 보내는 글자를 한글 조합으로 붙인다. */
 const INNER = new URLSearchParams(window.location.search).has("inner");
+/* 3D 월드 안 게임 칸(?view=pamibread&from=world, 2026-11-27) — 월드가 얹던 X 가 언어 칸을 덮었다. 이 화면의 뒤로 · 나가기가 월드 칸을 닫고,
+ * 아래 탭 줄은 두지 않는다(월드 밖으로 새 나가지 않게). 월드는 「ready」 를 받으면 자기 X 를 치운다 */
+const FROM_WORLD = new URLSearchParams(window.location.search).get("from") === "world" && window.parent !== window;
+const toWorld = (m) => { try { window.parent.postMessage({ psWorld: m }, "*"); } catch (e) {} };
+if (FROM_WORLD) toWorld("ready");
 const kbd = { cur: null };
 const toShell = (m) => { try { window.parent.postMessage({ psShell: true, ...m }, window.location.origin); } catch (e) {} };
 if (INNER) {
@@ -448,7 +453,7 @@ export default function KioskApp() {
     prevNavLen.current = nav.length;
   }, [nav]);
   const tabTo = (tab) => { setActiveTab(tab); setNav([{ page:tab }]); };
-  const goBack = () => { if (nav.length > 1) pop(); else if (activeTab !== "home") tabTo("home"); };
+  const goBack = () => { if (FROM_WORLD && nav.length <= 2) { toWorld("close"); return; } if (nav.length > 1) pop(); else if (activeTab !== "home") tabTo("home"); };
 
   /* 매장에 놓인 공용 단말입니다. 손님이 떠난 자리에 앞사람이 보던 화면이
      남아 있으면 다음 손님은 그 화면부터 시작하게 됩니다.
@@ -896,7 +901,7 @@ export default function KioskApp() {
       case "promo": return <PromoDetail promo={cur.promo} lang={lang} onMap={() => tabTo("map")} />;
       case "pamitop": case "pamibread":
         if (!canWebGL()) return <PhoneHandoff url={`https://kiosk.phamasquare.com/${STORE}/?view=${cur.page}`} name={PAGE_TITLES[cur.page]} onExit={goBack} />;
-        return cur.page === "pamitop" ? <PamiTopGame onExit={goBack} /> : <PamiBreadGame onExit={goBack} />;
+        return cur.page === "pamitop" ? <PamiTopGame onExit={goBack} /> : <PamiBreadGame onExit={goBack} tabBar={FROM_WORLD ? 0 : 64} />;
       case "arcade": return <Arcade onOpen={(pg) => navTo(pg)} />;
       default: return renderHome();
     }
@@ -967,7 +972,7 @@ export default function KioskApp() {
     <div style={{ /* 파마스퀘어 월드(3D)는 넓은 화면에서도 폭을 다 쓴다(2026-11-22 사용자 「이런데도 풀로」) */ maxWidth:cur.page==="world" ? "100%" : SHELL_MAX, margin:"0 auto", background:C.bgF,
       fontFamily:"Pretendard,'Pretendard Variable',-apple-system,'Noto Sans KR','Noto Sans SC',sans-serif", color:C.t1,
       /* 건강 가이드 탭은 iframe 이 화면 높이를 다 쓰므로 아래 여백을 두지 않는다 — 두면 바깥 페이지가 15px 더 밀려 머리글이 흔들렸다(2026-11-20 DID 검수) */
-      paddingBottom: cur.page === "guide" ? 0 : 64 }}>
+      paddingBottom: cur.page === "guide" || FROM_WORLD ? 0 : 64 }}>
       <TopBar title={cur.page === "promo" ? (cur.promo?.title || "") : PAGE_TITLES[cur.page]} onBack={cur.page!=="home" ? goBack : undefined} isHome={cur.page==="home"} lang={lang} setLang={setLang}
         badge={cur.page==="catDetail" ? String(cur.cat?.racks || "").split(",")[0].trim() : undefined}
         sub={cur.page==="catDetail" ? (CAT_SIGN[cur.cat?.name] || {}).en : undefined}
@@ -975,6 +980,7 @@ export default function KioskApp() {
         onHome={cur.page==="guide" ? () => setNav([{ page:"guide", path: GUIDE_PAGES.home, nonce: Date.now() }]) : undefined}/>
       <div>{renderPage()}</div>
 
+      {!FROM_WORLD && <>
       {/* 바텀 내비 — 아이콘 없이 텍스트만, 활성 탭 민트 underline(배포본 꼴 그대로). 탭에 건강 가이드만 더함(2026-11-13) */}
       <div style={{ position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)",
         width:"100%", maxWidth:cur.page==="world" ? "100%" : SHELL_MAX, background:C.wh,
@@ -1008,6 +1014,7 @@ export default function KioskApp() {
           );
         })}
       </div>
+      </>}
     </div>
     </>
   );

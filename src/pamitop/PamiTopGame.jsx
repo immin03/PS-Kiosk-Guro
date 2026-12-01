@@ -19,25 +19,29 @@ const CSS = `
 .pb-peek.cheer{animation:pbCheer .5s ease-out}
 @keyframes pbCheer{0%{transform:translateY(0)}40%{transform:translateY(-22px) rotate(-6deg)}100%{transform:translateY(0)}}
 .pb-dim{position:absolute;inset:0;z-index:3;background:rgba(6,24,28,.5)}
-.pb-card{z-index:4;position:absolute;left:20px;right:20px;bottom:20px;background:#fff;border-radius:20px;padding:22px 20px 20px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25)}
-.pb-card .pb-pami{display:block;width:84px!important;max-width:none!important;height:auto;margin:-72px auto 6px}
-.pb-rules{margin:14px 0 0;padding:14px 0 0;border-top:1px solid ${LINE};display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;text-align:left}
+/* 안내 카드 — 파미빵 타이쿤과 한 꼴: 판 한가운데 · 화면 높이 안 · 파미는 카드 안에(2026-11-27) */
+.pb-card{z-index:4;position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);max-width:480px;margin:0 auto;max-height:calc(100% - 24px);overflow-y:auto;box-sizing:border-box;background:#fff;border-radius:20px;padding:16px 18px 16px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.pb-card .pb-pami{display:block;width:60px!important;max-width:none!important;height:auto;margin:0 auto 4px}
+.pb-rules{margin:12px 0 0;padding:12px 0 0;border-top:1px solid ${LINE};display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;text-align:left}
 .pb-rules div{display:flex;gap:10px;align-items:flex-start}
 .pb-card .pb-rules p{margin:0}
-.pb-rules i{flex:none;width:34px;height:34px;border-radius:50%;background:${SOFT};display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:600;color:${INK}}
-.pb-rules b{display:block;font-size:15px;font-weight:600;color:${INK};line-height:1.35}
-.pb-rules span{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:${SUB};word-break:keep-all}
-.pb-card h2{margin:0;font-size:24px;font-weight:600;color:${INK}}
-.pb-card p{margin:8px 0 0;font-size:15px;line-height:1.6;color:${SUB};word-break:keep-all}
-.pb-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
-.pb-btn{flex:1;height:56px;border-radius:14px;font-size:17px;font-weight:600;cursor:pointer;border:1px solid ${LINE};background:#fff;color:${INK}}
+.pb-rules i{flex:none;width:30px;height:30px;border-radius:50%;background:${SOFT};display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:600;color:${INK}}
+.pb-rules b{display:block;font-size:14px;font-weight:600;color:${INK};line-height:1.35}
+.pb-rules span{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:${SUB};word-break:keep-all}
+.pb-card h2{margin:0;font-size:22px;font-weight:600;color:${INK}}
+.pb-card p{margin:6px 0 0;font-size:14px;line-height:1.5;color:${SUB};word-break:keep-all}
+.pb-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.pb-btn{flex:1;height:52px;border-radius:14px;font-size:17px;font-weight:600;cursor:pointer;border:1px solid ${LINE};background:#fff;color:${INK}}
 .pb-btn.main{border:none;background:${MINT};color:#fff}
-.pb-stamps{display:flex;gap:8px;justify-content:center;margin:16px 0 4px}
-.pb-stamps i{width:40px;height:40px;border-radius:50%;background:${SOFT};border:2px solid ${LINE}}
+.pb-stampbox{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#F2F5F5}
+.pb-stampbox b{display:block;font-size:15px;font-weight:600;color:${INK}}
+.pb-card .pb-stampbox p{margin:6px 0 0;font-size:13px}
+.pb-stamps{display:flex;gap:8px;justify-content:center;margin:8px 0 0}
+.pb-stamps i{width:30px;height:30px;border-radius:50%;background:${SOFT};border:2px solid ${LINE}}
 .pb-stamps i.on{background:${MINT};border-color:${MINT}}
 .pb-shield{z-index:2;position:absolute;left:16px;top:18px;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;font-weight:600;pointer-events:none}
 .pb-shield.off{opacity:.45}
-.pb-sum{display:flex;justify-content:center;gap:28px;margin:12px 0 2px}
+.pb-sum{display:flex;justify-content:center;gap:28px;margin:10px 0 0}
 .pb-sum div{display:flex;flex-direction:column;gap:2px}
 .pb-sum span{font-size:13px;color:${SUB}}
 .pb-sum strong{font-size:22px;font-weight:600;color:${INK}}
@@ -135,11 +139,14 @@ export default function PamiTopGame({ onExit }) {
               <div><span>점수</span><strong>{points}</strong></div>
               <div><span>층</span><strong>{score}</strong></div>
             </div>
-            <div className="pb-stamps" aria-label={`스탬프 ${stamps}개`}>
-              {Array.from({ length: STAMP_MAX }, (_, i) => <i key={i} className={i < stamps ? "on" : ""} />)}
+            <div className="pb-stampbox">
+              <b>{stamps > 0 ? `스탬프 ${stamps}개 받았어요` : "아직 스탬프가 없어요"}</b>
+              <div className="pb-stamps" aria-label={`스탬프 ${stamps} / ${STAMP_MAX}`}>
+                {Array.from({ length: STAMP_MAX }, (_, i) => <i key={i} className={i < stamps ? "on" : ""} />)}
+              </div>
+              <p>{stamps > 0 ? "이 화면을 직원에게 보여 주면 봉투 겉에 찍어 드려요." : `${STAMP_EVERY}층마다 하나씩 받아요.`}</p>
             </div>
             <ScoreSave game="pamitop" score={points} detail={{ floors: score }} />
-            <p>{stamps > 0 ? "이 화면을 직원에게 보여 주세요. 봉투 겉에 스탬프를 찍어 드려요." : `${STAMP_EVERY}층부터 스탬프를 받을 수 있어요. 한 번 더 해 볼까요?`}</p>
             <div className="pb-btns">
               <button type="button" className="pb-btn" onClick={onExit}>나가기</button>
               <button type="button" className="pb-btn main" onClick={start}>다시 하기</button>

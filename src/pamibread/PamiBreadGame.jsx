@@ -53,29 +53,35 @@ const CSS = `
 .pt-bread:before,.pt-bread:after{content:"";position:absolute;top:-4px;width:10px;height:10px;border-radius:50%;background:#E3A85C}
 .pt-bread:before{left:0}.pt-bread:after{right:0}
 .pt-dim{position:absolute;inset:0;z-index:4;background:rgba(10,16,22,.55)}
-.pt-card{z-index:5;position:absolute;left:20px;right:20px;bottom:24px;background:#fff;border-radius:20px;padding:22px 20px 20px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3)}
-.pt-card .pt-pami{display:block;width:84px!important;max-width:none!important;height:auto;margin:-72px auto 6px}
-.pt-card h2{margin:0;font-size:24px;font-weight:600;color:${INK}}
-.pt-card p{margin:8px 0 0;font-size:15px;line-height:1.6;color:${SUB};word-break:keep-all}
-.pt-steps{margin:14px 0 0;padding:0;list-style:none;text-align:left;display:flex;flex-direction:column;gap:8px}
-.pt-steps li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45;color:${INK};word-break:keep-all}
-.pt-rules{margin:14px 0 0;padding:14px 0 0;border-top:1px solid ${LINE};display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;text-align:left}
+/* 안내 카드 — 굽기판 한가운데, 화면 높이 안에 다 들어오게(2026-11-27 사용자 「팝업은 화면 안에 들어오게 줄여」). 파미는 카드 위로 삐져나오지 않고 안에 앉는다.
+   넘치면 카드 안에서만 굴린다 */
+.pt-card{z-index:5;position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);max-width:480px;margin:0 auto;max-height:calc(100% - 24px);overflow-y:auto;box-sizing:border-box;background:#fff;border-radius:20px;padding:16px 18px 16px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.pt-card .pt-pami{display:block;width:60px!important;max-width:none!important;height:auto;margin:0 auto 4px}
+.pt-card h2{margin:0;font-size:22px;font-weight:600;color:${INK}}
+.pt-card p{margin:6px 0 0;font-size:14px;line-height:1.5;color:${SUB};word-break:keep-all}
+.pt-steps{margin:12px 0 0;padding:0;list-style:none;text-align:left;display:flex;flex-direction:column;gap:6px}
+.pt-steps li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:${INK};word-break:keep-all}
+.pt-rules{margin:12px 0 0;padding:12px 0 0;border-top:1px solid ${LINE};display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;text-align:left}
 .pt-rules div{display:flex;gap:10px;align-items:flex-start}
 .pt-card .pt-rules p{margin:0}
 .pt-rules svg{width:18px;height:16px}
-.pt-rules i{flex:none;width:34px;height:34px;border-radius:50%;background:${SOFT};display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:600;color:${INK}}
-.pt-rules b{display:block;font-size:15px;font-weight:600;color:${INK};line-height:1.35}
-.pt-rules span{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:${SUB};word-break:keep-all}
-.pt-steps b{flex:none;width:24px;height:24px;border-radius:50%;background:${SOFT};font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}
-.pt-sum{display:flex;justify-content:center;gap:22px;margin:14px 0 2px}
+.pt-rules i{flex:none;width:30px;height:30px;border-radius:50%;background:${SOFT};display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:600;color:${INK}}
+.pt-rules b{display:block;font-size:14px;font-weight:600;color:${INK};line-height:1.35}
+.pt-rules span{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:${SUB};word-break:keep-all}
+.pt-steps b{flex:none;width:22px;height:22px;border-radius:50%;background:${SOFT};font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.pt-sum{display:flex;justify-content:center;gap:22px;margin:10px 0 0}
 .pt-sum div{display:flex;flex-direction:column;gap:2px}
 .pt-sum span{font-size:13px;color:${SUB}}
 .pt-sum strong{font-size:22px;font-weight:600;color:${INK}}
-.pt-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
-.pt-btn{flex:1;height:56px;border-radius:14px;font-size:17px;font-weight:600;cursor:pointer;border:1px solid ${LINE};background:#fff;color:${INK}}
+.pt-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.pt-btn{flex:1;height:52px;border-radius:14px;font-size:17px;font-weight:600;cursor:pointer;border:1px solid ${LINE};background:#fff;color:${INK}}
 .pt-btn.main{border:none;background:${MINT};color:#fff}
-.pt-stamps{display:flex;gap:8px;justify-content:center;margin:14px 0 4px}
-.pt-stamps i{width:40px;height:40px;border-radius:50%;background:${SOFT};border:2px solid ${LINE}}
+/* 스탬프 — 판 한 장에 동그라미 다섯과 개수 · 직원 안내를 묶는다. 무엇을 세는지 바로 읽히게 */
+.pt-stampbox{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#F2F5F5}
+.pt-stampbox b{display:block;font-size:15px;font-weight:600;color:${INK}}
+.pt-card .pt-stampbox p{margin:6px 0 0;font-size:13px}
+.pt-stamps{display:flex;gap:8px;justify-content:center;margin:8px 0 0}
+.pt-stamps i{width:30px;height:30px;border-radius:50%;background:${SOFT};border:2px solid ${LINE}}
 .pt-stamps i.on{background:${MINT};border-color:${MINT}}
 `;
 
@@ -85,7 +91,7 @@ function Heart({ on }) {
   return <svg width="22" height="20" viewBox="0 0 22 20" aria-hidden="true"><path d="M11 19 C4 13.5 1 10 1 6.2 1 3.2 3.4 1 6.2 1 8.3 1 10 2.3 11 4 12 2.3 13.7 1 15.8 1 18.6 1 21 3.2 21 6.2 21 10 18 13.5 11 19Z" fill={on ? "#FF7A6B" : "rgba(255,255,255,.18)"} /></svg>;
 }
 
-export default function PamiBreadGame({ onExit }) {
+export default function PamiBreadGame({ onExit, tabBar = 64 }) {
   const stageRef = useRef(null);
   const grillRef = useRef(null);
   const engRef = useRef(null);
@@ -103,7 +109,7 @@ export default function PamiBreadGame({ onExit }) {
       const el = stageRef.current; if (!el) return;
       const z = parseFloat(document.documentElement.style.zoom) || 1;
       const top = el.getBoundingClientRect().top;
-      setStageH(Math.max(560, Math.round((window.innerHeight - top) / z - 64)));
+      setStageH(Math.max(560, Math.round((window.innerHeight - top) / z - tabBar)));
     };
     fit();
     window.addEventListener("resize", fit);
@@ -231,11 +237,14 @@ export default function PamiBreadGame({ onExit }) {
               <div><span>잘 구운 빵</span><strong>{g.perfectSold}개</strong></div>
               <div><span>최고 연속</span><strong>{g.bestCombo}</strong></div>
             </div>
-            <div className="pt-stamps" aria-label={`스탬프 ${stamps}개`}>
-              {Array.from({ length: STAMP_MAX }, (_, i) => <i key={i} className={i < stamps ? "on" : ""} />)}
+            <div className="pt-stampbox">
+              <b>{stamps > 0 ? `스탬프 ${stamps}개 받았어요` : "아직 스탬프가 없어요"}</b>
+              <div className="pt-stamps" aria-label={`스탬프 ${stamps} / ${STAMP_MAX}`}>
+                {Array.from({ length: STAMP_MAX }, (_, i) => <i key={i} className={i < stamps ? "on" : ""} />)}
+              </div>
+              <p>{stamps > 0 ? "이 화면을 직원에게 보여 주면 봉투 겉에 찍어 드려요." : `매출 ${won(STAMP_WON)}마다 하나씩 받아요.`}</p>
             </div>
             <ScoreSave game="tycoon" score={g.money} detail={{ sold: g.sold, perfect: g.perfectSold, combo: g.bestCombo }} />
-            <p>{stamps > 0 ? "이 화면을 직원에게 보여 주세요. 봉투 겉에 스탬프를 찍어 드려요." : `매출 ${won(STAMP_WON)}부터 스탬프를 받을 수 있어요. 한 번 더 해 볼까요?`}</p>
             <div className="pt-btns">
               <button type="button" className="pt-btn" onClick={onExit}>나가기</button>
               <button type="button" className="pt-btn main" onClick={start}>다시 하기</button>
