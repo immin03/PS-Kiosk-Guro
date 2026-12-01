@@ -61,7 +61,7 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
       <div style={{ padding: `24px ${PAD}px 0` }}>
         {/* 프로모션 내용 */}
         <Section>
-          <span style={{ display: "inline-block", height: 24, padding: "0 8px", borderRadius: 6, lineHeight: "24px", fontSize: 12, fontWeight: 600,
+          <span style={{ display: "inline-block", height: 24, padding: "0 10px", borderRadius: 999, lineHeight: "24px", fontSize: 12, fontWeight: 500,
             color: liveK === "promoLive" ? MINT : SUB, background: liveK === "promoLive" ? "#E6F9F6" : SOFT }}>{t(lang, liveK)}</span>
           <h1 style={{ margin: "10px 0 0", fontSize: 20, fontWeight: 600, color: INK, lineHeight: 1.35, wordBreak: "keep-all" }}>
             {promo.title}
