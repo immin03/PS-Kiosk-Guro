@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Section, Rows, Chip, ChipRow, Btn, INK, SUB, MUTED, SOFT, MINT, PAD } from "./ui.jsx";
 import FloorPlan from "./FloorPlan.jsx";
 import { PromoSlides } from "./PromoBanner.jsx";
+import { t } from "./i18n.js";
 
 /* 프로모션 상세 — 배너를 누르면 열리는 세로 한 장(2026-11-27 사용자 여섯 구간).
  *   커버(대표 장표 · 영상) → 프로모션 내용 → 사은품 · 대표 상품 → 이런 점이 좋아요 → 위치 버튼 → 매장 위치 → 유의사항
@@ -44,7 +45,7 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
   if (!pg) return <div style={{ padding: "0 0 32px" }}><PromoSlides promo={promo} /></div>;
   const cover = promo.images && promo.images[0];
   const d = today();
-  const live = promo.from && promo.from > d ? "예정" : promo.to && promo.to < d ? "종료" : "운영 중";
+  const liveK = promo.from && promo.from > d ? "promoSoon" : promo.to && promo.to < d ? "promoEnd" : "promoLive";
   const period = [md(promo.from), md(promo.to)].filter(Boolean).join(" – ");
   const where = pg.where;
   const toWhere = () => whereRef.current && whereRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -61,7 +62,7 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
         {/* 프로모션 내용 */}
         <Section>
           <span style={{ display: "inline-block", height: 24, padding: "0 8px", borderRadius: 6, lineHeight: "24px", fontSize: 12, fontWeight: 600,
-            color: live === "운영 중" ? MINT : SUB, background: live === "운영 중" ? "#E6F9F6" : SOFT }}>{live}</span>
+            color: liveK === "promoLive" ? MINT : SUB, background: liveK === "promoLive" ? "#E6F9F6" : SOFT }}>{t(lang, liveK)}</span>
           <h1 style={{ margin: "10px 0 0", fontSize: 20, fontWeight: 600, color: INK, lineHeight: 1.35, wordBreak: "keep-all" }}>
             {promo.title}
           </h1>
@@ -83,7 +84,7 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
 
         {/* 사은품 — 혜택 카탈로그에서 이 행사를 쓰는 것 */}
         {pg.gifts.length > 0 && (
-          <Section title="사은품" count={pg.gifts.length}>
+          <Section title={t(lang, "promoGifts")} count={pg.gifts.length}>
             <Swipe>{pg.gifts.map((g) => (
               <ItemCard key={g.id} img={fileUrl(g.img)} emoji="🎁" tag={g.label !== "사은품" ? g.label : null} top={g.maker} name={g.name} />
             ))}</Swipe>
@@ -92,7 +93,7 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
 
         {/* 대표 상품 — 기록이 바코드로 고른 것, 사진은 상품 원장 */}
         {pg.products.length > 0 && (
-          <Section title="대표 상품" count={pg.products.length}>
+          <Section title={t(lang, "promoProducts")} count={pg.products.length}>
             <Swipe>{pg.products.map((p) => (
               <ItemCard key={p.bc} img={fileUrl(p.img)} emoji="💊" top={p.brand} name={p.name.replace(/\s*[[(].*$/, "")} bottom={won(p.price)} />
             ))}</Swipe>
@@ -101,7 +102,7 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
 
         {/* 이런 점이 좋아요 — 그림 칸 + 제목 + 한 줄 */}
         {pg.points.length > 0 && (
-          <Section title="이런 점이 좋아요">
+          <Section title={t(lang, "promoPoints")}>
             <Rows>{pg.points.map((p) => (
               <div key={p.t} style={{ display: "flex", alignItems: "flex-start", gap: 14, padding: "12px 0" }}>
                 <span aria-hidden="true" style={{ flex: "none", width: 44, height: 44, borderRadius: 10, background: "#F5F6F7", display: "grid", placeItems: "center", fontSize: 22, lineHeight: 1 }}>{p.icon}</span>
@@ -115,23 +116,23 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
         )}
 
         {/* 위치 버튼 → 아래 매장 위치로 */}
-        {where && <Section><Btn onClick={toWhere}>{where.t} 위치 보기</Btn></Section>}
+        {where && <Section><Btn onClick={toWhere}>{t(lang, "promoSee").replace("{w}", where.t)}</Btn></Section>}
 
         {/* 매장 위치 — 지점 지도에서 그 칸만 민트로, 길 안내는 지도 탭 */}
         {where && (
           <div ref={whereRef} style={{ scrollMarginTop: 64 }}>
-            <Section title="매장 위치">
+            <Section title={t(lang, "promoWhere")}>
               <FloorPlan lang={lang} focus={{ mark: where.mark, zone: where.zone }} />
               <p style={{ margin: "14px 0 0", fontSize: 15, fontWeight: 600, color: INK, lineHeight: 1.45 }}>{where.t}</p>
               {where.d && <p style={{ margin: "2px 0 0", fontSize: 13, color: SUB, lineHeight: 1.5 }}>{where.d}</p>}
-              {onMap && <div style={{ marginTop: 14 }}><Btn kind="secondary" onClick={onMap}>매장 지도에서 길 안내</Btn></div>}
+              {onMap && <div style={{ marginTop: 14 }}><Btn kind="secondary" onClick={onMap}>{t(lang, "promoMap")}</Btn></div>}
             </Section>
           </div>
         )}
 
         {/* 유의사항 — 기본 문구 + 행사별 */}
         {pg.notes.length > 0 && (
-          <Section title="유의사항" gap={0}>
+          <Section title={t(lang, "promoNotes")} gap={0}>
             <ul style={{ margin: 0, paddingLeft: 18 }}>
               {pg.notes.map((n) => <li key={n} style={{ fontSize: 13, fontWeight: 400, color: SUB, lineHeight: 1.6, marginBottom: 4 }}>{n}</li>)}
             </ul>
