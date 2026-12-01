@@ -22,7 +22,7 @@ const CSS = `
 .ss{display:flex;gap:14px;align-items:center;margin:12px 0 0;padding:12px;border-radius:14px;background:#F2F5F5;text-align:left}
 .ss b{display:block;font-size:16px;font-weight:600;color:#2D373D}
 .ss span{display:block;margin-top:4px;font-size:14px;line-height:1.5;color:#5E6A70;word-break:keep-all}
-.ss-go{display:block;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#F2F5F5;text-align:left;text-decoration:none}
+.ss-go{display:flex;align-items:center;justify-content:center;gap:4px;margin:12px 0 0;height:44px;border-radius:14px;background:#F2F5F5;font-size:15px;font-weight:600;color:#2D373D;text-decoration:none}
 .ss-go b{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:600;color:#2D373D}
 .ss-go span{display:block;margin-top:4px;font-size:14px;line-height:1.5;color:#5E6A70;word-break:keep-all}
 `;
@@ -40,8 +40,8 @@ export default function ScoreSave({ game, score, detail }) {
   if (!sharedDevice()) return (
     <a className="ss-go" href={claimUrl(STORE, code)}>
       <style>{CSS}</style>
-      <b>이번 주 랭킹에 올리기<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="#2D373D" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></b>
-      <span>닉네임으로 올라가요.<br />파마스퀘어 회원이면 순위표에 회원 표시가 붙어요.</span>
+      {/* 한 줄 버튼(2026-12-01 사용자 「결과 카드도 단순하게」) — 닉네임 · 회원 표시 설명은 넘어간 월드 페이지가 한다 */}
+      이번 주 랭킹에 올리기<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="#2D373D" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </a>
   );
   return (
