@@ -19,6 +19,24 @@ const SRC = resolveBaseRelativeUrl(import.meta.env.BASE_URL, `assets/store-guide
 const HERE = BRAND.secondary;
 const disc = (d, o) => ({ position: "absolute", width: d, height: d, borderRadius: "50%", background: HERE, opacity: o, transform: "translate(-50%,-50%)" });
 
+/* 길 점(평평한 [x,y,x,y…])의 꺾인 자리만 둥글린 경로 — 직각 꺾임이 날카로워 보이던 것을 한 가닥 선으로(2026-12-03 사용자 「라인 세련되게」) */
+function roundedRoute(flat, r) {
+  const p = [];
+  for (let i = 0; i + 1 < flat.length; i += 2) p.push([flat[i], flat[i + 1]]);
+  if (p.length < 3) return p.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" ");
+  let d = `M${p[0][0]},${p[0][1]}`;
+  for (let i = 1; i < p.length - 1; i += 1) {
+    const [px, py] = p[i - 1], [x, y] = p[i], [nx, ny] = p[i + 1];
+    const d1 = Math.hypot(x - px, y - py), d2 = Math.hypot(nx - x, ny - y);
+    const rr = Math.min(r, d1 / 2, d2 / 2);
+    const ax = x + ((px - x) * rr) / d1, ay = y + ((py - y) * rr) / d1;
+    const bx = x + ((nx - x) * rr) / d2, by = y + ((ny - y) * rr) / d2;
+    d += ` L${ax},${ay} Q${x},${y} ${bx},${by}`;
+  }
+  const last = p[p.length - 1];
+  return `${d} L${last[0]},${last[1]}`;
+}
+
 export default function GuideMap({ heading, lang = "ko", did = "", rack, path = false, area, onWhole, onRack }) {
   const [z, setZ] = useState(MIN);
   const box = useRef(null), zr = useRef(MIN), want = useRef(null);
@@ -143,8 +161,8 @@ export default function GuideMap({ heading, lang = "ko", did = "", rack, path = 
               draggable={false} style={{ display: "block", width: "100%", height: "auto", aspectRatio: "2704 / 1914", userSelect: "none" }} />
             {(cell || way) && (
               <svg viewBox={`0 0 ${IMG.w} ${IMG.h}`} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}>
-                {way && <polyline points={way.pts.join(" ")} fill="none" stroke="#FFFFFF" strokeWidth="8" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
-                {way && <polyline points={way.pts.join(" ")} fill="none" stroke={HERE} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
+                {way && <path d={roundedRoute(way.pts, 60)} fill="none" stroke="#FFFFFF" strokeWidth="7" strokeLinejoin="round" strokeLinecap="round" opacity="0.95" vectorEffect="non-scaling-stroke" />}
+                {way && <path d={roundedRoute(way.pts, 60)} fill="none" stroke={HERE} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
                 {cell && <rect data-target={rack} x={cell[0] - 3} y={cell[1] - 3} width={cell[2] + 6} height={cell[3] + 6} rx="6" fill="none" stroke={HERE} strokeWidth="3.5" vectorEffect="non-scaling-stroke" />}
               </svg>
             )}

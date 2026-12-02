@@ -424,6 +424,23 @@ function zoneBlock(zone) {
   return { zone, racks, c, r: r0, w: c1 - c, h: r1 - r0 };
 }
 
+/* 꺾인 선의 모서리만 둥글린 SVG 경로 — 격자 점을 그대로 잇던 직각 선 대신 */
+function roundedPath(pts, r) {
+  if (!pts || pts.length === 0) return "";
+  if (pts.length < 3) return pts.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" ");
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i += 1) {
+    const [px, py] = pts[i - 1], [x, y] = pts[i], [nx, ny] = pts[i + 1];
+    const d1 = Math.hypot(x - px, y - py), d2 = Math.hypot(nx - x, ny - y);
+    const rr = Math.min(r, d1 / 2, d2 / 2);
+    const ax = x + ((px - x) * rr) / d1, ay = y + ((py - y) * rr) / d1;
+    const bx = x + ((nx - x) * rr) / d2, by = y + ((ny - y) * rr) / d2;
+    d += ` L${ax},${ay} Q${x},${y} ${bx},${by}`;
+  }
+  const last = pts[pts.length - 1];
+  return `${d} L${last[0]},${last[1]}`;
+}
+
 export default function FloorPlan({
   lang = "ko",
   highlightZone,
@@ -845,16 +862,14 @@ export default function FloorPlan({
 
 
 
-        {/* 걸어가는 길 — 빈 칸만 밟은 경로 */}
+        {/* 걸어가는 길 — 빈 칸만 밟은 경로. 꺾인 자리를 둥글려 한 가닥 선으로, 흰 테두리를 깔아 매대 위에서도 또렷하게 */}
         {route && (
-          <polyline
-            points={route.map(([c, r]) => `${c},${r}`).join(" ")}
-            fill="none" stroke={YOU} strokeWidth="0.45"
-            strokeLinecap="round" strokeLinejoin="round"
-            strokeDasharray="0.9 1.6" opacity="0.7"
-          >
-            <animate attributeName="stroke-dashoffset" values="0;-5" dur="1.1s" repeatCount="indefinite" />
-          </polyline>
+          <g>
+            <path d={roundedPath(route, 1.1)} fill="none" stroke="#FFFFFF" strokeWidth="1.5"
+              strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
+            <path d={roundedPath(route, 1.1)} fill="none" stroke={YOU} strokeWidth="0.42"
+              strokeLinecap="round" strokeLinejoin="round" />
+          </g>
         )}
 
         {/* 현재 위치 */}
@@ -866,7 +881,7 @@ export default function FloorPlan({
               <animate attributeName="opacity" values="0.5;0.05;0.5" dur="1.8s" repeatCount="indefinite" />
             </circle>
             <text
-              x={cx(origin)} y={cy(origin) + 5.4} textAnchor="middle"
+              x={cx(origin) + 2.6} y={cy(origin) + 0.9} textAnchor="start"
               fontSize="2.6" fontWeight="800" fill={YOU}
               stroke="#FFFFFF" strokeWidth="0.9" paintOrder="stroke"
             >
@@ -874,7 +889,7 @@ export default function FloorPlan({
             </text>
             {/* 「현재 위치」만으로는 매장 어디인지 모릅니다. 무슨 자리인지 적습니다. */}
             <text
-              x={cx(origin)} y={cy(origin) + 8.6} textAnchor="middle"
+              x={cx(origin) + 2.6} y={cy(origin) + 3.6} textAnchor="start"
               fontSize="2.1" fontWeight="600" fill={MARK_TEXT}
               stroke="#FFFFFF" strokeWidth="0.8" paintOrder="stroke"
             >
