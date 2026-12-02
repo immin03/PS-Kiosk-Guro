@@ -34,6 +34,7 @@ import { usage, installUsage, mode as visit, GUIDE_ORIGIN } from "./usage.js";
 import { GUIDE_PAGES, CONCERNS } from "./guide.js";
 import { loadCoreFeed, coreItems } from "./coreFeed.js";
 import { createFreshness, CHECK_MS } from "./freshness.js";
+import { installPullRefresh } from "./pullRefresh.js";
 import { EMOJI as CAT_EMOJI, key as catKey, emojiOf, productEmoji } from "./categories.js";
 import { UI_CSS, Section, Row, Rows, Thumb, Tile, Chip, ChipRow, Btn, Seg, Badge, Dot, GAP, PAD, INK, MUTED, MINT } from "./ui.jsx";
 
@@ -503,6 +504,8 @@ export default function KioskApp() {
     if (["search","brandDetail","location"].includes(cur.page)) ensureSearchIndex();
   }, [cur.page, cur.cat?.fileId, ensureCategory, ensureSearchIndex]);
   useEffect(() => { if (searchQ) ensureSearchIndex(); }, [searchQ, ensureSearchIndex]);
+  /* 맨 위에서 당겼다 놓으면 새로고침 — 파스와 같은 동작(pullRefresh.js) */
+  useEffect(() => installPullRefresh({ device: visit.device }), []);
   /* 새 배포를 알아채고 손님이 없을 때 새로고침 — 매장에 붙박인 화면만. 홍보물 QR 손님(src)은 새로고침하면 방문이 두 번 세지고,
      다른 사이트 안 미리보기(iframe)는 건드리지 않는다. 75" 판 안쪽(&inner=1)은 바깥 판(Shell75)째로 */
   useEffect(() => {
@@ -1010,7 +1013,7 @@ export default function KioskApp() {
         화면 폭에 맞춘 zoom 이 걸려 있어서 vh 를 쓰면 안 됩니다 — zoom 2.6 에서
         100vh 는 실제 화면의 2.6배가 되고, 그만큼 빈 자리가 아래로 늘어납니다.
         바탕색은 body 가 깔아 주므로 짧은 화면에서도 흰 자리가 생기지 않습니다. */}
-    <div style={{ /* 파마스퀘어 월드(3D)는 넓은 화면에서도 폭을 다 쓴다(2026-11-22 사용자 「이런데도 풀로」) */ maxWidth:cur.page==="world" ? "100%" : SHELL_MAX, margin:"0 auto", background:C.bgF,
+    <div data-no-ptr={["pamitop","pamibread","world"].includes(cur.page) ? "" : undefined} style={{ /* 파마스퀘어 월드(3D)는 넓은 화면에서도 폭을 다 쓴다(2026-11-22 사용자 「이런데도 풀로」) */ maxWidth:cur.page==="world" ? "100%" : SHELL_MAX, margin:"0 auto", background:C.bgF,
       fontFamily:"Pretendard,'Pretendard Variable',-apple-system,'Noto Sans KR','Noto Sans SC',sans-serif", color:C.t1,
       /* 건강 가이드 탭은 iframe 이 화면 높이를 다 쓰므로 아래 여백을 두지 않는다 — 두면 바깥 페이지가 15px 더 밀려 머리글이 흔들렸다(2026-11-20 DID 검수) */
       paddingBottom: cur.page === "guide" || FROM_WORLD ? 0 : 64 }}>
