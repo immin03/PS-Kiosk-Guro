@@ -7,29 +7,6 @@
    */
   export const PROMOTIONS = [
   {
-    "id": "pr-2601-아울렛존",
-    "src": "프칼",
-    "status": "확정",
-    "from": "2026-01-22",
-    "to": null,
-    "tag": "상시 프로모션",
-    "title": "아울렛존 · 임박존 특가",
-    "sub": "",
-    "link": "https://kiosk.phamasquare.com/hanam/?view=events",
-    "stores": [
-      "하남점",
-      "구로점"
-    ],
-    "desc": "",
-    "view": null,
-    "image": null,
-    "images": [],
-    "detailVideo": null,
-    "video": null,
-    "imageHasText": false,
-    "page": null
-  },
-  {
     "id": "pr-2603-와티포스킨균일가",
     "src": "프칼",
     "status": "확정",
@@ -37,6 +14,7 @@
     "to": null,
     "tag": "상시 프로모션",
     "title": "와티포스킨 균일가",
+    "ownTitle": true,
     "sub": "",
     "link": "https://kiosk.phamasquare.com/hanam/?view=events",
     "stores": [
@@ -60,6 +38,7 @@
     "to": null,
     "tag": "묶음 할인",
     "title": "컨비니언스 활성엽산 800+ 3EA 세트",
+    "ownTitle": false,
     "sub": "",
     "link": "https://kiosk.phamasquare.com/hanam/?view=events",
     "stores": [
@@ -83,11 +62,11 @@
     "to": null,
     "tag": "브랜드 기획전",
     "title": "오미티드 사은품 증정",
+    "ownTitle": false,
     "sub": "",
     "link": "https://kiosk.phamasquare.com/hanam/?view=events",
     "stores": [
-      "하남점",
-      "구로점"
+      "하남점"
     ],
     "desc": "",
     "view": null,
@@ -106,6 +85,7 @@
     "to": null,
     "tag": "상시 프로모션",
     "title": "TS 샴푸 부스터 2종 80% 할인",
+    "ownTitle": false,
     "sub": "",
     "link": "https://kiosk.phamasquare.com/hanam/?view=events",
     "stores": [
@@ -129,6 +109,7 @@
     "to": null,
     "tag": "브랜드 기획전",
     "title": "함소아 구매 고객 마스크 증정",
+    "ownTitle": false,
     "sub": "",
     "link": "https://kiosk.phamasquare.com/hanam/?view=events",
     "stores": [
@@ -152,6 +133,7 @@
     "to": "2027-10-27",
     "tag": "제휴 · 지역",
     "title": "지역 상권 제휴 할인쿠폰",
+    "ownTitle": false,
     "sub": "",
     "link": "https://kiosk.phamasquare.com/hanam/?view=events",
     "stores": [
@@ -174,6 +156,7 @@
     "to": null,
     "tag": "묶음 할인",
     "title": "필스테이션 니드인 1+1",
+    "ownTitle": false,
     "sub": "",
     "link": "https://kiosk.phamasquare.com/hanam/?view=events",
     "stores": [
@@ -196,6 +179,7 @@
     "to": null,
     "tag": "상시 프로모션",
     "title": "하루온팩 핫팩 3종 690원 균일가",
+    "ownTitle": false,
     "sub": "",
     "link": "https://kiosk.phamasquare.com/hanam/?view=events",
     "stores": [
@@ -219,6 +203,7 @@
     "to": null,
     "tag": "상시 프로모션",
     "title": "가네굿케어 균일가",
+    "ownTitle": false,
     "sub": "",
     "link": "https://kiosk.phamasquare.com/hanam/?view=events",
     "stores": [
@@ -241,6 +226,7 @@
     "to": null,
     "tag": "아케이드",
     "title": "파마스퀘어 월드",
+    "ownTitle": false,
     "sub": "하남점 3D 매장 오픈",
     "link": "https://kiosk.phamasquare.com/hanam/?view=events",
     "stores": [
@@ -265,6 +251,7 @@
     "to": "2026-12-07",
     "tag": "경품 · 응모 이벤트",
     "title": "파마스퀘어 막내앨범 1회차",
+    "ownTitle": false,
     "sub": "",
     "link": "https://kiosk.phamasquare.com/hanam/?view=events",
     "stores": [
@@ -278,6 +265,34 @@
     "detailVideo": null,
     "video": null,
     "imageHasText": false,
+    "page": null
+  },
+  {
+    "id": "pr-2612-파미오너먼트",
+    "src": "프칼",
+    "status": "확정",
+    "from": "2026-12-01",
+    "to": "2026-12-06",
+    "tag": "경품 · 응모 이벤트",
+    "title": "파미 오너먼트",
+    "ownTitle": false,
+    "sub": "크리스마스 에디션",
+    "link": "https://kiosk.phamasquare.com/hanam/?view=events",
+    "stores": [
+      "하남점",
+      "구로점"
+    ],
+    "desc": "4,900원 이상 구매 시 핫팩 증정, 12월 4일부터 파미 오너먼트 참여",
+    "view": null,
+    "image": "2612-pami-0.jpg",
+    "images": [
+      "2612-pami-feed-1.jpg",
+      "2612-pami-feed-2.jpg",
+      "2612-pami-feed-3.jpg"
+    ],
+    "detailVideo": null,
+    "video": null,
+    "imageHasText": true,
     "page": null
   }
 ];

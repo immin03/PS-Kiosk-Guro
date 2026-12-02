@@ -25,7 +25,7 @@ export function applyFeed(list, feed, store = STORE) {
     if (st !== "확정") return [];
     if (o.store && !new RegExp(STORE_KO[store] + "|전체|전 지점").test(o.store)) return [];
     const q = { ...p };
-    if (o.name) { const [t, sub] = String(o.name).split(/\s+—\s+/); q.title = t; if (sub != null) q.sub = sub; }
+    if (o.name) { const [t, sub] = String(o.name).split(/\s+—\s+/); if (!p.ownTitle) q.title = t; if (sub != null) q.sub = sub; }
     if (o.period) {
       let [from, to] = String(o.period).split("~").map((v) => v.trim());
       if (/^\d{4}-\d{2}$/.test(from)) { if (!to) to = from + "-31"; from = from + "-01"; }
@@ -65,7 +65,8 @@ export const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().sl
 export function liveSlides(feed, today = kstToday()) {
   const live = applyFeed(PROMOTIONS, feed).filter((p) => (!p.from || p.from <= today) && (!p.to || p.to >= today));
   const cal = live.filter((p) => p.src === "프칼");
-  return cal.length ? cal : live.filter((p) => p.src !== "프칼");
+  /* 끝나는 날이 가까운 행사가 먼저, 끝이 없는 상시 건은 뒤(2026-12-02) */
+  return cal.length ? cal.slice().sort((a, b) => (a.to || "9").localeCompare(b.to || "9")) : live.filter((p) => p.src !== "프칼");
 }
 
 export default function PromoBanner({ onPress, interval = 5000, bleed = 0 }) {
