@@ -3,45 +3,67 @@ import { STORE } from "./store.js";
 import { BRAND } from "./theme.js";
 import { t } from "./i18n.js";
 import { resolveBaseRelativeUrl } from "./baseRelativeUrl.js";
-import { spotOf, clamp, stepIn, stepOut, scrollFor, MIN, MAX } from "./guideMapView.js";
+import { spotOf, clamp, stepIn, stepOut, scrollFor, boundsOf, fitTo, cellAt, IMG, MIN, MAX } from "./guideMapView.js";
+import { CELLS, routeTo } from "./guideCells.js";
 
-/* 매장 지도 탭 — 손님 지도(STORE GUIDE MAP) 그림 한 장(2026-12-02 사용자 「손님지도로 바꿔야하나 · 도면 뜨는걸」).
+/* 매장 지도 — 손님 지도(STORE GUIDE MAP) 그림 한 장(2026-12-02 사용자 「손님지도로 바꿔야하나 · 도면 뜨는걸」).
  * 도면(FloorPlan)은 매대가 가늘고 글자가 작아 번호를 붙여도 읽히지 않았다. 손님 지도는 매장 사인과 같은 번호가 크게 있고
- * 아래에 「번호 → 카테고리」 찾아보기가 있다. 상품 위치 화면(강조 · 걸어가는 길)은 그대로 도면을 쓴다.
+ * 아래에 「번호 → 카테고리」 찾아보기가 있다. 홈(구역 그림을 키웠을 때) · 카테고리의 매장 내 위치 · 상품 찾아가는 길도 모두 이 지도다(2026-12-02 사용자 「이거도 다르고」).
+ *   rack 그 매대를 테두리로 짚고 거기로 키운다 · path 현재 위치에서 걸어가는 길 · area 그 매대들이 보이게 키워서 시작 · onWhole 전체 보기로 돌아갈 때(홈은 구역 그림으로) · onRack 키운 지도에서 매대를 눌렀을 때
  *
  * 그림 정본은 PS-OS catalog/crew/store-map-<지점>.html(docs/store-map-hanam · store-map-v2 build.py). 현위치는 그림에 박지 않고
  * 여기서 기기 자리(?did)에 크게 얹는다 — 확대해도 크기가 그대로고, 구로는 기기마다 자리가 다르다(2026-12-02 사용자 「현위치 더 크게 떠야 해」).
- * 확대: 한 번 누르면 그 자리로, 두 손가락으로 벌리고 오므리기, + − 버튼, 두 번 누르면 전체(같은 날 「확대 기능은?」) */
+ * 확대: 한 번 누르면 그 자리로, 두 손가락으로 벌리고 오므리기, 손가락 · 마우스로 끌기, + − 버튼, 두 번 누르면 전체(같은 날 「확대 기능은?」) */
 const SRC = resolveBaseRelativeUrl(import.meta.env.BASE_URL, `assets/store-guide-map-${STORE}.webp`);
 /* 현재 위치 — 지도의 「엘리베이터 입구」 와 같은 청록 점과 옅은 원, 흰 테를 두른 글자(2026-12-03 시안 C). 빨간 점 · 알약은 지도와 따로 놀았다 */
 const HERE = BRAND.secondary;
 const disc = (d, o) => ({ position: "absolute", width: d, height: d, borderRadius: "50%", background: HERE, opacity: o, transform: "translate(-50%,-50%)" });
 
-export default function GuideMap({ heading, lang = "ko", did = "" }) {
+export default function GuideMap({ heading, lang = "ko", did = "", rack, path = false, area, onWhole, onRack }) {
   const [z, setZ] = useState(MIN);
   const box = useRef(null), zr = useRef(MIN), want = useRef(null);
   const spot = spotOf(STORE, did);
+  const cell = rack ? CELLS[rack] : null;
+  const way = path && cell ? routeTo(did, rack) : null;
+  const cb = useRef({}); cb.current = { onWhole, onRack };
 
   /* 새 배율로 그린 직후(화면에 나오기 전)에 스크롤을 맞춘다 — 늦게 맞추면 그림이 한 번 튄다 */
   useLayoutEffect(() => {
     const el = box.current, w = want.current;
     if (el && w) { el.scrollLeft = w.left; el.scrollTop = w.top; want.current = null; }
-  }, [z]);
+  });
+  /* 처음 자리 — 짚을 매대(길이 있으면 길까지)나 고른 구역이 상자에 들어오게 */
+  const areaKey = area ? area.join(" ") : "";
+  useLayoutEffect(() => {
+    const el = box.current, list = cell ? [cell] : (area || []).map((c) => CELLS[c]).filter(Boolean);
+    if (!el || (!cell && !area)) return;
+    const b = boundsOf(list, way ? way.pts : []) || { x: 0, y: IMG.h * 0.12, w: IMG.w * 0.4, h: IMG.h * 0.45 };
+    const f = fitTo(b, el.clientWidth);
+    zr.current = f.z; want.current = f; setZ(f.z);
+    if (f.z === z) { el.scrollLeft = f.left; el.scrollTop = f.top; }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rack, path, did, areaKey]);
   const zoomAt = (next, p, q) => {
     const el = box.current, a = zr.current, b = clamp(next);
     if (!el || Math.abs(a - b) < 0.001) return;
     want.current = scrollFor({ left: el.scrollLeft, top: el.scrollTop, a, b, px: p.x, py: p.y, qx: (q || p).x, qy: (q || p).y });
     zr.current = b; setZ(b);
+    if (b === MIN && cb.current.onWhole) cb.current.onWhole();
   };
   const mid = () => ({ x: box.current.clientWidth / 2, y: box.current.clientHeight / 2 });
   /* 버튼 — 전체 보기에서 키울 때는 매대가 모인 위쪽으로(가운데로 키우면 하남은 매장 밖 빈 곳만 보였다) */
-  const zoomIn = () => { const el = box.current; zoomAt(stepIn(zr.current), zr.current === MIN ? { x: el.clientWidth / 2, y: el.clientHeight * 0.3 } : mid(), mid()); };
+  const zoomIn = () => {
+    const el = box.current;
+    /* 짚은 매대가 있으면 그 매대가 가운데로 */
+    if (zr.current === MIN && cell) { const f = fitTo(boundsOf([cell]), el.clientWidth); zr.current = f.z; want.current = f; setZ(f.z); return; }
+    zoomAt(stepIn(zr.current), zr.current === MIN ? { x: el.clientWidth / 2, y: el.clientHeight * 0.3 } : mid(), mid()); };
   const zoomOut = () => zoomAt(stepOut(zr.current), mid());
-  const whole = () => zoomAt(MIN, { x: 0, y: 0 });
+  /* 넓은 구역이라 처음부터 전체로 열렸으면(홈) 줄이기 · 전체 보기가 곧바로 구역 그림으로 */
+  const whole = () => { if (zr.current === MIN) { if (onWhole) onWhole(); } else zoomAt(MIN, { x: 0, y: 0 }); };
 
   /* 두 손가락 · 한 번 누르기 — preventDefault 가 필요해 직접 단다 */
   useEffect(() => {
-    const el = box.current; let pinch = null, tap = null, lastTap = 0, moved = false;
+    const el = box.current; let pinch = null, tap = null, lastTap = 0, moved = false, drag = null, pick = 0;
     /* 화면 전체 zoom(App.jsx) · 75" 판 축소 안에서도 맞게, 상자의 실제 크기와 안쪽 크기의 비로 바꾼다 */
     const at = (x, y) => { const r = el.getBoundingClientRect(); const k = r.width / el.offsetWidth || 1; return { x: (x - r.left) / k, y: (y - r.top) / k }; };
     const two = (e) => { const [a, b] = e.touches; return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), m: at((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2) }; };
@@ -57,14 +79,35 @@ export default function GuideMap({ heading, lang = "ko", did = "" }) {
     const click = (e) => {
       if (moved) { moved = false; return; }
       const p = at(e.clientX, e.clientY), now = Date.now();
+      clearTimeout(pick);
       if (now - lastTap < 350 && zr.current > MIN) { lastTap = 0; zoomAt(MIN, { x: 0, y: 0 }); return; }
       lastTap = now;
-      if (zr.current === MIN) { zoomAt(2.8, p, mid()); lastTap = 0; }
+      if (zr.current === MIN) { zoomAt(2.8, p, mid()); lastTap = 0; return; }
+      /* 키운 지도에서 매대 누르기 — 두 번 누르기(전체)인지 잠깐 기다린다 */
+      const code = cb.current.onRack && cellAt(CELLS, ((el.scrollLeft + p.x) / (el.clientWidth * zr.current)) * IMG.w, ((el.scrollTop + p.y) / (el.clientWidth * zr.current)) * IMG.w);
+      if (code) pick = setTimeout(() => cb.current.onRack(code), 360);
+    };
+    /* 마우스로 끌기 — 손가락은 브라우저 스크롤이 맡는다. 버튼을 상자 밖에서 떼도 끝나게 창에 단다 */
+    const drop = () => { drag = null; el.style.cursor = ""; window.removeEventListener("mousemove", pull); window.removeEventListener("mouseup", drop); };
+    const pull = (e) => {
+      if (!drag) return;
+      if (!(e.buttons & 1)) { drop(); return; }
+      const p = at(e.clientX, e.clientY);
+      if (!moved && Math.hypot(p.x - drag.x, p.y - drag.y) < 4) return;
+      moved = true; el.style.cursor = "grabbing"; el.scrollLeft = drag.l - (p.x - drag.x); el.scrollTop = drag.t - (p.y - drag.y);
+    };
+    const press = (e) => {
+      if (e.button !== 0) return;
+      moved = false;
+      if (zr.current === MIN) return;
+      e.preventDefault(); const p = at(e.clientX, e.clientY); drag = { x: p.x, y: p.y, l: el.scrollLeft, t: el.scrollTop };
+      window.addEventListener("mousemove", pull); window.addEventListener("mouseup", drop);
     };
     const wheel = (e) => { if (!e.ctrlKey) return; e.preventDefault(); zoomAt(zr.current * Math.exp(-e.deltaY / 200), at(e.clientX, e.clientY)); };
     el.addEventListener("touchstart", start, { passive: false }); el.addEventListener("touchmove", move, { passive: false });
     el.addEventListener("touchend", end); el.addEventListener("touchcancel", end); el.addEventListener("click", click); el.addEventListener("wheel", wheel, { passive: false });
-    return () => { el.removeEventListener("touchstart", start); el.removeEventListener("touchmove", move); el.removeEventListener("touchend", end);
+    el.addEventListener("mousedown", press);
+    return () => { clearTimeout(pick); drop(); el.removeEventListener("mousedown", press); el.removeEventListener("touchstart", start); el.removeEventListener("touchmove", move); el.removeEventListener("touchend", end);
       el.removeEventListener("touchcancel", end); el.removeEventListener("click", click); el.removeEventListener("wheel", wheel); };
   }, []);
 
@@ -84,20 +127,29 @@ export default function GuideMap({ heading, lang = "ko", did = "" }) {
         {heading && <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "#2D373D", lineHeight: 1.45 }}>{heading}</p>}
         <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 6 }}>
           {!big && <span style={{ marginRight: 4, fontSize: 12, color: "#98A2AE", whiteSpace: "nowrap" }}>{t(lang, "mapTapZoom")}</span>}
-          <button type="button" aria-label="지도 전체 보기" className="kiosk-map-btn" disabled={!big} style={off(big)} onClick={whole}>
+          <button type="button" aria-label="지도 전체 보기" className="kiosk-map-btn" disabled={!big && !onWhole} style={off(big || onWhole)} onClick={whole}>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9.2 6.8M2.5 13.5l4.3-4.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </button>
-          <button type="button" aria-label="지도 축소" className="kiosk-map-btn" disabled={!big} style={off(big)} onClick={zoomOut}>{ico(<path d="M5 12h14"/>)}</button>
+          <button type="button" aria-label="지도 축소" className="kiosk-map-btn" disabled={!big && !onWhole} style={off(big || onWhole)} onClick={() => (big ? zoomOut() : whole())}>{ico(<path d="M5 12h14"/>)}</button>
           <button type="button" aria-label="지도 확대" className="kiosk-map-btn" disabled={z >= MAX} style={off(z < MAX)} onClick={zoomIn}>{ico(<><path d="M12 5v14"/><path d="M5 12h14"/></>)}</button>
         </div>
       </div>
       <div>
         {/* data-no-ptr — 키운 지도를 아래로 끌 때 당겨서 새로고침이 걸리지 않게 */}
         <div ref={box} data-no-ptr={big ? "" : undefined} style={{ background: BRAND.surface, border: `1px solid ${BRAND.border}`, borderRadius: 8,
-          overflow: big ? "auto" : "hidden", aspectRatio: big ? "1 / 1" : "2704 / 1914", touchAction: big ? "pan-x pan-y" : "pan-y", overscrollBehavior: big ? "contain" : "auto", scrollbarWidth: "none" }}>
+          overflow: big ? "auto" : "hidden", cursor: big ? "grab" : "zoom-in", aspectRatio: big ? "1 / 1" : "2704 / 1914", touchAction: big ? "pan-x pan-y" : "pan-y", overscrollBehavior: big ? "contain" : "auto", scrollbarWidth: "none" }}>
           <div style={{ position: "relative", width: `${z * 100}%` }}>
             <img src={SRC} alt={`파마스퀘어 ${STORE === "hanam" ? "하남점" : "구로점"} 손님 지도 — 매대 번호와 카테고리`}
               draggable={false} style={{ display: "block", width: "100%", height: "auto", aspectRatio: "2704 / 1914", userSelect: "none" }} />
+            {(cell || way) && (
+              <svg viewBox={`0 0 ${IMG.w} ${IMG.h}`} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}>
+                {way && <polyline points={way.pts.join(" ")} fill="none" stroke="#FFFFFF" strokeWidth="8" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
+                {way && <polyline points={way.pts.join(" ")} fill="none" stroke={HERE} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
+                {cell && <rect data-target={rack} x={cell[0] - 3} y={cell[1] - 3} width={cell[2] + 6} height={cell[3] + 6} rx="6" fill="none" stroke={HERE} strokeWidth="3.5" vectorEffect="non-scaling-stroke" />}
+              </svg>
+            )}
+            {/* 기기를 모르는 구로 — 출발하는 입구에 점만(「현재 위치」 글자는 붙이지 않는다) */}
+            {way && !spot && <div style={{ position: "absolute", left: `${(way.pts[0] / IMG.w) * 100}%`, top: `${(way.pts[1] / IMG.h) * 100}%`, pointerEvents: "none" }}><span aria-hidden="true" style={{ ...disc(19, 1), boxSizing: "border-box", border: "3.5px solid #FFFFFF", boxShadow: "0 1px 3px rgba(45,55,61,.3)" }} /></div>}
             {spot && (
               <div data-here="" style={{ position: "absolute", left: `${spot.x * 100}%`, top: `${spot.y * 100}%`, pointerEvents: "none" }}>
                 <span aria-hidden="true" style={{ ...disc(64, 0.1), animation: "gm-here 2.8s ease-in-out infinite" }} />
