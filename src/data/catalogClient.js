@@ -39,9 +39,19 @@ export function createCatalogClient({ dataRoot = "./data", fetchJson = defaultFe
     return manifestPromise;
   };
 
+  /* 배포하면 지난 묶음 폴더가 지워집니다. 켜 둔 화면이 기억하던 묶음이 404 면 manifest 를 새로 받아,
+     묶음 이름이 바뀌었을 때만 한 번 더 부릅니다(2026-12-02 「상품을 불러오는 중입니다」 에서 멈추는 길). */
+  const withFreshManifest = (load) => loadManifest().then((manifest) => load(manifest).catch((error) => {
+    manifestPromise = undefined;
+    return loadManifest().then((next) => {
+      if (next.currentVersion === manifest.currentVersion) throw error;
+      return load(next);
+    });
+  }));
+
   const loadResource = (resourceKey, getResourcePath) => {
     if (!resourceRequests.has(resourceKey)) {
-      const request = loadManifest().then((manifest) => {
+      const request = withFreshManifest((manifest) => {
         const resourcePath = getResourcePath(manifest);
         const key = `${manifest.currentVersion}:${resourcePath}`;
         if (!resources.has(key)) {

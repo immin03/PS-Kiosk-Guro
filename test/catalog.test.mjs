@@ -161,3 +161,29 @@ test("하위 경로에 올려도 주소가 맞습니다", () => {
   assert.equal(resolveBaseRelativeUrl("/guro/", "data"), "/guro/data");
   assert.equal(resolveBaseRelativeUrl("./", "assets/logo-wordmark.png"), "./assets/logo-wordmark.png");
 });
+
+/* ── 켜 둔 화면과 새 배포 ───────────────────────────────────────────── */
+
+const liveServer = (state) => async (url) => {
+  state.calls.push(url);
+  if (url.endsWith("manifest.json")) return { currentVersion: state.version, baseUrl: `releases/${state.version}/`, resources: { brands: "brands.json", searchIndex: "search-index.json", categoryRoot: "categories/" } };
+  if (!state.up || !url.includes(`releases/${state.version}/`)) throw new Error("404");
+  return { from: state.version };
+};
+
+test("화면을 켜 둔 사이 배포로 지난 묶음이 지워져도 새 묶음에서 받습니다", async () => {
+  const state = { version: "old", up: true, calls: [] };
+  const client = createCatalogClient({ fetchJson: liveServer(state) });
+  assert.equal((await client.loadSearchIndex()).from, "old");
+  state.version = "new";
+  assert.equal((await client.loadCategory("d4")).from, "new");
+});
+
+test("서버가 안 되면 실패하고, 돌아오면 다시 부를 때 받습니다", async () => {
+  const state = { version: "v", up: false, calls: [] };
+  const client = createCatalogClient({ fetchJson: liveServer(state) });
+  await assert.rejects(client.loadCategory("d4"));
+  assert.equal(state.calls.filter((u) => u.includes("d4")).length, 1);
+  state.up = true;
+  assert.equal((await client.loadCategory("d4")).from, "v");
+});
