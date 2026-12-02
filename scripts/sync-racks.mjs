@@ -126,7 +126,8 @@ for (const STORE of Object.keys(STORES)) {
     const forStore = (s) => new RegExp(STORES[STORE] + "|전체").test(String(s || ""));
     const span = (p) => String(p || "").split("~").map((v) => v.trim());
     const cal = (pdoc.records || [])
-      .filter((r) => SHOW.includes(r.status) && forStore(r.store) && span(r.period)[0])
+      /* kioskHide — 매장에서는 하지만 키오스크에는 안 올리는 행사(2026-12-02 사용자 「아울렛존 하지마」) */
+      .filter((r) => !r.kioskHide && SHOW.includes(r.status) && forStore(r.store) && span(r.period)[0])
       .map((r) => {
         let [from, to] = span(r.period);
         /* 연월만 적힌 기간(2026-11)은 그 달 1일 ~ 말일로 — 끝이 비면 키오스크에 끝없이 남았다 */
@@ -135,7 +136,8 @@ for (const STORE of Object.keys(STORES)) {
         const [title, sub] = String(r.name).split(/\s+—\s+/);
         return { id: r.id, src: "프칼", status: r.status, from, to: to || null, tag: r.type || "기획전",
           /* 자세히 = 키오스크 안 진행 중 이벤트 목록(2026-11-19) */
-          title, sub: sub || "", link: `https://kiosk.phamasquare.com/${STORE}/?view=events`,
+          /* 손님용 제목(kioskTitle) — 기록 이름은 안쪽 말(후킹 등)이 섞인다 */
+          title: r.kioskTitle || title, ownTitle: !!r.kioskTitle, sub: sub || "", link: `https://kiosk.phamasquare.com/${STORE}/?view=events`,
           stores: String(r.store || "").split(/\s*·\s*/).filter(Boolean).map((x) => x === "전체" ? x : x + "점"),
           /* 이벤트 목록 페이지(?view=events) 카드 아래 설명 — 손님용 한 줄(kioskDesc). 요약(summary)은 안쪽 말이라 쓰지 않는다(2026-11-19) */
           desc: r.kioskDesc || "",
