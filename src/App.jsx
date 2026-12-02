@@ -33,6 +33,7 @@ import GuideFrame from "./GuideFrame.jsx";
 import { usage, installUsage, mode as visit, GUIDE_ORIGIN } from "./usage.js";
 import { GUIDE_PAGES, CONCERNS } from "./guide.js";
 import { loadCoreFeed, coreItems } from "./coreFeed.js";
+import { createFreshness, CHECK_MS } from "./freshness.js";
 import { EMOJI as CAT_EMOJI, key as catKey, emojiOf, productEmoji } from "./categories.js";
 import { UI_CSS, Section, Row, Rows, Thumb, Tile, Chip, ChipRow, Btn, Seg, Badge, Dot, GAP, PAD, INK, MUTED, MINT } from "./ui.jsx";
 
@@ -463,6 +464,8 @@ export default function KioskApp() {
      남아 있으면 다음 손님은 그 화면부터 시작하게 됩니다.
      한동안 아무도 만지지 않으면 처음으로 되돌립니다. 언어도 함께 돌립니다. */
   const touchedGuide = useRef(false);
+  /* 손님이 없는 홈 — 이때만 새 배포로 새로고침(freshness.js) */
+  const idleHome = useRef(false);
   useEffect(() => {
     if (IDLE_RESET_MS <= 0) return;
     let timer;
@@ -470,7 +473,7 @@ export default function KioskApp() {
     /* 가이드는 iframe 안에서 옮겨 다녀 바깥에서 못 본다 — 만진 적이 있으면 새로 띄운다(nonce) */
     const atHome = () => nav.length === 1 && nav[0].page === TAB0 && !searchQ && !(TAB0 === "guide" && touchedGuide.current);
     const reset = () => {
-      if (atHome()) return;
+      if (atHome()) { idleHome.current = true; return; }
       touchedGuide.current = false;
       setNav([TAB0 === "guide" ? { page: TAB0, nonce: Date.now() } : { page: TAB0 }]);
       setActiveTab(TAB0);
@@ -478,7 +481,7 @@ export default function KioskApp() {
       setLang(DEFAULT_LANG);
       window.scrollTo({ top: 0 });
     };
-    const arm = (e) => { if (e) touchedGuide.current = true; clearTimeout(timer); timer = setTimeout(reset, cur.page === "guide" || cur.page === "world" ? 300_000 : IDLE_RESET_MS); };
+    const arm = (e) => { idleHome.current = false; if (e) touchedGuide.current = true; clearTimeout(timer); timer = setTimeout(reset, cur.page === "guide" || cur.page === "world" ? 300_000 : IDLE_RESET_MS); };
     const events = ["pointerdown", "keydown", "wheel", "touchstart"];
     events.forEach((e) => window.addEventListener(e, arm, { passive: true }));
     /* 건강 가이드(iframe) 안에서 만지는 것은 바깥 창에 안 온다 — 가이드가 알려 주는 것으로 다시 잰다. 설문 도중 처음으로 튕기던 것 */
@@ -500,6 +503,26 @@ export default function KioskApp() {
     if (["search","brandDetail","location"].includes(cur.page)) ensureSearchIndex();
   }, [cur.page, cur.cat?.fileId, ensureCategory, ensureSearchIndex]);
   useEffect(() => { if (searchQ) ensureSearchIndex(); }, [searchQ, ensureSearchIndex]);
+  /* 새 배포를 알아채고 손님이 없을 때 새로고침 — 매장에 붙박인 화면만. 홍보물 QR 손님(src)은 새로고침하면 방문이 두 번 세지고,
+     다른 사이트 안 미리보기(iframe)는 건드리지 않는다. 75" 판 안쪽(&inner=1)은 바깥 판(Shell75)째로 */
+  useEffect(() => {
+    const entry = document.querySelector('script[type="module"][src*="assets/"]')?.getAttribute("src");
+    const inner = new URLSearchParams(window.location.search).has("inner");
+    if (!entry || visit.src || !/^http/.test(window.location.protocol) || (window.top !== window.self && !inner)) return;
+    const root = inner ? window.parent : window;
+    let outerTouch = 0;
+    const onOuter = () => { outerTouch = Date.now(); };
+    /* 75" 판에서 바깥 장표를 누르거나 파마스퀘어 월드를 걷는 손님도 손님이다 */
+    const onOuterMsg = (e) => { if (e.data && e.data.type === "ps-world-activity") onOuter(); };
+    try { if (inner) { root.addEventListener("pointerdown", onOuter, { passive: true }); root.addEventListener("message", onOuterMsg); } } catch (e) { return; }
+    const f = createFreshness({ entry, fetchFn: (...a) => fetch(...a), htmlUrl: window.location.origin + window.location.pathname,
+      manifestUrl: new URL(resolveBaseRelativeUrl(import.meta.env.BASE_URL, "data/" + STORE + "/manifest.json"), window.location.href).href,
+      storage: window.localStorage, reload: () => root.location.reload() });
+    const tryApply = () => f.apply(idleHome.current && Date.now() - outerTouch > IDLE_RESET_MS);
+    f.check();
+    const a = setInterval(() => { f.check().then(tryApply); }, CHECK_MS), b = setInterval(tryApply, 15_000);
+    return () => { clearInterval(a); clearInterval(b); if (inner) { root.removeEventListener("pointerdown", onOuter); root.removeEventListener("message", onOuterMsg); } };
+  }, []);
   /* 못 받았으면 5초마다 다시 — 매장 기기는 새로고침할 사람이 없어 한 번 실패하면 「불러오는 중」 에 머물렀습니다(2026-12-02) */
   const waitingCat = cur.page === "catDetail" && cur.cat?.fileId && !catalogByCat[cur.cat.fileId]?.ready ? cur.cat.fileId : null;
   useEffect(() => {
