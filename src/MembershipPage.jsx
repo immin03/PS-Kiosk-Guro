@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Section, Rows, Row, Thumb, Seg, Btn, INK, SUB, MUTED, LINE, MINT, PAD } from "./ui.jsx";
+import { Section, Rows, Row, Thumb, Seg, Btn, INK, SUB, MUTED, LINE, PLATE, MINT, PAD, LEAD } from "./ui.jsx";
 
 /* 파마즈 멤버십 — 공개 전 페이지(2026-12-03 사용자 「키오스크에 공개 전 페이지로, 다른 페이지랑 비교해 가면서 최선안으로」).
  * 메뉴 · 홈 카드에는 걸지 않고 ?view=membership 주소로만 연다. 정한 것 · 디자인 기록은 PS-OS 매장 운영 › 멤버십(catalog/membership.json).
@@ -7,18 +7,43 @@ import { Section, Rows, Row, Thumb, Seg, Btn, INK, SUB, MUTED, LINE, MINT, PAD }
  * 아래 탭 위에 붙는 고정 버튼 줄. 본문 글은 한 꼴(BODY)로 통일(「둘 다 같은 바디카피인데 하나로 통일해」).
  * 연회비 없음, 가입은 무료. 혜택 내용은 확정 전 시안이라 한국어만. */
 
-const BODY = { margin: 0, fontSize: 15, fontWeight: 400, color: SUB, lineHeight: 1.6, wordBreak: "keep-all" };
+const BODY = { margin: 0, ...LEAD };
 
 const PLANS = [
   { name: "비회원", price: "가입 없이", items: ["일반가로 구매", "파마스퀘어 월드 둘러보기"] },
   { name: "파마즈 멤버", price: "가입 무료", on: true, items: ["모든 상품 회원가", "구매할 때마다 적립", "가족 카드 함께 쓰기", "신상품 먼저 써 보기"] },
 ];
 
+/* 가족과 함께 — 탭을 바꾸면 카드 통째로 바뀐다(2026-12-03 「탭으로까지 만들었는데 밑에 줄글만 바뀌는 게 말이 됨?」).
+ * 사람 수 그림 + 한 줄 제목 + 이름 · 값 세 줄(위쪽 맞춤) */
 const FAMILY = {
-  me: "혼자 쓰는 멤버. 구매할 때마다 적립돼요.",
-  two: "둘이 함께 쓰면 적립이 한곳에 모이고, 누가 사도 같은 회원가예요.",
-  home: "아이와 부모님까지 한 가족으로 묶어요. 가족 상품 묶음 혜택도 함께.",
+  me: { who: ["🙂"], head: "나 혼자 쓰는 멤버", rows: [["함께 쓰는 사람", "나"], ["적립", "내 이름으로 차곡차곡"], ["더 받는 것", "다시 살 때 쿠폰"]] },
+  two: { who: ["🙂", "😊"], head: "둘이 쓰면 적립이 한곳에", rows: [["함께 쓰는 사람", "나와 한 사람 더"], ["적립", "누가 사도 한곳에 모여요"], ["더 받는 것", "둘 다 회원가, 함께한 날 축하도 같이"]] },
+  home: { who: ["👩", "👨", "👧", "👵"], head: "아이와 부모님까지 한 가족", rows: [["함께 쓰는 사람", "가족 모두"], ["적립", "온 가족 구매가 한곳에"], ["더 받는 것", "가족 상품 묶음 혜택"]] },
 };
+function FamilyCard({ f }) {
+  return (
+    <div style={{ marginTop: 12, borderRadius: 14, background: PLATE, padding: "18px 18px 8px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <div style={{ display: "flex" }}>
+          {f.who.map((e, i) => (
+            <span key={i} aria-hidden="true" style={{ width: 40, height: 40, borderRadius: 999, background: "#FFFFFF", border: `2px solid ${PLATE}`,
+              marginLeft: i ? -10 : 0, display: "grid", placeItems: "center", fontSize: 20, lineHeight: 1 }}>{e}</span>
+          ))}
+        </div>
+        <b style={{ fontSize: 17, fontWeight: 700, color: INK, wordBreak: "keep-all" }}>{f.head}</b>
+      </div>
+      <div style={{ marginTop: 10 }}>
+        {f.rows.map(([k, v], i) => (
+          <div key={k} style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "11px 0", borderTop: i ? `1px solid ${LINE}` : "none" }}>
+            <span style={{ width: 92, flexShrink: 0, fontSize: 14, color: MUTED, lineHeight: 1.5 }}>{k}</span>
+            <span style={{ flex: 1, fontSize: 15, fontWeight: 500, color: INK, lineHeight: 1.5, wordBreak: "keep-all" }}>{v}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const PERKS = [
   { emoji: "🔁", title: "다시 살수록 더 좋아요", sub: "같은 상품을 주기대로 다시 사면 다음 구매 쿠폰" },
@@ -33,18 +58,30 @@ const DAYS = [
   { k: "1년", v: "멤버 초대 행사" },
 ];
 
+/* 회원 종류 카드 — 비회원은 옅은 회색 판에 회색 글(뒤로 물러남), 파마즈 멤버는 민트 테두리 + 옅은 민트 판 + 체크 동그라미(앞으로)
+ * (2026-12-03 「디자인 더 강화해」) */
+const TINT = "#EEFBF8";
+function Check({ on }) {
+  return (
+    <span aria-hidden="true" style={{ flex: "none", width: 20, height: 20, borderRadius: 999, marginTop: 1,
+      background: on ? MINT : "#DDE2E6", display: "grid", placeItems: "center" }}>
+      <svg width="11" height="11" viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.6l4.6-5" fill="none" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    </span>
+  );
+}
 function PlanCard({ p }) {
   return (
-    <div style={{ border: `1px solid ${p.on ? MINT : LINE}`, borderRadius: 12, padding: 16 }}>
+    <div style={{ borderRadius: 14, padding: p.on ? "20px 18px" : "16px 18px",
+      background: p.on ? TINT : PLATE, border: p.on ? `1.5px solid ${MINT}` : "1.5px solid transparent" }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
-        <span style={{ fontSize: 17, fontWeight: 700, color: INK }}>{p.name}</span>
-        <span style={{ fontSize: 14, fontWeight: 600, color: p.on ? MINT : MUTED }}>{p.price}</span>
+        <span style={{ fontSize: p.on ? 19 : 16, fontWeight: 700, color: p.on ? INK : SUB }}>{p.name}</span>
+        <span style={{ fontSize: 14, fontWeight: 700, color: p.on ? MINT : MUTED }}>{p.price}</span>
       </div>
-      <ul style={{ listStyle: "none", margin: "10px 0 0", padding: 0 }}>
+      <ul style={{ listStyle: "none", margin: p.on ? "14px 0 0" : "10px 0 0", padding: 0, display: "grid", gap: p.on ? 10 : 8 }}>
         {p.items.map((t) => (
-          <li key={t} style={{ position: "relative", padding: "4px 0 4px 18px", fontSize: 15, color: INK, lineHeight: 1.5 }}>
-            <span aria-hidden="true" style={{ position: "absolute", left: 2, top: 15, width: 8, height: 2, borderRadius: 2, background: MINT }} />
-            {t}
+          <li key={t} style={{ display: "flex", alignItems: "flex-start", gap: 10, fontSize: 15, fontWeight: p.on ? 500 : 400,
+            color: p.on ? INK : SUB, lineHeight: 1.45 }}>
+            <Check on={p.on} />{t}
           </li>
         ))}
       </ul>
@@ -64,7 +101,7 @@ export default function MembershipPage({ onJoin }) {
           <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: INK, lineHeight: 1.4, wordBreak: "keep-all" }}>
             파마즈 멤버가 되면<br />모든 상품을 회원가로
           </h1>
-          <p style={{ ...BODY, marginTop: 6 }}>가입은 무료, 가족과 함께 써요.</p>
+          <p style={{ ...BODY, marginTop: 6 }}>가입은 무료, 다시 살수록 혜택이 쌓여요.</p>
         </Section>
 
         <Section title="회원 종류">
@@ -73,7 +110,7 @@ export default function MembershipPage({ onJoin }) {
 
         <Section title="가족과 함께">
           <Seg full items={[["me", "나"], ["two", "우리 둘"], ["home", "우리 집"]]} value={fam} onChange={setFam} />
-          <p style={{ ...BODY, marginTop: 10 }}>{FAMILY[fam]}</p>
+          <FamilyCard f={FAMILY[fam]} />
         </Section>
 
         <Section title="멤버만의 혜택">
