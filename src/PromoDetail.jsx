@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Section, Rows, Chip, ChipRow, Btn, INK, SUB, MUTED, SOFT, MINT, PAD } from "./ui.jsx";
+import { Section, Notes, Rows, Chip, ChipRow, Btn, INK, SUB, MUTED, SOFT, MINT, PAD } from "./ui.jsx";
 import FloorPlan from "./FloorPlan.jsx";
 import { PromoSlides } from "./PromoBanner.jsx";
 import { t } from "./i18n.js";
@@ -131,13 +131,7 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
         )}
 
         {/* 유의사항 — 기본 문구 + 행사별 */}
-        {pg.notes.length > 0 && (
-          <Section title={t(lang, "promoNotes")} gap={0}>
-            <ul style={{ margin: 0, paddingLeft: 18 }}>
-              {pg.notes.map((n) => <li key={n} style={{ fontSize: 13, fontWeight: 400, color: SUB, lineHeight: 1.6, marginBottom: 4 }}>{n}</li>)}
-            </ul>
-          </Section>
-        )}
+        <Notes title={t(lang, "promoNotes")} items={pg.notes} />
       </div>
     </div>
   );
