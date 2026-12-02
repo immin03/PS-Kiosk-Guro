@@ -27,10 +27,12 @@ import SiteFrame from "./SiteFrame.jsx";
 import { STORE } from "./store.js";
 import worldBanner from "./promo/2612-world-0.jpg?url";
 import WorldCta from "./WorldCta.jsx";
+import MembershipPage from "./MembershipPage.jsx";
 /* 파마스퀘어 월드(하남 3D 매장 · guide.phamasquare.com) — 키오스크 안 틀로 연다. 하남만(2026-11-22 사용자) */
 /* 파마스퀘어 월드(3D 매장) — 하남 · 구로가 같은 3D 틀(PS-OS tools/build-world.py), 지점 주소만 다르다(2026-11-22 구로 추가) */
 export const WORLD_STORES = ["hanam", "guro"];
 const WORLD = "https://guide.phamasquare.com/world/" + STORE + "/3d";
+const JOIN = "https://join.phamasquare.com/";
 import EntryGate, { SITE, SITE_EVENT } from "./EntryGate.jsx";
 import GuideFrame from "./GuideFrame.jsx";
 import { usage, installUsage, mode as visit, GUIDE_ORIGIN } from "./usage.js";
@@ -371,7 +373,7 @@ export default function KioskApp() {
   const TAB0 = (() => { const v = new URLSearchParams(window.location.search).get("tab"); return ["home","search","guide","map"].includes(v) ? v : "home"; })();
   /* ?view=events 로 열면 진행 중 이벤트 목록부터 — 뒤로 가기는 시작 탭으로(2026-11-19).
      ?view=arcade · pamibread · pamitop 은 아케이드와 게임 하나로 바로(PS-OS 고객 화면 미리보기, 2026-11-26) */
-  const [nav, setNav] = useState(() => { const v = new URLSearchParams(window.location.search).get("view"); return ["events","arcade","pamibread","pamitop"].includes(v) || (v === "world" && WORLD_STORES.includes(STORE)) ? [{ page:TAB0 }, { page:v }] : [{ page:TAB0 }]; });
+  const [nav, setNav] = useState(() => { const v = new URLSearchParams(window.location.search).get("view"); return ["events","arcade","pamibread","pamitop","membership"].includes(v) || (v === "world" && WORLD_STORES.includes(STORE)) ? [{ page:TAB0 }, { page:v }] : [{ page:TAB0 }]; });
   const cur = nav[nav.length - 1];
   /* 75" 판: 지금 화면을 바깥에 알린다(매장 지도면 판이 가로로 넓어진다) */
   useEffect(() => { if (INNER) toShell({ page: cur.page }); }, [cur.page]);
@@ -931,7 +933,9 @@ export default function KioskApp() {
     pamitop: "파미탑",
     pamibread: "파미빵 타이쿤",
     arcade: t(lang,"gateArcade"),
-    world: t(lang,"gateWorld"),   /* 월드 화면 머리 제목(2026-11-25 사용자 「메인 헤더에 파마스퀘어 월드」) */
+    world: t(lang,"gateWorld"),
+    membership: "파마즈 멤버십",
+    join: "파마스퀘어 회원 가입",   /* 월드 화면 머리 제목(2026-11-25 사용자 「메인 헤더에 파마스퀘어 월드」) */
   };
 
   const renderPage = () => {
@@ -954,6 +958,9 @@ export default function KioskApp() {
         if (!canWebGL()) return <PhoneHandoff url={`https://kiosk.phamasquare.com/${STORE}/?view=${cur.page}`} name={PAGE_TITLES[cur.page]} onExit={goBack} />;
         return cur.page === "pamitop" ? <PamiTopGame onExit={goBack} /> : <PamiBreadGame onExit={goBack} tabBar={FROM_WORLD ? 0 : 64} />;
       case "arcade": return <Arcade onOpen={(pg) => navTo(pg)} />;
+      /* 파마즈 멤버십 — 공개 전, ?view=membership 로만(2026-12-03). 가입은 회원 가입 덮개(join.phamasquare.com, 하남 회원 등록) */
+      case "membership": return <MembershipPage onJoin={STORE === "hanam" ? () => navTo("join") : undefined} />;
+      case "join": return <SiteFrame src={JOIN} title="파마스퀘어 회원 가입" />;
       default: return renderHome();
     }
   };
