@@ -37,7 +37,7 @@ import { loadCoreFeed, coreItems } from "./coreFeed.js";
 import { createFreshness, CHECK_MS } from "./freshness.js";
 import { installPullRefresh } from "./pullRefresh.js";
 import { EMOJI as CAT_EMOJI, key as catKey, emojiOf, productEmoji } from "./categories.js";
-import { UI_CSS, Section, Row, Rows, Thumb, Tile, Chip, ChipRow, Btn, Seg, Badge, Dot, GAP, PAD, INK, MUTED, MINT } from "./ui.jsx";
+import { UI_CSS, Section, Row, Rows, Thumb, Tile, Chip, ChipRow, Btn, Seg, Badge, Dot, GAP, PAD, INK, SUB, MUTED, MINT } from "./ui.jsx";
 
 /* 건강 고민 칩 그림 — 카테고리 카드처럼 이모지 한 글자 */
 /* 홈 묶음 제목 — 샘플(PS-OS 시안) 카드 머리 값: 15 / 600 / 제목색, 아래 12(2026-11-13 「타이틀 신규로 · 간격 여유 있게」) */
@@ -238,6 +238,9 @@ function StartButton({ onStart, lang }) {
   );
 }
 
+/* 지금 어느 지점인지 — 언어 바꾸기 왼쪽, 회색 글자만(2026-12-02 사용자 「메인은 어디 지점인지만 표기」 「그레이로 글자만」) */
+const STORE_LABEL = { guro: { ko: "구로점", en: "Guro", zh: "九老店" }, hanam: { ko: "하남점", en: "Hanam", zh: "河南店" } }[STORE];
+
 /* 머리줄 한 꼴 — 높이 56 · 흰 바탕 · 아래 선 하나. 홈은 가운데 로고(키움), 다른 화면은 ← + 제목(카테고리 상세는 매대 번호 + 영문 작게) */
 function TopBar({ title, onBack, isHome, lang, setLang, onStart, badge, sub, onHome }) {
   return (
@@ -255,6 +258,7 @@ function TopBar({ title, onBack, isHome, lang, setLang, onStart, badge, sub, onH
           <div style={{ flex:1, minWidth:0, display:"flex", justifyContent:"flex-start", paddingLeft: onStart ? 0 : 4 }}>
             <img src={LOGO_IMG} alt="PHAMA SQUARE" style={{ height:12, maxWidth:"100%", objectFit:"contain", display:"block" }} />
           </div>
+          <span style={{ flexShrink:0, whiteSpace:"nowrap", fontSize:13, fontWeight:500, color:SUB }}>{STORE_LABEL[lang] || STORE_LABEL.ko}</span>
           <LangToggle lang={lang} setLang={setLang} />
         </>
       ) : (
