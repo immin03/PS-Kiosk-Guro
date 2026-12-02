@@ -86,6 +86,7 @@ const STRINGS = {
     "brandFindSub": "{n}개 브랜드",
     "catShortcut": "카테고리로 둘러보기",
     "coreTitle": "이번 주 매장 추천",
+    "mapTapZoom": "누르면 커져요",
     "storeMap": "매장 지도",
     "catalogLoading": "상품을 불러오는 중입니다",
     "gateTitle": "파마스퀘어 익스프레스 " + STORE_CONFIG.name,
@@ -265,6 +266,7 @@ const STRINGS = {
     "brandFindSub": "{n} brands",
     "catShortcut": "Browse by category",
     "coreTitle": "This week's store picks",
+    "mapTapZoom": "Tap to zoom",
     /* 카테고리 이름 — 배치 정본의 카테고리 이름으로 찾습니다. 랙 번호로 찾으면
        매대를 옮길 때마다 이름이 어긋납니다(2026-09-18 A1~A6 · A31~A36 교체). */
     "cat.펫모래·패드": "Pet Litter · Pads",
@@ -520,6 +522,7 @@ const STRINGS = {
     "brandFindSub": "{n}个品牌",
     "catShortcut": "按分类浏览",
     "coreTitle": "本周门店推荐",
+    "mapTapZoom": "点击放大",
     /* 카테고리 이름 — 배치 정본의 카테고리 이름으로 찾습니다. 랙 번호로 찾으면
        매대를 옮길 때마다 이름이 어긋납니다(2026-09-18 A1~A6 · A31~A36 교체). */
     "cat.펫모래·패드": "宠物猫砂·尿垫",

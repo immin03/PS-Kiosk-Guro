@@ -817,7 +817,7 @@ export default function KioskApp() {
 
   const renderMap = () => (
     <div style={{ padding:`16px ${PAD}px 24px` }}>
-      <GuideMap heading={t(lang,"storeFloor")} />
+      <GuideMap heading={t(lang,"storeFloor")} lang={lang} did={visit.device} />
       {zoneRows()}
       {/* 지도 아래 — 파마스퀘어 월드(3D 매장) 홍보 배너, 누르면 키오스크 안에서 3D 매장(하남만) */}
       {STORE === "hanam" && (
