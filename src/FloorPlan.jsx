@@ -1,6 +1,7 @@
 import { useMemo, useRef, useEffect, useState } from "react";
 import { GRID, MARKS as ALL_MARKS, RACKS, RACK_BY_CODE } from "./rackLayout.js";
 import { STORE_CONFIG } from "./store.js";
+import { codesIn } from "./guideMapView.js";
 /* 지점이 숨기라 한 집기는 처음부터 뺀다(하남 기둥 · 바구니 등) */
 const MARKS = STORE_CONFIG.hideMarks ? ALL_MARKS.filter((m) => !STORE_CONFIG.hideMarks.test(m.kind)) : ALL_MARKS;
 import { zoneLabel, markLabel, t, dispName } from "./i18n.js";
@@ -432,6 +433,7 @@ export default function FloorPlan({
   heading,              // 머리글 줄 왼쪽에 적을 말. 없으면 버튼만 놓입니다.
   onRackClick,
   minWidth,
+  onOpen,               // 구역 그림(홈)을 키우거나 구역을 눌렀을 때 — 매대 코드들(없으면 null). 있으면 도면을 펴지 않고 부르는 쪽이 손님 지도를 연다(2026-12-02)
   focus,                // 프로모션 상세(2026-11-27) — { mark: "계산대" } · { zone: "프로모션" } 그 칸만 민트로, 버튼 · 누르기 없음
 }) {
   /* 지도는 언제나 화면 폭에 맞춥니다. 가로로 밀어야 보이는 지도는 손님이
@@ -486,6 +488,7 @@ export default function FloorPlan({
   const [openBlock, setOpenBlock] = useState(null);
   /* 구역 도식(SCHEMATIC)은 구로 손그림이라 구로에서만. 하남은 PS-OS 배치 그대로 랙 지도로 시작(2026-11-17) */
   const grouped = STORE_CONFIG.schematic && detail === "all" && !target && !openBlock;
+  const openRef = useRef(null); openRef.current = grouped && onOpen ? onOpen : null;
   const box = useRef(null);
   const gesture = useRef(null);
 
@@ -497,7 +500,7 @@ export default function FloorPlan({
     const mx = (w * k - w) / 2, my = (h * k - h) / 2;
     return { k, x: Math.min(mx, Math.max(-mx, v.x)), y: Math.min(my, Math.max(-my, v.y)) };
   };
-  const zoomBy = (f) => setView((v) => clamp({ ...v, k: v.k * f, x: v.x * f, y: v.y * f }));
+  const zoomBy = (f) => grouped && onOpen ? (f > 1 && onOpen(null)) : setView((v) => clamp({ ...v, k: v.k * f, x: v.x * f, y: v.y * f }));
   const resetView = () => { setView({ k: 1, x: 0, y: 0 }); setOpenBlock(null); };
 
   /* 구역을 누르면 그 구역만 크게 봅니다.
@@ -507,6 +510,7 @@ export default function FloorPlan({
    * 카드 크기는 그대로인데 구역만 화면을 채우니 이름이 그만큼 커집니다.
    * 되돌리기(↺)를 누르면 매장 전체로 돌아옵니다. */
   const zoomToBlock = (b) => {
+    if (onOpen) { onOpen(b && b.racks.map((r) => r.code)); return; }
     setOpenBlock(b);
     setView({ k: 1, x: 0, y: 0 });
   };
@@ -553,6 +557,7 @@ export default function FloorPlan({
     const g = gesture.current;
     if (!g) return;
     if (e.touches.length === 2 && g.d) {
+      if (grouped && onOpen) { if (dist(e.touches) > g.d * 1.15) { gesture.current = null; onOpen(null); } return; }
       setView((v) => clamp({ ...v, k: g.k * (dist(e.touches) / g.d) }));
     } else if (e.touches.length === 1 && g.px != null) {
       setView((v) => clamp({ ...v, x: g.x + (e.touches[0].clientX - g.px), y: g.y + (e.touches[0].clientY - g.py) }));
@@ -588,6 +593,7 @@ export default function FloorPlan({
     const onWheel = (e) => {
       if (!(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
+      if (openRef.current) { if (e.deltaY < 0) openRef.current(null); return; }
       setView((v) => clamp({ ...v, k: v.k * (e.deltaY < 0 ? 1.08 : 1 / 1.08) }));
     };
     el.addEventListener("wheel", onWheel, { passive: false });
@@ -748,8 +754,10 @@ export default function FloorPlan({
           const lit = focus && ((focus.mark && b.mark === focus.mark) || (focus.zone && !b.mark && b.zone === focus.zone));
           const fill = lit ? "#01C0A4" : b.zone ? zf(b.zone) : "#FFFFFF";
           const go = !focus && block;
+          /* 손님 지도로 열 때(홈)는 같은 구역 전부가 아니라 누른 칸의 매대만 */
+          const only = !onOpen ? [] : b.mark ? [b.mark === "파마베스트" ? "행사 · 파마베스트" : b.mark] : codesIn(b.range, RACKS.map((r) => r.code));
           return (
-            <g key={b.id} onClick={go ? () => zoomToBlock(block) : undefined} style={go ? { cursor: "pointer" } : undefined}>
+            <g key={b.id} onClick={go ? () => (only.length ? onOpen(only) : zoomToBlock(block)) : undefined} style={go ? { cursor: "pointer" } : undefined}>
               <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="1.6"
                 fill={fill}
                 stroke={b.zone || lit ? "none" : "#D9DDE1"} strokeWidth={b.zone || lit ? 0 : 0.22}

@@ -12,8 +12,10 @@ import { filterProducts, productKey, PRODUCT_ROW_HEIGHT } from "./catalogPerform
 import VirtualProductList from "./VirtualProductList.jsx";
 import {
   detectLang, persistLang, t, catLabel, zoneLabel, topCatLabel, topCatSub, markLabel, dispName } from "./i18n.js";
-import FloorPlan, { routeSteps, ORIGIN_NAME } from "./FloorPlan.jsx";
+import { routeSteps, ORIGIN_NAME } from "./FloorPlan.jsx";
 import GuideMap from "./GuideMap.jsx";
+import HomeMap from "./HomeMap.jsx";
+import { routeTo } from "./guideCells.js";
 import PromoBanner from "./PromoBanner.jsx";
 import PromoDetail from "./PromoDetail.jsx";
 import PamiTopGame from "./pamitop/PamiTopGame.jsx";
@@ -652,7 +654,7 @@ export default function KioskApp() {
       </Section>
 
       <Section>
-        <FloorPlan lang={lang} heading={t(lang,"storeMap")} onRackClick={(rack) => { const ty = ZONE_TYPE[rack.zone]; if (ty) navTo("catList", { catType: ty }); }}/>
+        <HomeMap lang={lang} heading={t(lang,"storeMap")} did={visit.device} onRackClick={(rack) => { const ty = ZONE_TYPE[rack.zone]; if (ty) navTo("catList", { catType: ty }); }}/>
         {zoneRows()}
       </Section>
     </div>
@@ -697,7 +699,7 @@ export default function KioskApp() {
           </Section>
         )}
         <Section>
-          <FloorPlan lang={lang} heading={t(lang,"inStoreLocation")} highlightRack={RACK_BY_CODE[firstRack] ? firstRack : undefined} detail="target"/>
+          <GuideMap lang={lang} heading={t(lang,"inStoreLocation")} did={visit.device} rack={RACK_BY_CODE[firstRack] ? firstRack : undefined}/>
         </Section>
         <Section title={t(lang,"productList")} count={prods.length || null} gap={0}>
           {!loaded ? <Loading lang={lang}/>
@@ -856,7 +858,7 @@ export default function KioskApp() {
     const steps = [];
     const redDot = t(lang, "step.redDot");
     steps.push({ n:1, t: t(lang, "step.start"), sub: guide?.origin ? ORIGIN_NAME(lang) + " · " + redDot : redDot });
-    (guide?.passed || []).forEach((mark) => {
+    (routeTo(visit.device, p.rack)?.pass || []).forEach((mark) => {
       steps.push({ n: steps.length + 1, t: t(lang, "step.pass", { mark: markLabel(lang, mark) }), sub: t(lang, "step.passSub") });
     });
     steps.push({
@@ -887,7 +889,7 @@ export default function KioskApp() {
           <Row lead={<Badge size={36}>{p.rack}</Badge>} title={rackInfo ? rackInfo.cat : zLbl} sub={zLbl} />
         </Section>
         <Section>
-          <FloorPlan lang={lang} heading={t(lang,"directions")} highlightRack={p.rack} showPath detail="target"/>
+          <GuideMap lang={lang} heading={t(lang,"directions")} did={visit.device} rack={p.rack} path/>
           <div style={{ marginTop:8 }}>
             <Rows>{steps.map((st) => <Row key={st.n} lead={<Badge>{st.n}</Badge>} title={st.t} sub={st.sub} clamp={false} />)}</Rows>
           </div>
