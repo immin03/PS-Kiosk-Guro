@@ -99,7 +99,8 @@ export function Rows({ children }) {
 export function Tile({ emoji, title, onClick, width }) {
   return (
     <div className="ui-tile" onClick={onClick} role="button" style={{ flex: width ? "0 0 auto" : undefined, width, boxSizing: "border-box",
-      display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "14px 8px 12px", border: `1px solid ${LINE}`,
+      /* 정방형(2026-12-03 사용자) — 이모지와 이름을 가운데에 */
+      aspectRatio: "1 / 1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, padding: 8, border: `1px solid ${LINE}`,
       borderRadius: 10, background: "#FFFFFF", cursor: "pointer", textAlign: "center" }}>
       <span aria-hidden="true" style={{ fontSize: 28, lineHeight: 1, height: 32, display: "grid", placeItems: "center" }}>{emoji}</span>
       <span style={{ fontSize: 14, fontWeight: 600, color: INK, lineHeight: 1.35, wordBreak: "keep-all",
