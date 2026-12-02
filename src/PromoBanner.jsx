@@ -74,7 +74,9 @@ export default function PromoBanner({ onPress, interval = 5000, bleed = 0 }) {
   const today = kstToday();
   const [feed, setFeed] = useState(null);
   useEffect(() => { let on = true; loadFeed().then((f) => { if (on) setFeed(f); }); return () => { on = false; }; }, []);
-  const items = liveSlides(feed, today);
+  /* 홈 배너는 디자인된 장표(그림 · 영상)가 있는 행사만 — 글자뿐인 상시 행사는 이벤트 목록에만 둔다(2026-12-03 사용자 「디자인된 행사만」).
+     걸 장이 하나도 없으면 배너 칸을 통째로 비운다 */
+  const items = liveSlides(feed, today).filter((p) => p.image || p.video);
   const [i, setI] = useState(0);
   /* 손가락 · 마우스로 좌우로 밀어 넘긴다(2026-11-17 사용자 「스와이프해서 넘겨 볼 수 있게」).
      40px 넘게 밀면 한 장 넘기고, 민 뒤 손을 떼는 클릭은 배너 누르기로 치지 않는다.
