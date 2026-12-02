@@ -19,6 +19,24 @@ const SRC = resolveBaseRelativeUrl(import.meta.env.BASE_URL, `assets/store-guide
 const HERE = BRAND.secondary;
 const disc = (d, o) => ({ position: "absolute", width: d, height: d, borderRadius: "50%", background: HERE, opacity: o, transform: "translate(-50%,-50%)" });
 
+/* 길 점(평평한 [x,y,x,y…])의 꺾인 자리만 둥글린 경로 — 직각 꺾임이 날카로워 보이던 것을 한 가닥 선으로(2026-12-03 사용자 「라인 세련되게」) */
+function roundedRoute(flat, r) {
+  const p = [];
+  for (let i = 0; i + 1 < flat.length; i += 2) p.push([flat[i], flat[i + 1]]);
+  if (p.length < 3) return p.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" ");
+  let d = `M${p[0][0]},${p[0][1]}`;
+  for (let i = 1; i < p.length - 1; i += 1) {
+    const [px, py] = p[i - 1], [x, y] = p[i], [nx, ny] = p[i + 1];
+    const d1 = Math.hypot(x - px, y - py), d2 = Math.hypot(nx - x, ny - y);
+    const rr = Math.min(r, d1 / 2, d2 / 2);
+    const ax = x + ((px - x) * rr) / d1, ay = y + ((py - y) * rr) / d1;
+    const bx = x + ((nx - x) * rr) / d2, by = y + ((ny - y) * rr) / d2;
+    d += ` L${ax},${ay} Q${x},${y} ${bx},${by}`;
+  }
+  const last = p[p.length - 1];
+  return `${d} L${last[0]},${last[1]}`;
+}
+
 export default function GuideMap({ heading, lang = "ko", did = "", rack, path = false, area, onWhole, onRack }) {
   const [z, setZ] = useState(MIN);
   const box = useRef(null), zr = useRef(MIN), want = useRef(null);
@@ -26,6 +44,15 @@ export default function GuideMap({ heading, lang = "ko", did = "", rack, path = 
   const cell = rack ? CELLS[rack] : null;
   const way = path && cell ? routeTo(did, rack) : null;
   const cb = useRef({}); cb.current = { onWhole, onRack };
+  /* 보기 조작(전체 · 확대 · 축소)은 점 세 개 메뉴 하나로 — 버튼 셋이 나란히 있으면 제목 줄이 무거웠다 */
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const close = (e) => { if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false); };
+    window.addEventListener("click", close);
+    return () => window.removeEventListener("click", close);
+  }, [menuOpen]);
 
   /* 새 배율로 그린 직후(화면에 나오기 전)에 스크롤을 맞춘다 — 늦게 맞추면 그림이 한 번 튄다 */
   useLayoutEffect(() => {
@@ -116,8 +143,6 @@ export default function GuideMap({ heading, lang = "ko", did = "", rack, path = 
     width: 30, height: 30, borderRadius: 8, border: "1px solid #E2E5E8", padding: 0,
     background: "#FFFFFF", color: "#2D373D", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
   };
-  const ico = (d) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
-  const off = (on) => ({ ...btn, opacity: on ? 1 : 0.35, cursor: on ? "pointer" : "default" });
   const big = z > MIN;
 
   return (
@@ -127,11 +152,27 @@ export default function GuideMap({ heading, lang = "ko", did = "", rack, path = 
         {heading && <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "#2D373D", lineHeight: 1.45 }}>{heading}</p>}
         <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 6 }}>
           {!big && <span style={{ marginRight: 4, fontSize: 12, color: "#98A2AE", whiteSpace: "nowrap" }}>{t(lang, "mapTapZoom")}</span>}
-          <button type="button" aria-label="지도 전체 보기" className="kiosk-map-btn" disabled={!big && !onWhole} style={off(big || onWhole)} onClick={whole}>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9.2 6.8M2.5 13.5l4.3-4.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
-          </button>
-          <button type="button" aria-label="지도 축소" className="kiosk-map-btn" disabled={!big && !onWhole} style={off(big || onWhole)} onClick={() => (big ? zoomOut() : whole())}>{ico(<path d="M5 12h14"/>)}</button>
-          <button type="button" aria-label="지도 확대" className="kiosk-map-btn" disabled={z >= MAX} style={off(z < MAX)} onClick={zoomIn}>{ico(<><path d="M12 5v14"/><path d="M5 12h14"/></>)}</button>
+          <div ref={menuRef} style={{ position: "relative" }}>
+            <button type="button" aria-label="지도 메뉴" aria-haspopup="menu" aria-expanded={menuOpen} className="kiosk-map-btn" style={btn} onClick={() => setMenuOpen((o) => !o)}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="13" cy="8" r="1.4"/></svg>
+            </button>
+            {menuOpen && (
+              <div role="menu" style={{ position: "absolute", right: 0, top: 36, zIndex: 5, minWidth: 136, padding: 4, background: "#FFFFFF", border: "1px solid #E2E5E8", borderRadius: 8 }}>
+                {[
+                  { l: "전체 보기", on: big || onWhole, run: whole },
+                  { l: "확대", on: z < MAX, run: zoomIn },
+                  { l: "축소", on: big || onWhole, run: () => (big ? zoomOut() : whole()) },
+                ].map((it) => (
+                  <button key={it.l} role="menuitem" type="button" disabled={!it.on}
+                    onClick={() => { it.run(); setMenuOpen(false); }}
+                    style={{ display: "block", width: "100%", height: 40, padding: "0 12px", textAlign: "left", background: "transparent", border: 0, borderRadius: 6,
+                      fontSize: 15, color: "#2D373D", fontFamily: "inherit", opacity: it.on ? 1 : 0.35, cursor: it.on ? "pointer" : "default" }}>
+                    {it.l}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
       <div>
@@ -143,8 +184,8 @@ export default function GuideMap({ heading, lang = "ko", did = "", rack, path = 
               draggable={false} style={{ display: "block", width: "100%", height: "auto", aspectRatio: "2704 / 1914", userSelect: "none" }} />
             {(cell || way) && (
               <svg viewBox={`0 0 ${IMG.w} ${IMG.h}`} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}>
-                {way && <polyline points={way.pts.join(" ")} fill="none" stroke="#FFFFFF" strokeWidth="8" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
-                {way && <polyline points={way.pts.join(" ")} fill="none" stroke={HERE} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
+                {way && <path d={roundedRoute(way.pts, 60)} fill="none" stroke="#FFFFFF" strokeWidth="7" strokeLinejoin="round" strokeLinecap="round" opacity="0.95" vectorEffect="non-scaling-stroke" />}
+                {way && <path d={roundedRoute(way.pts, 60)} fill="none" stroke={HERE} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
                 {cell && <rect data-target={rack} x={cell[0] - 3} y={cell[1] - 3} width={cell[2] + 6} height={cell[3] + 6} rx="6" fill="none" stroke={HERE} strokeWidth="3.5" vectorEffect="non-scaling-stroke" />}
               </svg>
             )}

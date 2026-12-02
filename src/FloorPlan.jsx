@@ -424,6 +424,23 @@ function zoneBlock(zone) {
   return { zone, racks, c, r: r0, w: c1 - c, h: r1 - r0 };
 }
 
+/* 꺾인 선의 모서리만 둥글린 SVG 경로 — 격자 점을 그대로 잇던 직각 선 대신 */
+function roundedPath(pts, r) {
+  if (!pts || pts.length === 0) return "";
+  if (pts.length < 3) return pts.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" ");
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i += 1) {
+    const [px, py] = pts[i - 1], [x, y] = pts[i], [nx, ny] = pts[i + 1];
+    const d1 = Math.hypot(x - px, y - py), d2 = Math.hypot(nx - x, ny - y);
+    const rr = Math.min(r, d1 / 2, d2 / 2);
+    const ax = x + ((px - x) * rr) / d1, ay = y + ((py - y) * rr) / d1;
+    const bx = x + ((nx - x) * rr) / d2, by = y + ((ny - y) * rr) / d2;
+    d += ` L${ax},${ay} Q${x},${y} ${bx},${by}`;
+  }
+  const last = pts[pts.length - 1];
+  return `${d} L${last[0]},${last[1]}`;
+}
+
 export default function FloorPlan({
   lang = "ko",
   highlightZone,
@@ -486,6 +503,14 @@ export default function FloorPlan({
   /* 처음에는 존 덩어리만 보여 매장 구조가 한눈에 들어오게 하고,
      블록을 누르면 그 안의 랙 이름을 폅니다. */
   const [openBlock, setOpenBlock] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const close = (e) => { if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false); };
+    window.addEventListener("click", close);
+    return () => window.removeEventListener("click", close);
+  }, [menuOpen]);
   /* 구역 도식(SCHEMATIC)은 구로 손그림이라 구로에서만. 하남은 PS-OS 배치 그대로 랙 지도로 시작(2026-11-17) */
   const grouped = STORE_CONFIG.schematic && detail === "all" && !target && !openBlock;
   const openRef = useRef(null); openRef.current = grouped && onOpen ? onOpen : null;
@@ -601,6 +626,7 @@ export default function FloorPlan({
   }, []);
 
   /* PS-OS 보조 버튼 꼴(흰 면 · 테두리 · 모서리 8 · 30 칸) — 글자 기호 대신 선 그림, 올리면 테두리 민트(2026-11-13) */
+  const zoomed = view.k > 1 || !!openBlock;
   const btn = {
     width: 30, height: 30, borderRadius: 8, border: "1px solid #E2E5E8", padding: 0,
     background: "#FFFFFF", color: "#2D373D", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
@@ -617,24 +643,32 @@ export default function FloorPlan({
              나란히 놓이는데 두께가 달라 층이 다르게 읽혔습니다. */
           <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "#2D373D", lineHeight: 1.45 }}>{heading}</p>
         )}
-        <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
-          {(() => {
-            const on = view.k > 1 || openBlock;
-            return (
-              <button
-                type="button" aria-label="지도 전체 보기" disabled={!on}
-                className="kiosk-map-btn"
-                style={{ ...btn, opacity: on ? 1 : 0.35, cursor: on ? "pointer" : "default" }}
-                onClick={resetView}
-              >
-                {/* PS-OS 에이전트 「전체 화면으로 열기」 아이콘과 같은 꼴(2026-11-17 사용자) — 지도 전체를 한 판에 다시 맞춘다 */}
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9.2 6.8M2.5 13.5l4.3-4.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              </button>
-            );
-          })()}
-          {/* 축소 · 확대 차례(2026-11-17 사용자 「보통 - + 아냐?」) */}
-          <button type="button" aria-label="지도 축소" className="kiosk-map-btn" style={btn} onClick={() => zoomBy(1 / 1.4)}>{ico(<path d="M5 12h14"/>)}</button>
-          <button type="button" aria-label="지도 확대" className="kiosk-map-btn" style={btn} onClick={() => zoomBy(1.4)}>{ico(<><path d="M12 5v14"/><path d="M5 12h14"/></>)}</button>
+        <div ref={menuRef} style={{ marginLeft: "auto", position: "relative" }}>
+          {/* 보기 조작(전체 · 확대 · 축소)은 점 세 개 메뉴 하나로 묶습니다 — 버튼이 셋 나란히 있으면 제목 줄이 무거워 보였습니다 */}
+          <button
+            type="button" aria-label="지도 메뉴" aria-haspopup="menu" aria-expanded={menuOpen}
+            className="kiosk-map-btn" style={btn} onClick={() => setMenuOpen((o) => !o)}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="13" cy="8" r="1.4"/></svg>
+          </button>
+          {menuOpen && (
+            <div role="menu" style={{ position: "absolute", right: 0, top: 36, zIndex: 5, minWidth: 136, padding: 4,
+              background: "#FFFFFF", border: "1px solid #E2E5E8", borderRadius: 8 }}>
+              {[
+                { l: "전체 보기", on: zoomed, run: resetView },
+                { l: "확대", on: true, run: () => zoomBy(1.4) },
+                { l: "축소", on: view.k > 1, run: () => zoomBy(1 / 1.4) },
+              ].map((it) => (
+                <button key={it.l} role="menuitem" type="button" disabled={!it.on}
+                  onClick={() => { it.run(); setMenuOpen(false); }}
+                  style={{ display: "block", width: "100%", height: 40, padding: "0 12px", textAlign: "left",
+                    background: "transparent", border: 0, borderRadius: 6, fontSize: 15, color: "#2D373D",
+                    opacity: it.on ? 1 : 0.35, cursor: it.on ? "pointer" : "default", fontFamily: "inherit" }}>
+                  {it.l}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>}
 
@@ -845,16 +879,14 @@ export default function FloorPlan({
 
 
 
-        {/* 걸어가는 길 — 빈 칸만 밟은 경로 */}
+        {/* 걸어가는 길 — 빈 칸만 밟은 경로. 꺾인 자리를 둥글려 한 가닥 선으로, 흰 테두리를 깔아 매대 위에서도 또렷하게 */}
         {route && (
-          <polyline
-            points={route.map(([c, r]) => `${c},${r}`).join(" ")}
-            fill="none" stroke={YOU} strokeWidth="0.45"
-            strokeLinecap="round" strokeLinejoin="round"
-            strokeDasharray="0.9 1.6" opacity="0.7"
-          >
-            <animate attributeName="stroke-dashoffset" values="0;-5" dur="1.1s" repeatCount="indefinite" />
-          </polyline>
+          <g>
+            <path d={roundedPath(route, 1.1)} fill="none" stroke="#FFFFFF" strokeWidth="1.5"
+              strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
+            <path d={roundedPath(route, 1.1)} fill="none" stroke={YOU} strokeWidth="0.42"
+              strokeLinecap="round" strokeLinejoin="round" />
+          </g>
         )}
 
         {/* 현재 위치 */}
@@ -866,7 +898,7 @@ export default function FloorPlan({
               <animate attributeName="opacity" values="0.5;0.05;0.5" dur="1.8s" repeatCount="indefinite" />
             </circle>
             <text
-              x={cx(origin)} y={cy(origin) + 5.4} textAnchor="middle"
+              x={cx(origin) + 2.6} y={cy(origin) + 0.9} textAnchor="start"
               fontSize="2.6" fontWeight="800" fill={YOU}
               stroke="#FFFFFF" strokeWidth="0.9" paintOrder="stroke"
             >
@@ -874,7 +906,7 @@ export default function FloorPlan({
             </text>
             {/* 「현재 위치」만으로는 매장 어디인지 모릅니다. 무슨 자리인지 적습니다. */}
             <text
-              x={cx(origin)} y={cy(origin) + 8.6} textAnchor="middle"
+              x={cx(origin) + 2.6} y={cy(origin) + 3.6} textAnchor="start"
               fontSize="2.1" fontWeight="600" fill={MARK_TEXT}
               stroke="#FFFFFF" strokeWidth="0.8" paintOrder="stroke"
             >
