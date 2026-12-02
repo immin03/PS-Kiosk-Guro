@@ -58,33 +58,21 @@ const DAYS = [
   { k: "1년", v: "멤버 초대 행사" },
 ];
 
-/* 회원 종류 카드 — 비회원은 옅은 회색 판에 회색 글(뒤로 물러남), 파마즈 멤버는 민트 테두리 + 옅은 민트 판 + 체크 동그라미(앞으로)
- * (2026-12-03 「디자인 더 강화해」) */
-const TINT = "#EEFBF8";
-function Check({ on }) {
+/* 회원 종류 — 흰 카드 두 장 나란히, 「일반가」 「회원가」를 크게(2026-12-03 시안 B 고름, 민트 판 + 체크 카드는 「촌스럽잖아」로 버림) */
+function PlanSide() {
+  const box = (on) => ({ flex: 1, minWidth: 0, borderRadius: 12, padding: "16px 14px", border: `1px solid ${on ? INK : LINE}`, background: "#FFFFFF" });
+  const li = (on) => ({ fontSize: 13, color: on ? INK : MUTED, lineHeight: 1.5, padding: "3px 0", wordBreak: "keep-all" });
   return (
-    <span aria-hidden="true" style={{ flex: "none", width: 20, height: 20, borderRadius: 999, marginTop: 1,
-      background: on ? MINT : "#DDE2E6", display: "grid", placeItems: "center" }}>
-      <svg width="11" height="11" viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.6l4.6-5" fill="none" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-    </span>
-  );
-}
-function PlanCard({ p }) {
-  return (
-    <div style={{ borderRadius: 14, padding: p.on ? "20px 18px" : "16px 18px",
-      background: p.on ? TINT : PLATE, border: p.on ? `1.5px solid ${MINT}` : "1.5px solid transparent" }}>
-      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
-        <span style={{ fontSize: p.on ? 19 : 16, fontWeight: 700, color: p.on ? INK : SUB }}>{p.name}</span>
-        <span style={{ fontSize: 14, fontWeight: 700, color: p.on ? MINT : MUTED }}>{p.price}</span>
-      </div>
-      <ul style={{ listStyle: "none", margin: p.on ? "14px 0 0" : "10px 0 0", padding: 0, display: "grid", gap: p.on ? 10 : 8 }}>
-        {p.items.map((t) => (
-          <li key={t} style={{ display: "flex", alignItems: "flex-start", gap: 10, fontSize: 15, fontWeight: p.on ? 500 : 400,
-            color: p.on ? INK : SUB, lineHeight: 1.45 }}>
-            <Check on={p.on} />{t}
-          </li>
-        ))}
-      </ul>
+    <div style={{ display: "flex", gap: 8 }}>
+      {PLANS.map((p) => (
+        <div key={p.name} style={box(p.on)}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: p.on ? INK : MUTED }}>{p.name}</div>
+          <div style={{ marginTop: 6, fontSize: 22, fontWeight: 700, color: p.on ? INK : MUTED, letterSpacing: "-0.01em" }}>{p.on ? "회원가" : "일반가"}</div>
+          <div style={{ margin: "12px 0 10px", height: 1, background: LINE }} />
+          {(p.on ? p.items.slice(1) : ["적립 없음", "가족 묶기 없음"]).map((t) => <div key={t} style={li(p.on)}>{t}</div>)}
+          <div style={{ marginTop: 10, fontSize: 13, fontWeight: 600, color: p.on ? MINT : MUTED }}>{p.price}</div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -105,7 +93,7 @@ export default function MembershipPage({ onJoin }) {
         </Section>
 
         <Section title="회원 종류">
-          <div style={{ display: "grid", gap: 10 }}>{PLANS.map((p) => <PlanCard key={p.name} p={p} />)}</div>
+          <PlanSide />
         </Section>
 
         <Section title="가족과 함께">
