@@ -43,7 +43,6 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
   const whereRef = useRef(null);
   const pg = promo && promo.page;
   if (!pg) return <div style={{ padding: "0 0 32px" }}><PromoSlides promo={promo} /></div>;
-  const cover = promo.images && promo.images[0];
   const d = today();
   const liveK = promo.from && promo.from > d ? "promoSoon" : promo.to && promo.to < d ? "promoEnd" : "promoLive";
   const period = [md(promo.from), md(promo.to)].filter(Boolean).join(" – ");
@@ -52,11 +51,8 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
 
   return (
     <div style={{ paddingBottom: 32 }}>
-      {/* 커버 — 영상이 있으면 영상(장표를 포스터로), 없으면 대표 장표. 화면 폭 끝까지 */}
-      {promo.detailVideo && fileUrl(promo.detailVideo)
-        ? <video src={fileUrl(promo.detailVideo)} poster={fileUrl(cover) || undefined} autoPlay muted loop playsInline
-            style={{ display: "block", width: "100%", height: "auto", background: "#F7F7F8" }} />
-        : cover && <img src={fileUrl(cover)} alt={promo.title} draggable={false} style={{ display: "block", width: "100%", height: "auto" }} />}
+      {/* 커버 — 피드 장표 전부를 넘겨 본다(첫 장이 영상이면 영상). 한 장만 걸면 2 · 3장이 빠졌다(2026-12-03 사용자 「피드 2-3페이지 있잖아」) */}
+      <PromoSlides promo={promo} />
 
       <div style={{ padding: `24px ${PAD}px 0` }}>
         {/* 프로모션 내용 */}
