@@ -36,7 +36,8 @@ const byBc = new Map(master.items.map((x) => [x.bc, x]));
 
 /* 화면에서 고친 값 · POS 값 덮기(2026-11-17 사용자 「알아서 해 줘, 어차피 더미 데이터」).
  * PS-OS 물류 · 진열 › 상품 원장(/products)에서 고친 칸(psos_product_edit_now: 브랜드 · 현황 · 취급 매장 …)과
- * 「엑셀 › POS 올리기」 의 가장 최근 기준일 상품 벌(psos_pos_product: 상품명 · 브랜드 · 판매가)을 products.json 위에 덮는다.
+ * 「엑셀 › POS 올리기」 의 가장 최근 기준일 상품 벌(psos_pos_product: 판매가만)을 products.json 위에 덮는다.
+ * POS 상품명은 「[브랜드] 상품명」 꼴이라 덮으면 이름 2천여 개가 원장과 달라진다 — 이름 · 브랜드는 상품 원장 그대로(2026-12-02 사용자 「키오스크 내 정보는 무조건 상품 원장에 맞게」).
  * 순서는 화면과 같다 — products.json → POS 칸 → 고친 칸.
  * 읽기는 본사 권한이라 빌드 환경에 PS_SUPABASE_URL · PS_SUPABASE_KEY 가 있을 때만 한다. 없거나 표가 아직 없으면 건너뛰고 말만 남긴다 */
 async function overlay() {
@@ -53,8 +54,8 @@ async function overlay() {
     if (last[0]) {
       let off = 0, n = 0;
       for (;;) {
-        const rows = await get(`psos_pos_product?select=barcode,name,brand,price&as_of=eq.${last[0].as_of}&order=barcode&limit=1000&offset=${off}`);
-        rows.forEach((r) => { const m = byBc.get(r.barcode); if (!m) return; if (r.name) m.n = r.name; if (r.brand) m.br = r.brand; if (r.price != null) m.p = r.price; n++; });
+        const rows = await get(`psos_pos_product?select=barcode,price&as_of=eq.${last[0].as_of}&order=barcode&limit=1000&offset=${off}`);
+        rows.forEach((r) => { const m = byBc.get(r.barcode); if (!m) return; if (r.price != null) m.p = r.price; n++; });
         if (rows.length < 1000) break; off += 1000;
       }
       notes.push(`POS ${last[0].as_of} ${n}줄`);
