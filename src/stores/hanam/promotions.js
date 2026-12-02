@@ -36,7 +36,7 @@
     "from": "2026-03-30",
     "to": null,
     "tag": "상시 프로모션",
-    "title": "와티포스킨 균일가 후킹",
+    "title": "와티포스킨 균일가",
     "sub": "",
     "link": "https://kiosk.phamasquare.com/hanam/?view=events",
     "stores": [
