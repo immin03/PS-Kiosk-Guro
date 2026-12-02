@@ -259,7 +259,8 @@ const BAR = (() => {
     const iy = upright ? BAR_LONG : BAR_SHORT;
     const boxW = (upright ? r.h : r.w) - (upright ? iy : ix) * 2 - 0.3;
     const boxH = (upright ? r.w : r.h) - (upright ? ix : iy) * 2;
-    return { code: r.code, upright, ix, iy, label: r.cat ? fitLabel(dispName(r.cat), boxW, boxH) : null };
+    /* 이름 앞에 매대 번호 — 매장 사인(「6 | 심혈관 건강」 · 「A1」)과 같은 번호라 손님이 지도와 매대를 맞춰 본다(2026-12-02 사용자 「넘버링도 없고 불친절」) */
+    return { code: r.code, upright, ix, iy, label: r.cat ? fitLabel(`${r.code} ${dispName(r.cat)}`, boxW, boxH) : null };
   });
 
   /* 글자 크기는 한 값입니다. 칸마다 제 이름에 맞춰 키우면 「식품」만 크고
@@ -821,7 +822,9 @@ export default function FloorPlan({
                       textAnchor="middle" fontSize={bar.label.size} fontWeight="600"
                       fill={zi(r.zone)} fillOpacity={dim ? 0.55 : aside ? 0.55 : 1}
                     >
-                      {line}
+                      {i === 0 && line.startsWith(r.code + " ")
+                        ? <><tspan fontWeight="800">{r.code}</tspan>{line.slice(r.code.length)}</>
+                        : i === 0 && line === r.code ? <tspan fontWeight="800">{line}</tspan> : line}
                     </text>
                   ))}
                 </g>

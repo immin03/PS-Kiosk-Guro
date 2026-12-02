@@ -13,6 +13,7 @@ import VirtualProductList from "./VirtualProductList.jsx";
 import {
   detectLang, persistLang, t, catLabel, zoneLabel, topCatLabel, topCatSub, markLabel, dispName } from "./i18n.js";
 import FloorPlan, { routeSteps, ORIGIN_NAME } from "./FloorPlan.jsx";
+import GuideMap from "./GuideMap.jsx";
 import PromoBanner from "./PromoBanner.jsx";
 import PromoDetail from "./PromoDetail.jsx";
 import PamiTopGame from "./pamitop/PamiTopGame.jsx";
@@ -813,7 +814,7 @@ export default function KioskApp() {
 
   const renderMap = () => (
     <div style={{ padding:`16px ${PAD}px 24px` }}>
-      <FloorPlan lang={lang} heading={t(lang,"storeFloor")} onRackClick={(rack) => { const ty = ZONE_TYPE[rack.zone]; if (ty) navTo("catList", { catType: ty }); }}/>
+      <GuideMap heading={t(lang,"storeFloor")} />
       {zoneRows()}
       {/* 지도 아래 — 파마스퀘어 월드(3D 매장) 홍보 배너, 누르면 키오스크 안에서 3D 매장(하남만) */}
       {STORE === "hanam" && (
