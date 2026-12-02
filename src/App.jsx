@@ -32,6 +32,7 @@ import EntryGate, { SITE, SITE_EVENT } from "./EntryGate.jsx";
 import GuideFrame from "./GuideFrame.jsx";
 import { usage, installUsage, mode as visit, GUIDE_ORIGIN } from "./usage.js";
 import { GUIDE_PAGES, CONCERNS } from "./guide.js";
+import { loadCoreFeed, coreItems } from "./coreFeed.js";
 import { EMOJI as CAT_EMOJI, key as catKey, emojiOf, productEmoji } from "./categories.js";
 import { UI_CSS, Section, Row, Rows, Thumb, Tile, Chip, ChipRow, Btn, Seg, Badge, Dot, GAP, PAD, INK, MUTED, MINT } from "./ui.jsx";
 
@@ -381,6 +382,9 @@ export default function KioskApp() {
    * 을 띄우면 안 됩니다. */
   const [searchIndex, setSearchIndex] = useState({ ready:false, products:[] });
   const [catalogByCat, setCatalogByCat] = useState({});
+  /* 이번 주 코어 아이템 — PS-OS 큐레이션 공개 피드(coreFeed.js). 검색 색인이 오면 바코드로 이 지점 상품에 잇는다 */
+  const [coreFeed, setCoreFeed] = useState(null);
+  useEffect(() => { let on = true; loadCoreFeed().then((d) => { if (on) setCoreFeed(d); }); return () => { on = false; }; }, []);
   /* 화면이 떠 있는 동안만 받은 조각을 씁니다. 개발 모드는 일부러 두 번
      붙였다 떼므로, 붙을 때 다시 켜 두어야 합니다 — 떼기만 하면 한 번 뗀
      뒤로 받은 조각을 전부 버립니다. */
@@ -561,6 +565,13 @@ export default function KioskApp() {
           </div>
         )}
       </div>
+
+      {/* 이번 주 코어 아이템 — 검색 바로 아래(2026-12-02 사용자). 상품 줄은 검색 결과 · 카테고리 목록과 같은 ProductCard, 누르면 위치 */}
+      {(() => { const items = searchIndex.ready ? coreItems(coreFeed, searchIndex.products) : []; return items.length ? (
+        <Section title={t(lang,"coreTitle")} count={items.length}>
+          <div>{items.map((p, i) => <ProductCard key={productKey(p) + "|" + i} p={p} showCat onLocate={(prod) => navTo("location",{product:prod})}/>)}</div>
+        </Section>
+      ) : null; })()}
 
       <Section title={t(lang,"concernTitle")}>
         <ChipRow swipe>
