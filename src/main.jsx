@@ -11,6 +11,15 @@ let DID = QS.get("did") || "";
 try { if (!DID) DID = sessionStorage.getItem("ps_did") || ""; } catch (e) {}
 const SHELL75 = !QS.has("inner") && /(^|\D)75(\D|$)/.test(DID);
 
+/* 키오스크 안에 키오스크 — 3D 월드 실패 화면의 「키오스크」 버튼 같은 링크가 iframe 안에서 키오스크를 열면
+   머리줄 · 아래 탭이 두 겹이 된다(2026-11-25 구로 사진). 같은 주소의 바깥 창이 있으면 바깥 창을 바꾼다.
+   75″ 판 안쪽(&inner=1)은 일부러 끼운 것이라 그대로 둔다 */
+if (!QS.has("inner") && window.top !== window.self) {
+  try {
+    if (window.top.location.origin === window.location.origin) window.top.location.replace(window.location.href);
+  } catch (e) { /* 다른 주소의 바깥 창 — 손대지 않는다 */ }
+}
+
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     {SHELL75 ? <Shell75 /> : <KioskApp />}
