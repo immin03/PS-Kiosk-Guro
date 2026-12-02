@@ -43,6 +43,24 @@ export const UI_CSS = `
 .ui-swipe{scrollbar-width:none}.ui-swipe::-webkit-scrollbar{display:none}
 `;
 
+/* 행사 유의사항 한 벌 — 웹 프로모션 상세 · 행사 랜딩(PS-OS go/promo/notes.css .pn)과 같은 꼴: 위 옅은 선 · 제목 14px · 회색 점 13px 줄(2026-12-03 사용자 「앞으로 항상 같은 형태」).
+   값을 바꿀 때는 PS-OS 쪽 notes.css 와 같이 고친다 */
+export function Notes({ title, items }) {
+  if (!items || !items.length) return null;
+  return (
+    <section style={{ marginTop: 36, paddingTop: 20, borderTop: `1px solid ${SOFT}` }}>
+      {title && <h2 style={{ margin: "0 0 10px", fontSize: 14, fontWeight: 600, lineHeight: 1.45, color: INK }}>{title}</h2>}
+      <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+        {items.map((n, i) => (
+          <li key={n + i} style={{ position: "relative", margin: i ? "4px 0 0" : 0, paddingLeft: 12, fontSize: 13, lineHeight: 1.6, color: SUB }}>
+            <span aria-hidden="true" style={{ position: "absolute", left: 1, top: "calc(.8em - 1.5px)", width: 3, height: 3, borderRadius: "50%", background: MUTED }} />{n}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function Section({ title, count, right, children, gap = GAP }) {
   return (
     <section style={{ marginBottom: gap }}>

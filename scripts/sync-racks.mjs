@@ -152,7 +152,7 @@ for (const STORE of Object.keys(STORES)) {
           video: r.kioskVideo || null,
           imageHasText: !!(r.kioskImages && r.kioskImages.length),
           /* 상세 페이지(2026-11-27 사용자 여섯 구간) — 기록 page 칸 + 혜택 카탈로그. 없으면 장표 넘겨 보기 */
-          page: buildPage(r, LEDGERS, COPY) };
+          page: buildPage(r, LEDGERS, COPY, STORES[STORE]) };
       })
       /* 이미 끝난 행사는 싣지 않는다(키오스크도 그날 날짜로 한 번 더 거른다) */
       .filter((p) => !p.to || p.to >= new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10))
