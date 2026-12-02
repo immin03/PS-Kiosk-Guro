@@ -21,7 +21,8 @@ export default function GuideMap({ heading }) {
     const el = box.current;
     if (!el || next === z) return;
     const k = ZOOMS[next] / ZOOMS[z];
-    const cx = el.scrollLeft + el.clientWidth / 2, cy = el.scrollTop + el.clientHeight / 2;
+    /* 전체 보기에서 키울 때는 매대가 모인 위쪽으로 — 가운데로 키우면 하남은 매장 밖 빈 곳만 보였다 */
+    const cx = el.scrollLeft + el.clientWidth / 2, cy = z === 0 ? el.scrollHeight * 0.3 : el.scrollTop + el.clientHeight / 2;
     setZ(next);
     requestAnimationFrame(() => {
       el.scrollLeft = cx * k - el.clientWidth / 2;

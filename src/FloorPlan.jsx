@@ -691,6 +691,8 @@ export default function FloorPlan({
                 const icon = isStair ? Math.min(boxH * 0.5, 2.4) : 0;
                 const gap = isStair ? icon * 0.55 : 0;
                 const fs = Math.min(1.9, boxH * 0.62, (inner - icon - gap) / runWidth(label));
+                /* 글자가 안 들어가는 얇은 집기(75″ DID)는 크기가 음수가 되어 기본 16 으로 튀어나왔다 — 읽히지 않을 크기면 적지 않는다(2026-12-02) */
+                if (!(fs >= 0.6)) return null;
                 const textW = runWidth(label) * fs;
 
                 const x0 = cx(m) - (icon + gap + textW) / 2;
