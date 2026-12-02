@@ -14,6 +14,8 @@
  * 호버(마우스 있을 때만): 줄은 은은한 회색 판(2026-11-17 사용자 「리스트 전부 호버 은은하게 그레이로」), 상자로 된 것(카드 · 칩 · 보조 버튼)은 테두리만 민트 */
 
 export const INK = "#2D373D", SUB = "#626E7C", MUTED = "#98A2AE", LINE = "#E2E5E8", SOFT = "#EFF1F3", PLATE = "#F2F4F5", MINT = "#01C0A4";
+/* 부제 글 한 꼴 — 큰 제목 아래 한 줄 소개 · 기간 · 멤버십 리드 전부 이 값, 건강 가이드 첫머리 한 줄(14 · 400 · #626E7C)과 같음(2026-12-03 「바디카피 전수 맞춰, 서브타이틀스러운 것들」) */
+export const LEAD = { fontSize: 14, fontWeight: 400, color: SUB, lineHeight: 1.6, wordBreak: "keep-all" };
 export const GAP = 28;   /* 묶음 사이 */
 export const PAD = 20;   /* 화면 좌우 */
 
@@ -34,6 +36,10 @@ export const UI_CSS = `
 /* 보조 버튼은 테두리와 글자가 같이 민트로(2026-11-27 사용자 「호버 전부 민트로」) */
 .ui-btn2:active{color:${MINT}!important}
 @media (hover:hover){.ui-tile:hover .ui-chev{transform:translateX(2px)}}
+.ui-row.is-go .ui-chev{transition:transform .15s,color .15s}
+@media (hover:hover){.ui-row.is-go:hover .ui-chev{transform:translateX(2px);color:${MINT}!important}}
+.ui-row.is-go:active::before{opacity:.6}
+.ui-row.is-go:active .ui-chev{transform:translateX(2px);color:${MINT}!important}
 .ui-swipe{scrollbar-width:none}.ui-swipe::-webkit-scrollbar{display:none}
 `;
 
@@ -89,8 +95,8 @@ export function Dot({ color }) {
   return <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 2, background: color, flexShrink: 0 }} />;
 }
 
-const CHEV = <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ display: "block", flexShrink: 0 }}>
-  <path d="M6 3.5 10.5 8 6 12.5" stroke={MUTED} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const CHEV = <svg className="ui-chev" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ display: "block", flexShrink: 0, color: MUTED }}>
+  <path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 /* 목록 줄. 줄 사이 선은 Rows 가 긋습니다(첫 줄 위 · 끝 줄 아래 없음). height 를 주면 그 높이로 고정(긴 목록) */
 export function Row({ lead, title, sub, trail, onClick, chevron = !!onClick, height, clamp = true }) {

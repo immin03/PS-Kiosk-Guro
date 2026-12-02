@@ -41,7 +41,7 @@ import { loadCoreFeed, coreItems } from "./coreFeed.js";
 import { createFreshness, CHECK_MS } from "./freshness.js";
 import { installPullRefresh } from "./pullRefresh.js";
 import { EMOJI as CAT_EMOJI, key as catKey, emojiOf, productEmoji } from "./categories.js";
-import { UI_CSS, Section, Row, Rows, Thumb, Tile, Chip, ChipRow, Btn, Seg, Badge, Dot, GAP, PAD, INK, SUB, MUTED, MINT } from "./ui.jsx";
+import { UI_CSS, Section, Row, Rows, Thumb, Tile, Chip, ChipRow, Btn, Seg, Badge, Dot, GAP, PAD, INK, SUB, MUTED, MINT, LEAD } from "./ui.jsx";
 
 /* 건강 고민 칩 그림 — 카테고리 카드처럼 이모지 한 글자 */
 /* 홈 묶음 제목 — 샘플(PS-OS 시안) 카드 머리 값: 15 / 600 / 제목색, 아래 12(2026-11-13 「타이틀 신규로 · 간격 여유 있게」) */
@@ -345,7 +345,7 @@ function Loading({ lang }) {
 function ProductCard({ p, onLocate, showCat, hideRack }) {
   return (
     <div style={{ height:PRODUCT_ROW_HEIGHT, boxSizing:"border-box", borderBottom:"1px solid #EFF1F3" }}>
-      <Row height={PRODUCT_ROW_HEIGHT - 1} onClick={() => onLocate?.(p)} chevron={false}
+      <Row height={PRODUCT_ROW_HEIGHT - 1} onClick={() => onLocate?.(p)}
         lead={<Thumb emoji={productEmoji(p)} img={p.img} />}
         title={p.name} sub={(p.brand || "") + (showCat && p.cat ? " · " + dispName(p.cat) : "")} trail={hideRack ? null : rackNo(p.rack)} />
     </div>
@@ -689,7 +689,7 @@ export default function KioskApp() {
         {(sg.head || sg.sub) && (
           <div style={{ marginBottom:GAP }}>
             {sg.head && <p style={{ margin:0, fontSize:20, fontWeight:600, color:INK, lineHeight:1.4, wordBreak:"keep-all" }}>{sg.head}</p>}
-            {sg.sub && <p style={{ margin:"6px 0 0", fontSize:14, color:"#626E7C", lineHeight:1.6, wordBreak:"keep-all" }}>{sg.sub}</p>}
+            {sg.sub && <p style={{ ...LEAD, margin:"6px 0 0" }}>{sg.sub}</p>}
           </div>
         )}
         {sg.who && sg.who.length > 0 && (

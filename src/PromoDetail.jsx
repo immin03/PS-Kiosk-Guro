@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Section, Notes, Rows, Chip, ChipRow, Btn, INK, SUB, MUTED, SOFT, MINT, PAD } from "./ui.jsx";
+import { Section, Notes, Rows, Chip, ChipRow, Btn, INK, SUB, MUTED, SOFT, MINT, PAD, LEAD } from "./ui.jsx";
 import FloorPlan from "./FloorPlan.jsx";
 import { PromoSlides } from "./PromoBanner.jsx";
 import { t } from "./i18n.js";
@@ -66,7 +66,7 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
           <h1 style={{ margin: "10px 0 0", fontSize: 20, fontWeight: 600, color: INK, lineHeight: 1.35, wordBreak: "keep-all" }}>
             {promo.title}
           </h1>
-          {period && <p style={{ margin: "6px 0 0", fontSize: 14, fontWeight: 500, color: SUB, fontVariantNumeric: "tabular-nums" }}>{period}</p>}
+          {period && <p style={{ ...LEAD, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>{period}</p>}
           {promo.stores && promo.stores.length > 0 && <div style={{ marginTop: 12 }}><ChipRow>{promo.stores.map((s) => <Chip key={s}>{s}</Chip>)}</ChipRow></div>}
           {pg.offer.length > 0 && (
             <div style={{ marginTop: 18, borderTop: `1px solid ${SOFT}` }}>
