@@ -55,16 +55,18 @@ export function normalizeSearchQuery(value) {
  * 상품이 전부 걸렸습니다. 랙 번호(「A31」)로도 찾습니다.
  * 이사님 원본은 찾을 칸 목록에 낱말 「섹션」 을 넣어 두어서 「섹」 한 글자만
  * 쳐도 상품 1,600개가 전부 걸렸습니다. 그 칸은 뺐습니다. */
-export function filterProducts(products, query) {
+export function filterProducts(products, query, rackNo = (code) => code) {
   const normalized = normalizeSearchQuery(query);
   if (!normalized) return [];
 
   return products.filter((product) => {
-    const hit = [product.name, product.brand, product.cat, product.rack, product.en, product.benefit]
+    /* 매대 번호는 화면에 보이는 번호로 찾는다. 혜택 칸 끝의 「섹션 C3」 은 원장 코드라 같이 바꾼다 */
+    const rack = rackNo(product.rack), benefit = String(product.benefit ?? "").replace(/섹션 (\S+)$/, (_, c) => "섹션 " + rackNo(c));
+    const hit = [product.name, product.brand, product.cat, rack, product.en, benefit]
       .some((value) => String(value ?? "").toLocaleLowerCase().includes(normalized));
     if (hit) return true;
     if (!normalized.includes(" ") && !normalized.includes("·")) return false;
-    return `${product.cat || ""} · 섹션 ${product.rack || ""}`.toLocaleLowerCase().includes(normalized);
+    return `${product.cat || ""} · 섹션 ${rack || ""}`.toLocaleLowerCase().includes(normalized);
   });
 }
 

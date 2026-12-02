@@ -63,3 +63,10 @@ export function codesIn(range, codes) {
 }
 /* 누른 자리(그림 px)의 매대 */
 export const cellAt = (cells, x, y) => (Object.entries(cells).find(([, c]) => x >= c[0] && x <= c[0] + c[2] && y >= c[1] && y <= c[1] + c[3]) || [])[0] || null;
+
+/* 손님에게 보이는 매대 번호 — 하남 섬 매대(A ~ K)는 원장 코드 1 · 2 가 매장 사인과 지도의 1, 3 · 4 가 2(C3 → C2, PS-OS racks.json no 의 앞부분).
+   하남 벽면은 사인도 숫자만이라 코드 그대로(2026-12-02 사용자 「6처럼 숫자만」), 구로도 코드 그대로. 지도 강조 · 자료 키는 계속 원장 코드 */
+export const rackNoOf = (store, code) => {
+  const m = store === "hanam" && /^([A-K])([1-4])$/.exec(String(code || ""));
+  return m ? m[1] + Math.ceil(+m[2] / 2) : code;
+};
