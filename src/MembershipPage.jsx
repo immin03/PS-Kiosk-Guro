@@ -60,7 +60,7 @@ const DAYS = [
 
 /* 회원 종류 — 흰 카드 두 장 나란히, 「일반가」 「회원가」를 크게(2026-12-03 시안 B 고름, 민트 판 + 체크 카드는 「촌스럽잖아」로 버림) */
 function PlanSide() {
-  const box = (on) => ({ flex: 1, minWidth: 0, borderRadius: 12, padding: "16px 14px", border: `1px solid ${on ? INK : LINE}`, background: "#FFFFFF" });
+  const box = (on) => ({ flex: 1, minWidth: 0, borderRadius: 12, padding: "16px 14px", border: `1.5px solid ${on ? MINT : LINE}`, background: "#FFFFFF" });
   const li = (on) => ({ fontSize: 13, color: on ? INK : MUTED, lineHeight: 1.5, padding: "3px 0", wordBreak: "keep-all" });
   return (
     <div style={{ display: "flex", gap: 8 }}>
