@@ -500,6 +500,13 @@ export default function KioskApp() {
     if (["search","brandDetail","location"].includes(cur.page)) ensureSearchIndex();
   }, [cur.page, cur.cat?.fileId, ensureCategory, ensureSearchIndex]);
   useEffect(() => { if (searchQ) ensureSearchIndex(); }, [searchQ, ensureSearchIndex]);
+  /* 못 받았으면 5초마다 다시 — 매장 기기는 새로고침할 사람이 없어 한 번 실패하면 「불러오는 중」 에 머물렀습니다(2026-12-02) */
+  const waitingCat = cur.page === "catDetail" && cur.cat?.fileId && !catalogByCat[cur.cat.fileId]?.ready ? cur.cat.fileId : null;
+  useEffect(() => {
+    if (searchIndex.ready && !waitingCat) return;
+    const id = setInterval(() => { if (!searchIndex.ready) ensureSearchIndex(); if (waitingCat) ensureCategory(waitingCat); }, 5000);
+    return () => clearInterval(id);
+  }, [searchIndex.ready, waitingCat, ensureSearchIndex, ensureCategory]);
   /* 다른 화면을 다녀와 홈으로 돌아오면 홈 검색칸을 비웁니다 — 전에 친 글자가 남아
      「검색 결과가 없습니다」 상자가 그대로 떠 있었습니다(2026-11-13 사용자). */
   const prevPage = useRef(cur.page);
