@@ -13,7 +13,9 @@ import { spotOf, clamp, stepIn, stepOut, scrollFor, MIN, MAX } from "./guideMapV
  * 여기서 기기 자리(?did)에 크게 얹는다 — 확대해도 크기가 그대로고, 구로는 기기마다 자리가 다르다(2026-12-02 사용자 「현위치 더 크게 떠야 해」).
  * 확대: 한 번 누르면 그 자리로, 두 손가락으로 벌리고 오므리기, + − 버튼, 두 번 누르면 전체(같은 날 「확대 기능은?」) */
 const SRC = resolveBaseRelativeUrl(import.meta.env.BASE_URL, `assets/store-guide-map-${STORE}.webp`);
-const RED = "#E53935";
+/* 현재 위치 — 지도의 「엘리베이터 입구」 와 같은 청록 점과 옅은 원, 흰 테를 두른 글자(2026-12-03 시안 C). 빨간 점 · 알약은 지도와 따로 놀았다 */
+const HERE = BRAND.secondary;
+const disc = (d, o) => ({ position: "absolute", width: d, height: d, borderRadius: "50%", background: HERE, opacity: o, transform: "translate(-50%,-50%)" });
 
 export default function GuideMap({ heading, lang = "ko", did = "" }) {
   const [z, setZ] = useState(MIN);
@@ -77,10 +79,11 @@ export default function GuideMap({ heading, lang = "ko", did = "" }) {
 
   return (
     <div>
-      <style>{"@keyframes gm-here{0%{transform:translate(-50%,-50%) scale(.45);opacity:.55}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}"}</style>
+      <style>{"@keyframes gm-here{0%,100%{transform:translate(-50%,-50%) scale(.82)}50%{transform:translate(-50%,-50%) scale(1)}} @media (prefers-reduced-motion:reduce){[data-here] span{animation:none!important}}"}</style>
       <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 12 }}>
         {heading && <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "#2D373D", lineHeight: 1.45 }}>{heading}</p>}
-        <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
+        <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 6 }}>
+          {!big && <span style={{ marginRight: 4, fontSize: 12, color: "#98A2AE", whiteSpace: "nowrap" }}>{t(lang, "mapTapZoom")}</span>}
           <button type="button" aria-label="지도 전체 보기" className="kiosk-map-btn" disabled={!big} style={off(big)} onClick={whole}>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9.2 6.8M2.5 13.5l4.3-4.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </button>
@@ -88,7 +91,7 @@ export default function GuideMap({ heading, lang = "ko", did = "" }) {
           <button type="button" aria-label="지도 확대" className="kiosk-map-btn" disabled={z >= MAX} style={off(z < MAX)} onClick={zoomIn}>{ico(<><path d="M12 5v14"/><path d="M5 12h14"/></>)}</button>
         </div>
       </div>
-      <div style={{ position: "relative" }}>
+      <div>
         {/* data-no-ptr — 키운 지도를 아래로 끌 때 당겨서 새로고침이 걸리지 않게 */}
         <div ref={box} data-no-ptr={big ? "" : undefined} style={{ background: BRAND.surface, border: `1px solid ${BRAND.border}`, borderRadius: 8,
           overflow: big ? "auto" : "hidden", aspectRatio: big ? "1 / 1" : "2704 / 1914", touchAction: big ? "pan-x pan-y" : "pan-y", overscrollBehavior: big ? "contain" : "auto", scrollbarWidth: "none" }}>
@@ -97,15 +100,15 @@ export default function GuideMap({ heading, lang = "ko", did = "" }) {
               draggable={false} style={{ display: "block", width: "100%", height: "auto", aspectRatio: "2704 / 1914", userSelect: "none" }} />
             {spot && (
               <div data-here="" style={{ position: "absolute", left: `${spot.x * 100}%`, top: `${spot.y * 100}%`, pointerEvents: "none" }}>
-                <span aria-hidden="true" style={{ position: "absolute", width: 46, height: 46, borderRadius: "50%", background: RED, animation: "gm-here 1.8s ease-out infinite" }} />
-                <span aria-hidden="true" style={{ position: "absolute", width: 15, height: 15, borderRadius: "50%", background: RED, border: "2.5px solid #FFFFFF", boxSizing: "border-box", boxShadow: "0 1px 4px rgba(0,0,0,.3)", transform: "translate(-50%,-50%)" }} />
-                <span style={{ position: "absolute", whiteSpace: "nowrap", background: RED, color: "#FFFFFF", fontSize: 13, fontWeight: 700, lineHeight: 1, padding: "6px 9px", borderRadius: 14, boxShadow: "0 1px 5px rgba(0,0,0,.25)",
-                  ...(spot.side === "left" ? { right: 13, top: 0, transform: "translateY(-50%)" } : { left: 0, bottom: 13, transform: "translateX(-50%)" }) }}>{t(lang, "youAreHere")}</span>
+                <span aria-hidden="true" style={{ ...disc(64, 0.1), animation: "gm-here 2.8s ease-in-out infinite" }} />
+                <span aria-hidden="true" style={disc(40, 0.14)} />
+                <span aria-hidden="true" style={{ ...disc(19, 1), boxSizing: "border-box", border: "3.5px solid #FFFFFF", boxShadow: "0 1px 3px rgba(45,55,61,.3)" }} />
+                <span style={{ position: "absolute", whiteSpace: "nowrap", color: HERE, fontSize: 14, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1, WebkitTextStroke: "4px #FFFFFF", paintOrder: "stroke",
+                  ...(spot.side === "left" ? { right: 18, top: 0, transform: "translateY(-50%)" } : { left: 0, bottom: 18, transform: "translateX(-50%)" }) }}>{t(lang, "youAreHere")}</span>
               </div>
             )}
           </div>
         </div>
-        {!big && <span aria-hidden="true" style={{ position: "absolute", right: 8, bottom: 8, pointerEvents: "none", background: "rgba(45,55,61,.82)", color: "#FFFFFF", fontSize: 12, fontWeight: 500, lineHeight: 1, padding: "7px 10px", borderRadius: 14 }}>{t(lang, "mapTapZoom")}</span>}
       </div>
     </div>
   );
