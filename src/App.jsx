@@ -62,7 +62,7 @@ const MAP_ZONES = (() => {
 })();
 const CONCERN_EMOJI = { fatigue:"⚡", sleep_stress:"😴", probiotics:"🦠", immunity:"🛡️", joint:"🦴", liver_hangover:"🍺" };
 import { categoriesOf, countOf } from "./categories.js";
-import { RACK_BY_CODE, RACKS, CAT_SIGN } from "./rackLayout.js";
+import { RACK_BY_CODE, RACKS, CAT_SIGN, rackNo } from "./rackLayout.js";
 import { BRAND, ZONE_COLOR, ZONE_FALLBACK } from "./theme.js";
 
 /* 옛 존 코드(A~E)는 랙 코드 앞글자에서 나옵니다. 카테고리 화면 이동에 그대로 씁니다. */
@@ -345,7 +345,7 @@ function ProductCard({ p, onLocate, showCat, hideRack }) {
     <div style={{ height:PRODUCT_ROW_HEIGHT, boxSizing:"border-box", borderBottom:"1px solid #EFF1F3" }}>
       <Row height={PRODUCT_ROW_HEIGHT - 1} onClick={() => onLocate?.(p)} chevron={false}
         lead={<Thumb emoji={productEmoji(p)} img={p.img} />}
-        title={p.name} sub={(p.brand || "") + (showCat && p.cat ? " · " + dispName(p.cat) : "")} trail={hideRack ? null : p.rack} />
+        title={p.name} sub={(p.brand || "") + (showCat && p.cat ? " · " + dispName(p.cat) : "")} trail={hideRack ? null : rackNo(p.rack)} />
     </div>
   );
 }
@@ -556,7 +556,7 @@ export default function KioskApp() {
   /* 검색어가 바뀔 때만 다시 거릅니다. 전에는 화면이 다시 그려질 때마다
      1,600개를 새로 훑었습니다. 쓰이지 않던 「베스트」 정렬도 걷었습니다. */
   const searchResults = useMemo(
-    () => filterProducts(searchIndex.products, searchQ),
+    () => filterProducts(searchIndex.products, searchQ, rackNo),
     [searchIndex.products, searchQ]
   );
   const searchPending = !!searchQ.trim() && !searchIndex.ready;
@@ -863,7 +863,7 @@ export default function KioskApp() {
     });
     steps.push({
       n: steps.length + 1,
-      t: t(lang, "step.arrive", { rack: p.rack }),
+      t: t(lang, "step.arrive", { rack: rackNo(p.rack) }),
       sub: rackInfo ? rackInfo.cat + " · " + (zoneLabel(lang, rackInfo.zone) || rackInfo.zone) : undefined,
     });
     /* 상세 항목은 값이 실제로 있는 것만 남깁니다. 지금 데이터에서 en·spec 은
@@ -886,7 +886,7 @@ export default function KioskApp() {
           )}
         </div>
         <Section title={t(lang,"locTitle")}>
-          <Row lead={<Badge size={36}>{p.rack}</Badge>} title={rackInfo ? rackInfo.cat : zLbl} sub={zLbl} />
+          <Row lead={<Badge size={36}>{rackNo(p.rack)}</Badge>} title={rackInfo ? rackInfo.cat : zLbl} sub={zLbl} />
         </Section>
         <Section>
           <GuideMap lang={lang} heading={t(lang,"directions")} did={visit.device} rack={p.rack} path/>
@@ -904,7 +904,7 @@ export default function KioskApp() {
                 <button key={i} type="button" onClick={() => { window.scrollTo({ top:0, behavior:"instant" }); setNav(prev => [...prev.slice(0,-1), { page:"location", product:r }]); }}
                   style={{ flex:"none", width:148, scrollSnapAlign:"start", padding:0, border:0, background:"transparent", textAlign:"left", cursor:"pointer", fontFamily:"inherit" }}>
                   <Thumb size={148} emoji={productEmoji(r)} img={r.img} />
-                  <p style={{ margin:"8px 0 0", fontSize:12, color:"#98A2AE", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{r.brand}{r.rack ? " · " + r.rack : ""}</p>
+                  <p style={{ margin:"8px 0 0", fontSize:12, color:"#98A2AE", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{r.brand}{r.rack ? " · " + rackNo(r.rack) : ""}</p>
                   <p style={{ margin:"2px 0 0", fontSize:14, fontWeight:600, color:INK, lineHeight:1.35, wordBreak:"keep-all",
                     display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden" }}>{r.name}</p>
                 </button>
@@ -1025,7 +1025,7 @@ export default function KioskApp() {
       /* 건강 가이드 탭은 iframe 이 화면 높이를 다 쓰므로 아래 여백을 두지 않는다 — 두면 바깥 페이지가 15px 더 밀려 머리글이 흔들렸다(2026-11-20 DID 검수) */
       paddingBottom: cur.page === "guide" || FROM_WORLD ? 0 : 64 }}>
       <TopBar title={cur.page === "promo" ? (cur.promo?.title || "") : PAGE_TITLES[cur.page]} onBack={cur.page!=="home" ? goBack : undefined} isHome={cur.page==="home"} lang={lang} setLang={setLang}
-        badge={cur.page==="catDetail" ? String(cur.cat?.racks || "").split(",")[0].trim() : undefined}
+        badge={cur.page==="catDetail" ? rackNo(String(cur.cat?.racks || "").split(",")[0].trim()) : undefined}
         sub={cur.page==="catDetail" ? (CAT_SIGN[cur.cat?.name] || {}).en : undefined}
         onStart={undefined}
         onHome={cur.page==="guide" ? () => setNav([{ page:"guide", path: GUIDE_PAGES.home, nonce: Date.now() }]) : undefined}/>

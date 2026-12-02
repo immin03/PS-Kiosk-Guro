@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { spotOf, stepIn, stepOut, clamp, scrollFor, SPOTS, routeOf, fitTo, boundsOf, cellAt, codesIn, IMG } from "../src/guideMapView.js";
+import { spotOf, stepIn, stepOut, clamp, scrollFor, SPOTS, routeOf, fitTo, boundsOf, cellAt, codesIn, rackNoOf, IMG } from "../src/guideMapView.js";
 
 test("현위치는 기기마다 제자리, 구로에서 모르는 기기는 찍지 않습니다", () => {
   assert.notDeepEqual(spotOf("guro", "DD-DID-ENT-75T-V2"), spotOf("guro", "DD-DID-PB-50T-V2"));
@@ -47,4 +47,14 @@ test("구역 그림은 누른 칸의 매대만 엽니다", async () => {
   assert.deepEqual(codesIn("13", h), ["13"]); assert.equal(codesIn("1–9", h).length, 9); assert.equal(codesIn("26–29", h).length, 8);
   assert.equal(codesIn("A–E", h).length, 20); assert.deepEqual(codesIn("음료", h), ["음료"]); assert.equal(codesIn("행사", h).length, 8);
   assert.equal(codesIn("A7–A36", g).length, 30); assert.equal(codesIn("B7–B8", g).length, 2);
+});
+
+test("화면의 매대 번호는 지도와 같습니다 — 하남 섬 매대만 바꾸고 벽면 · 구로는 그대로", async () => {
+  const no = (c) => rackNoOf("hanam", c);
+  assert.deepEqual(["C1", "C2", "C3", "C4", "D3", "6", "26-1", "EVT1", "A엔드2", undefined].map(no), ["C1", "C1", "C2", "C2", "D2", "6", "26-1", "EVT1", "A엔드2", undefined]);
+  assert.equal(rackNoOf("guro", "C3"), "C3");
+  const { filterProducts } = await import("../src/catalogPerformance.js");
+  const list = [{ name: "가", rack: "C2", benefit: "남성 건강 · 섹션 C2" }, { name: "나", rack: "C3", benefit: "여성 건강 · 섹션 C3" }];
+  assert.deepEqual(filterProducts(list, "c2", no).map((p) => p.name), ["나"]);
+  assert.deepEqual(filterProducts(list, "c2").map((p) => p.name), ["가"]);
 });
