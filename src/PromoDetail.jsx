@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Section, Rows, Chip, ChipRow, Btn, INK, SUB, MUTED, SOFT, MINT, PAD } from "./ui.jsx";
+import { Section, Notes, Rows, Chip, ChipRow, Btn, INK, SUB, MUTED, SOFT, MINT, PAD, LEAD } from "./ui.jsx";
 import FloorPlan from "./FloorPlan.jsx";
 import { PromoSlides } from "./PromoBanner.jsx";
 import { t } from "./i18n.js";
@@ -62,7 +62,7 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
           <h1 style={{ margin: "10px 0 0", fontSize: 20, fontWeight: 600, color: INK, lineHeight: 1.35, wordBreak: "keep-all" }}>
             {promo.title}
           </h1>
-          {period && <p style={{ margin: "6px 0 0", fontSize: 14, fontWeight: 500, color: SUB, fontVariantNumeric: "tabular-nums" }}>{period}</p>}
+          {period && <p style={{ ...LEAD, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>{period}</p>}
           {promo.stores && promo.stores.length > 0 && <div style={{ marginTop: 12 }}><ChipRow>{promo.stores.map((s) => <Chip key={s}>{s}</Chip>)}</ChipRow></div>}
           {pg.offer.length > 0 && (
             <div style={{ marginTop: 18, borderTop: `1px solid ${SOFT}` }}>
@@ -116,24 +116,21 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
 
         {/* 매장 위치 — 지점 지도에서 그 칸만 민트로, 길 안내는 지도 탭 */}
         {where && (
-          <div ref={whereRef} style={{ scrollMarginTop: 64 }}>
+          <div ref={whereRef} style={{ scrollMarginTop: 64, paddingTop: 20 }}>   {/* 위 「위치 보기」 버튼과 붙어 보이지 않게 제목 위를 더 띄운다(2026-12-03 사용자) */}
             <Section title={t(lang, "promoWhere")}>
               <FloorPlan lang={lang} focus={{ mark: where.mark, zone: where.zone }} />
               <p style={{ margin: "14px 0 0", fontSize: 15, fontWeight: 600, color: INK, lineHeight: 1.45 }}>{where.t}</p>
               {where.d && <p style={{ margin: "2px 0 0", fontSize: 13, color: SUB, lineHeight: 1.5 }}>{where.d}</p>}
+              {/* 위치 사진 — 그 자리 실물(2026-12-03 사용자 「이미지 하나 넣어주자」). 값은 PS-OS promo-page whereImg */}
+              {pg.whereImg && fileUrl(pg.whereImg) && <img src={fileUrl(pg.whereImg)} alt={where.t} draggable={false}
+                style={{ display: "block", width: "100%", aspectRatio: "4 / 3", objectFit: "cover", marginTop: 12, borderRadius: 10, background: SOFT }} />}
               {onMap && <div style={{ marginTop: 14 }}><Btn kind="secondary" onClick={onMap}>{t(lang, "promoMap")}</Btn></div>}
             </Section>
           </div>
         )}
 
         {/* 유의사항 — 기본 문구 + 행사별 */}
-        {pg.notes.length > 0 && (
-          <Section title={t(lang, "promoNotes")} gap={0}>
-            <ul style={{ margin: 0, paddingLeft: 18 }}>
-              {pg.notes.map((n) => <li key={n} style={{ fontSize: 13, fontWeight: 400, color: SUB, lineHeight: 1.6, marginBottom: 4 }}>{n}</li>)}
-            </ul>
-          </Section>
-        )}
+        <Notes title={t(lang, "promoNotes")} items={pg.notes} />
       </div>
     </div>
   );

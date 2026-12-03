@@ -41,7 +41,7 @@ import { loadCoreFeed, coreItems } from "./coreFeed.js";
 import { createFreshness, CHECK_MS } from "./freshness.js";
 import { installPullRefresh } from "./pullRefresh.js";
 import { EMOJI as CAT_EMOJI, key as catKey, emojiOf, productEmoji } from "./categories.js";
-import { UI_CSS, Section, Row, Rows, Thumb, Tile, Chip, ChipRow, Btn, Seg, Badge, Dot, GAP, PAD, INK, SUB, MUTED, MINT } from "./ui.jsx";
+import { UI_CSS, Section, Row, Rows, Thumb, Tile, Chip, ChipRow, Btn, Seg, Badge, Dot, GAP, PAD, INK, SUB, MUTED, MINT, LEAD } from "./ui.jsx";
 
 /* 건강 고민 칩 그림 — 카테고리 카드처럼 이모지 한 글자 */
 /* 홈 묶음 제목 — 샘플(PS-OS 시안) 카드 머리 값: 15 / 600 / 제목색, 아래 12(2026-11-13 「타이틀 신규로 · 간격 여유 있게」) */
@@ -345,7 +345,7 @@ function Loading({ lang }) {
 function ProductCard({ p, onLocate, showCat, hideRack }) {
   return (
     <div style={{ height:PRODUCT_ROW_HEIGHT, boxSizing:"border-box", borderBottom:"1px solid #EFF1F3" }}>
-      <Row height={PRODUCT_ROW_HEIGHT - 1} onClick={() => onLocate?.(p)} chevron={false}
+      <Row height={PRODUCT_ROW_HEIGHT - 1} onClick={() => onLocate?.(p)}
         lead={<Thumb emoji={productEmoji(p)} img={p.img} />}
         title={p.name} sub={(p.brand || "") + (showCat && p.cat ? " · " + dispName(p.cat) : "")} trail={hideRack ? null : rackNo(p.rack)} />
     </div>
@@ -477,7 +477,8 @@ export default function KioskApp() {
   /* 손님이 없는 홈 — 이때만 새 배포로 새로고침(freshness.js) */
   const idleHome = useRef(false);
   useEffect(() => {
-    if (IDLE_RESET_MS <= 0) return;
+    /* PS-OS 고객 화면 카드 · 미리보기 안에서는 되돌리지 않는다 — 아무도 안 만지는 카드라 90초 뒤 이벤트 · 게임 카드가 전부 홈으로 바뀌었다(2026-12-03) */
+    if (IDLE_RESET_MS <= 0 || visit.preview) return;
     let timer;
     /* 처음 = 연 탭(?tab=) — 건강 가이드로 띄운 아이패드는 가이드로 돌아간다(2026-11-19) */
     /* 가이드는 iframe 안에서 옮겨 다녀 바깥에서 못 본다 — 만진 적이 있으면 새로 띄운다(nonce) */
@@ -689,7 +690,7 @@ export default function KioskApp() {
         {(sg.head || sg.sub) && (
           <div style={{ marginBottom:GAP }}>
             {sg.head && <p style={{ margin:0, fontSize:20, fontWeight:600, color:INK, lineHeight:1.4, wordBreak:"keep-all" }}>{sg.head}</p>}
-            {sg.sub && <p style={{ margin:"6px 0 0", fontSize:14, color:"#626E7C", lineHeight:1.6, wordBreak:"keep-all" }}>{sg.sub}</p>}
+            {sg.sub && <p style={{ ...LEAD, margin:"6px 0 0" }}>{sg.sub}</p>}
           </div>
         )}
         {sg.who && sg.who.length > 0 && (
@@ -1027,7 +1028,7 @@ export default function KioskApp() {
         화면 폭에 맞춘 zoom 이 걸려 있어서 vh 를 쓰면 안 됩니다 — zoom 2.6 에서
         100vh 는 실제 화면의 2.6배가 되고, 그만큼 빈 자리가 아래로 늘어납니다.
         바탕색은 body 가 깔아 주므로 짧은 화면에서도 흰 자리가 생기지 않습니다. */}
-    <div data-no-ptr={["pamitop","pamibread","world"].includes(cur.page) ? "" : undefined} style={{ /* 파마스퀘어 월드(3D)는 넓은 화면에서도 폭을 다 쓴다(2026-11-22 사용자 「이런데도 풀로」) */ maxWidth:cur.page==="world" ? "100%" : SHELL_MAX, margin:"0 auto", background:C.bgF,
+    <div data-no-ptr={["pamitop","pamibread","world"].includes(cur.page) ? "" : undefined} style={{ /* 파마스퀘어 월드(3D)는 넓은 화면에서도 폭을 다 쓴다(2026-11-22 사용자 「이런데도 풀로」) */ maxWidth:(cur.page==="world"||cur.page==="guide") ? "100%" : SHELL_MAX, margin:"0 auto", background:C.bgF,
       fontFamily:"Pretendard,'Pretendard Variable',-apple-system,'Noto Sans KR','Noto Sans SC',sans-serif", color:C.t1,
       /* 건강 가이드 탭은 iframe 이 화면 높이를 다 쓰므로 아래 여백을 두지 않는다 — 두면 바깥 페이지가 15px 더 밀려 머리글이 흔들렸다(2026-11-20 DID 검수) */
       paddingBottom: cur.page === "guide" || FROM_WORLD ? 0 : 64 }}>
@@ -1041,7 +1042,7 @@ export default function KioskApp() {
       {!FROM_WORLD && <>
       {/* 바텀 내비 — 아이콘 없이 텍스트만, 활성 탭 민트 underline(배포본 꼴 그대로). 탭에 건강 가이드만 더함(2026-11-13) */}
       <div style={{ position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)",
-        width:"100%", maxWidth:cur.page==="world" ? "100%" : SHELL_MAX, background:C.wh,
+        width:"100%", maxWidth:(cur.page==="world"||cur.page==="guide") ? "100%" : SHELL_MAX, background:C.wh,
         borderTop:`1px solid ${C.bd}`, display:"flex", zIndex:100 }}>
         {/* 고른 탭 위의 민트 선 하나가 옆으로 미끄러져 옮겨 감(2026-11-13) */}
         {(() => { const idx = tabs.findIndex((x) => x.id === activeTab); return idx < 0 ? null : (

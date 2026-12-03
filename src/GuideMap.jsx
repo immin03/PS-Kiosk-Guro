@@ -16,7 +16,8 @@ import { CELLS, routeTo } from "./guideCells.js";
  * 확대: 한 번 누르면 그 자리로, 두 손가락으로 벌리고 오므리기, 손가락 · 마우스로 끌기, + − 버튼, 두 번 누르면 전체(같은 날 「확대 기능은?」) */
 const SRC = resolveBaseRelativeUrl(import.meta.env.BASE_URL, `assets/store-guide-map-${STORE}.webp`);
 /* 현재 위치 — 지도의 「엘리베이터 입구」 와 같은 청록 점과 옅은 원, 흰 테를 두른 글자(2026-12-03 시안 C). 빨간 점 · 알약은 지도와 따로 놀았다 */
-const HERE = BRAND.secondary;
+/* 칙칙한 7716 C 대신 화면 민트 한 값(2026-12-03 사용자 「칙칙한 민트색 쓰지 마」) */
+const HERE = BRAND.accent;
 const disc = (d, o) => ({ position: "absolute", width: d, height: d, borderRadius: "50%", background: HERE, opacity: o, transform: "translate(-50%,-50%)" });
 
 /* 길 점(평평한 [x,y,x,y…])의 꺾인 자리만 둥글린 경로 — 직각 꺾임이 날카로워 보이던 것을 한 가닥 선으로(2026-12-03 사용자 「라인 세련되게」) */
