@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Section, Rows, Row, Thumb, Seg, Btn, INK, SUB, MUTED, LINE, PLATE, MINT, PAD, LEAD } from "./ui.jsx";
+import { Section, Seg, Btn, INK, SUB, MUTED, LINE, PLATE, MINT, PAD, LEAD } from "./ui.jsx";
 
 /* 파마즈 멤버십 — 공개 전 페이지(2026-12-03 사용자 「키오스크에 공개 전 페이지로, 다른 페이지랑 비교해 가면서 최선안으로」).
  * 메뉴 · 홈 카드에는 걸지 않고 ?view=membership 주소로만 연다. 정한 것 · 디자인 기록은 PS-OS 매장 운영 › 멤버십(catalog/membership.json).
@@ -45,11 +45,34 @@ function FamilyCard({ f }) {
   );
 }
 
+/* 멤버만의 혜택 — 하나씩 카드 한 장으로 또렷이(2026-12-03 「하나씩 확실히 보여줘 중복하지 말고」).
+ * 「함께한 날 축하」는 아래 함께한 날 칸과 겹쳐 뺐다. 카드 꼴은 가족 카드와 같게: 그림 + 제목, 한 줄 설명, 조건 · 받는 것 두 줄 */
 const PERKS = [
-  { emoji: "🔁", title: "다시 살수록 더 좋아요", sub: "같은 상품을 주기대로 다시 사면 다음 구매 쿠폰" },
-  { emoji: "🏅", title: "이달의 구역 1위", sub: "구역마다 가장 많이 산 멤버에게 신상품 먼저" },
-  { emoji: "🎁", title: "함께한 날 축하", sub: "100일, 6개월, 1년이 될 때마다 기념 혜택" },
+  { emoji: "🔁", title: "다시 살수록 더 좋아요", sub: "늘 쓰는 상품을 다 쓸 즈음 다시 사면, 다음 구매가 가벼워져요.",
+    rows: [["조건", "같은 상품을 주기대로 다시 구매"], ["받는 것", "다음 구매 쿠폰"]] },
+  { emoji: "🏅", title: "이달의 구역 1위", sub: "구역마다 그달 가장 많이 산 멤버 한 사람을 뽑아요.",
+    rows: [["조건", "구역별 이달 구매 1위"], ["받는 것", "매장에 나오기 전 신상품을 먼저"]] },
 ];
+function PerkCard({ p }) {
+  return (
+    <div style={{ borderRadius: 14, background: PLATE, padding: "18px 18px 8px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: 999, background: "#FFFFFF", flexShrink: 0,
+          display: "grid", placeItems: "center", fontSize: 20, lineHeight: 1 }}>{p.emoji}</span>
+        <b style={{ fontSize: 17, fontWeight: 700, color: INK, wordBreak: "keep-all" }}>{p.title}</b>
+      </div>
+      <p style={{ ...BODY, marginTop: 10 }}>{p.sub}</p>
+      <div style={{ marginTop: 6 }}>
+        {p.rows.map(([k, v], i) => (
+          <div key={k} style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "11px 0", borderTop: `1px solid ${LINE}` }}>
+            <span style={{ width: 92, flexShrink: 0, fontSize: 14, color: MUTED, lineHeight: 1.5 }}>{k}</span>
+            <span style={{ flex: 1, fontSize: 15, fontWeight: i ? 600 : 500, color: INK, lineHeight: 1.5, wordBreak: "keep-all" }}>{v}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /* 함께한 날 — 텀은 짧게(「1 · 3 · 5년은 텀이 너무 길어」), 카드 3단(「이거도 카드 3단으로」) */
 const DAYS = [
@@ -119,7 +142,7 @@ export default function MembershipPage({ onJoin }) {
         </Section>
 
         <Section title="멤버만의 혜택">
-          <Rows>{PERKS.map((p) => <Row key={p.title} lead={<Thumb emoji={p.emoji} size={40} />} title={p.title} sub={p.sub} />)}</Rows>
+          <div style={{ display: "grid", gap: 10 }}>{PERKS.map((p) => <PerkCard key={p.title} p={p} />)}</div>
         </Section>
 
         <Section title="함께한 날">
