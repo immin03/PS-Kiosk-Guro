@@ -125,6 +125,9 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
               <FloorPlan lang={lang} focus={{ mark: where.mark, zone: where.zone }} />
               <p style={{ margin: "14px 0 0", fontSize: 15, fontWeight: 600, color: INK, lineHeight: 1.45 }}>{where.t}</p>
               {where.d && <p style={{ margin: "2px 0 0", fontSize: 13, color: SUB, lineHeight: 1.5 }}>{where.d}</p>}
+              {/* 위치 사진 — 그 자리 실물(2026-12-03 사용자 「이미지 하나 넣어주자」). 값은 PS-OS promo-page whereImg */}
+              {pg.whereImg && fileUrl(pg.whereImg) && <img src={fileUrl(pg.whereImg)} alt={where.t} draggable={false}
+                style={{ display: "block", width: "100%", aspectRatio: "4 / 3", objectFit: "cover", marginTop: 12, borderRadius: 10, background: SOFT }} />}
               {onMap && <div style={{ marginTop: 14 }}><Btn kind="secondary" onClick={onMap}>{t(lang, "promoMap")}</Btn></div>}
             </Section>
           </div>
