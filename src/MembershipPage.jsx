@@ -58,19 +58,36 @@ const DAYS = [
   { k: "1년", v: "멤버 초대 행사" },
 ];
 
-/* 회원 종류 — 흰 카드 두 장 나란히, 「일반가」 「회원가」를 크게(2026-12-03 시안 B 고름, 민트 판 + 체크 카드는 「촌스럽잖아」로 버림) */
-function PlanSide() {
-  const box = (on) => ({ flex: 1, minWidth: 0, borderRadius: 12, padding: "16px 14px", border: `1.5px solid ${on ? MINT : LINE}`, background: "#FFFFFF" });
-  const li = (on) => ({ fontSize: 13, color: on ? INK : MUTED, lineHeight: 1.5, padding: "3px 0", wordBreak: "keep-all" });
+/* 회원 종류 — 한 장 안에서 두 칸을 줄마다 맞춰 견줌(2안 꼴), 글은 1안 그대로(2026-12-03 「형태 2안이 좋은데 워딩은 1안이 직관적」).
+ * 멤버 칸 머리 오른쪽에 「가입 무료」, 혜택은 체크, 비회원 칸은 대시만 */
+const Tick = () => (
+  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0, marginTop: 3 }}>
+    <path d="M3 8.4 6.4 11.6 13 4.6" stroke={MINT} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+const Dash = () => <span aria-hidden="true" style={{ width: 14, flexShrink: 0, color: "#C4CAD1", textAlign: "center", lineHeight: 1.5 }}>–</span>;
+function Plans() {
+  const m = PLANS[1];
+  const col = { flex: 1, minWidth: 0, padding: "0 16px" };
+  const left = { flex: "0 0 38%", minWidth: 0, padding: "0 16px", borderRight: `1px solid ${LINE}` };
   return (
-    <div style={{ display: "flex", gap: 8 }}>
-      {PLANS.map((p) => (
-        <div key={p.name} style={box(p.on)}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: p.on ? INK : MUTED }}>{p.name}</div>
-          <div style={{ marginTop: 6, fontSize: 22, fontWeight: 700, color: p.on ? INK : MUTED, letterSpacing: "-0.01em" }}>{p.on ? "회원가" : "일반가"}</div>
-          <div style={{ margin: "12px 0 10px", height: 1, background: LINE }} />
-          {(p.on ? p.items.slice(1) : ["적립 없음", "가족 묶기 없음"]).map((t) => <div key={t} style={li(p.on)}>{t}</div>)}
-          <div style={{ marginTop: 10, fontSize: 13, fontWeight: 600, color: p.on ? MINT : MUTED }}>{p.price}</div>
+    <div style={{ borderRadius: 14, border: `1.5px solid ${MINT}`, overflow: "hidden" }}>
+      <div style={{ display: "flex", padding: "18px 0 16px" }}>
+        <div style={left}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: MUTED }}>비회원</div>
+          <div style={{ marginTop: 4, fontSize: 20, fontWeight: 700, color: MUTED }}>일반가</div>
+        </div>
+        <div style={col}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+            <span style={{ fontSize: 13, fontWeight: 600, color: INK }}>{m.name}</span>
+            <span style={{ fontSize: 12, fontWeight: 600, color: MINT }}>{m.price}</span>
+          </div>
+          <div style={{ marginTop: 4, fontSize: 20, fontWeight: 700, color: INK }}>회원가</div>
+        </div>
+      </div>
+      {m.items.slice(1).map((t) => (
+        <div key={t} style={{ display: "flex", borderTop: `1px solid ${LINE}`, padding: "12px 0" }}>
+          <div style={{ ...left, display: "flex" }}><Dash /></div>
+          <div style={{ ...col, display: "flex", gap: 8, fontSize: 14, fontWeight: 500, color: INK, lineHeight: 1.5, wordBreak: "keep-all" }}><Tick />{t}</div>
         </div>
       ))}
     </div>
@@ -93,7 +110,7 @@ export default function MembershipPage({ onJoin }) {
         </Section>
 
         <Section title="회원 종류">
-          <PlanSide />
+          <Plans />
         </Section>
 
         <Section title="가족과 함께">
