@@ -120,7 +120,7 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
 
         {/* 매장 위치 — 지점 지도에서 그 칸만 민트로, 길 안내는 지도 탭 */}
         {where && (
-          <div ref={whereRef} style={{ scrollMarginTop: 64 }}>
+          <div ref={whereRef} style={{ scrollMarginTop: 64, paddingTop: 20 }}>   {/* 위 「위치 보기」 버튼과 붙어 보이지 않게 제목 위를 더 띄운다(2026-12-03 사용자) */}
             <Section title={t(lang, "promoWhere")}>
               <FloorPlan lang={lang} focus={{ mark: where.mark, zone: where.zone }} />
               <p style={{ margin: "14px 0 0", fontSize: 15, fontWeight: 600, color: INK, lineHeight: 1.45 }}>{where.t}</p>
