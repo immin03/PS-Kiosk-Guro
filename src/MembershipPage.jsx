@@ -68,7 +68,7 @@ const Dash = () => <span aria-hidden="true" style={{ width: 14, flexShrink: 0, c
 function Plans() {
   const m = PLANS[1];
   const col = { flex: 1, minWidth: 0, padding: "0 16px" };
-  const left = { flex: "0 0 38%", minWidth: 0, padding: "0 16px", borderRight: `1px solid ${LINE}` };
+  const left = { flex: "0 0 28%", minWidth: 0, padding: "0 16px", borderRight: `1px solid ${LINE}` };
   return (
     <div style={{ borderRadius: 14, border: `1.5px solid ${MINT}`, overflow: "hidden" }}>
       <div style={{ display: "flex", padding: "18px 0 16px" }}>
