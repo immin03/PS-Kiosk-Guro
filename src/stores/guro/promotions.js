@@ -85,6 +85,31 @@
         "자세한 내용은 매장 직원에게 물어보세요."
       ]
     }
+  },
+  {
+    "id": "pr-2612-구로월드",
+    "src": "프칼",
+    "status": "확정",
+    "from": "2026-12-03",
+    "to": null,
+    "tag": "아케이드",
+    "title": "파마스퀘어 월드",
+    "ownTitle": false,
+    "sub": "구로점 3D 매장 오픈",
+    "link": "https://kiosk.phamasquare.com/guro/?view=events",
+    "stores": [
+      "구로점"
+    ],
+    "desc": "파미랑 구로점 3D 매장을 걷고, 숨은 보물도 찾아요",
+    "view": "world",
+    "image": "2612-world-guro-0.jpg",
+    "images": [
+      "2612-world-guro-0.jpg"
+    ],
+    "detailVideo": null,
+    "video": null,
+    "imageHasText": true,
+    "page": null
   }
 ];
   

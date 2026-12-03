@@ -589,7 +589,7 @@ export default function KioskApp() {
   /* ── HOME ── 부품 한 벌(ui.jsx)만 씀. 묶음 사이 여백 GAP 한 값 */
   const renderHome = () => (
     <div style={{ padding:`16px ${PAD}px 24px` }}>
-      <PromoBanner bleed={PAD} onPress={(p) => (p.view === "world" && STORE === "hanam") ? navTo("world") : navTo("promo", { promo: p })}/>
+      <PromoBanner bleed={PAD} onPress={(p) => (p.view === "world" && WORLD_STORES.includes(STORE)) ? navTo("world") : navTo("promo", { promo: p })}/>
 
       <div style={{ marginBottom:GAP, position:"relative" }}>
         <SearchBar value={searchQ} onChange={setSearchQ} placeholder={t(lang,"searchPlaceholder")}/>
