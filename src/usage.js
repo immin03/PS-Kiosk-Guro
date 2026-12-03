@@ -159,7 +159,8 @@ export function visitMode({ search = "", hostname = "", inFrame = false, referre
     if (SRC_RE.test(did)) session && session.setItem("ps_did", did);
     else did = (session && session.getItem("ps_did")) || "";
   } catch (e) {}
-  return { counted, send, staff, src: SRC_RE.test(raw) ? raw : "", device: SRC_RE.test(did) ? did : "" };
+  /* preview = PS-OS 고객 화면 미리보기 안 — 키오스크가 90초 유휴 복귀를 하지 않는다(2026-12-03 사용자 「다 메인 페이지잖아」) */
+  return { counted, send, staff, preview: psosPreview, src: SRC_RE.test(raw) ? raw : "", device: SRC_RE.test(did) ? did : "" };
 }
 
 /* 앱에서 쓰는 한 벌 — 화면 이벤트를 듣는다. 세는 기기지만 보내지 않는 곳(개발 서버)은 window.__psVisit 에만 쌓는다 */
