@@ -119,7 +119,8 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
           <div ref={whereRef} style={{ scrollMarginTop: 64, paddingTop: 20 }}>   {/* 위 「위치 보기」 버튼과 붙어 보이지 않게 제목 위를 더 띄운다(2026-12-03 사용자) */}
             <Section title={t(lang, "promoWhere")}>
               <FloorPlan lang={lang} focus={{ mark: where.mark, zone: where.zone }} />
-              <p style={{ margin: "14px 0 0", fontSize: 15, fontWeight: 600, color: INK, lineHeight: 1.45 }}>{where.t}</p>
+              {/* 자리 이름 · 설명 · 사진은 도면과 다른 묶음이라 제목 위를 24 로 띄운다 — 14 로는 도면에 붙어 한 덩어리로 읽혔다(2026-12-05 사용자 「타이틀 위로 여백이 없으면 그룹 분리가 안 된다」) */}
+              <p style={{ margin: "24px 0 0", fontSize: 15, fontWeight: 600, color: INK, lineHeight: 1.45 }}>{where.t}</p>
               {where.d && <p style={{ margin: "2px 0 0", fontSize: 13, color: SUB, lineHeight: 1.5 }}>{where.d}</p>}
               {/* 위치 사진 — 그 자리 실물(2026-12-03 사용자 「이미지 하나 넣어주자」). 값은 PS-OS promo-page whereImg */}
               {pg.whereImg && fileUrl(pg.whereImg) && <img src={fileUrl(pg.whereImg)} alt={where.t} draggable={false}
