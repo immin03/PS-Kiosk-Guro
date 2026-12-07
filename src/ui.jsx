@@ -10,10 +10,10 @@
  *   Seg      고르기 칸 — 옅은 회색 판 + 고른 칸 흰색(언어 · 카테고리/브랜드)
  *   Badge    번호 칸(매대 번호 · 단계 번호) — 민트 면 · 흰 글자
  * 글자 한 벌(2026-11-18 전수 점검): 크기 12 · 13 · 14 · 15 · 17 · 20, 굵기 400 · 500 · 600 — 회색 글자에 600 · 700 · 11px 이하 금지. 건강 가이드 css/kiosk-align.css 와 같은 값
- * 값: 검정 #2D373D(파마 블랙 라이트) · 회색 #626E7C / #98A2AE · 선 #E2E5E8 / #EFF1F3 · 판 #F2F4F5 · 민트 #01C0A4
+ * 값: 검정 #2D373D(파마 블랙 라이트) · 회색 #626E7C / #98A2AE · 선 #E2E5E8 / #EFF1F3 · 판 #F2F4F5 · 민트 #00C8B3
  * 호버(마우스 있을 때만): 줄은 은은한 회색 판(2026-11-17 사용자 「리스트 전부 호버 은은하게 그레이로」), 상자로 된 것(카드 · 칩 · 보조 버튼)은 테두리만 민트 */
 
-export const INK = "#2D373D", SUB = "#626E7C", MUTED = "#98A2AE", LINE = "#E2E5E8", SOFT = "#EFF1F3", PLATE = "#F2F4F5", MINT = "#01C0A4";
+export const INK = "#2D373D", SUB = "#626E7C", MUTED = "#98A2AE", LINE = "#E2E5E8", SOFT = "#EFF1F3", PLATE = "#F2F4F5", MINT = "#00C8B3";
 /* 부제 글 한 꼴 — 큰 제목 아래 한 줄 소개 · 기간 · 멤버십 리드 전부 이 값, 건강 가이드 첫머리 한 줄(14 · 400 · #626E7C)과 같음(2026-12-03 「바디카피 전수 맞춰, 서브타이틀스러운 것들」) */
 export const LEAD = { fontSize: 14, fontWeight: 400, color: SUB, lineHeight: 1.6, wordBreak: "keep-all" };
 export const GAP = 28;   /* 묶음 사이 */
