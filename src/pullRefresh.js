@@ -32,7 +32,7 @@ export function installPullRefresh({ device = "" } = {}) {
     if (el) return;
     el = document.createElement("div"); el.setAttribute("aria-hidden", "true"); el.setAttribute("data-ptr", "");
     el.style.cssText = "position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2147483647;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:#FFFFFF;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transform:translateY(-48px);";
-    el.innerHTML = '<span style="display:block;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:2px solid #E2E5E8;border-top-color:#01C0A4;"></span>';
+    el.innerHTML = '<span style="display:block;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:2px solid #E2E5E8;border-top-color:#00C8B3;"></span>';
     ic = el.firstChild; document.body.appendChild(el);
     const s = document.createElement("style"); s.textContent = "@keyframes ptr-spin{to{transform:rotate(360deg)}}"; document.head.appendChild(s);
   };

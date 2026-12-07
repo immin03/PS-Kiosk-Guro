@@ -237,7 +237,7 @@ export function PromoSlides({ promo }) {
           <div style={{ display: "flex", gap: 6 }}>
             {imgs.map((name, m) => (
               <button key={name} type="button" aria-label={`${m + 1}번째 장`} onClick={() => setI(m)}
-                style={{ width: m === i ? 18 : 6, height: 6, borderRadius: 999, padding: 0, border: "none", cursor: "pointer", transition: "width .3s", background: m === i ? "#01C0A4" : "#E2E5E8" }} />
+                style={{ width: m === i ? 18 : 6, height: 6, borderRadius: 999, padding: 0, border: "none", cursor: "pointer", transition: "width .3s", background: m === i ? "#00C8B3" : "#E2E5E8" }} />
             ))}
           </div>
           <button type="button" aria-label="다음 장" onClick={() => go(1)} disabled={i === n - 1} style={{ ...btn, opacity: i === n - 1 ? 0.4 : 1 }}>{arrow(1)}</button>

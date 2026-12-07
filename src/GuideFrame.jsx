@@ -60,7 +60,7 @@ export default function GuideFrame({ path, lang, nonce = 0 }) {
         </p>
         <p style={{ margin: 0, fontSize: TYPE["body"], color: BRAND.gray, lineHeight: LEADING.base }}>{t(lang, "guideOfflineSub")}</p>
         <button type="button" className="ps-btn" onClick={() => { setState("loading"); setTryNo((n) => n + 1); }} style={{
-          marginTop: 6, padding: "12px 22px", borderRadius: RADIUS.box, border: "none", background: "#01C0A4", color: "#FFFFFF",
+          marginTop: 6, padding: "12px 22px", borderRadius: RADIUS.box, border: "none", background: "#00C8B3", color: "#FFFFFF",
           fontSize: TYPE["body"], fontWeight: WEIGHT.title, fontFamily: "inherit", cursor: "pointer",
         }}>{t(lang, "retry")}</button>
       </div>

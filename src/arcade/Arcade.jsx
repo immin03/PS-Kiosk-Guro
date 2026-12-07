@@ -35,7 +35,7 @@ const CSS = `
 .ac-mem{margin-left:6px;padding:1px 7px;border-radius:9px;background:#E0F5F1;color:#00806D;font-size:12px;font-weight:600}
 .ac-score{font-weight:600}
 .ac-empty{padding:16px 0 12px;font-size:15px;color:#5E6A70;word-break:keep-all}
-.ac-play{flex:none;height:48px;padding:0 22px;border-radius:24px;background:#01C0A4;color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;gap:6px}
+.ac-play{flex:none;height:48px;padding:0 22px;border-radius:24px;background:#00C8B3;color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;gap:6px}
 `;
 
 function RankBoard() {
