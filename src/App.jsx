@@ -477,7 +477,8 @@ export default function KioskApp() {
   /* 손님이 없는 홈 — 이때만 새 배포로 새로고침(freshness.js) */
   const idleHome = useRef(false);
   useEffect(() => {
-    if (IDLE_RESET_MS <= 0) return;
+    /* PS-OS 고객 화면 카드 · 미리보기 안에서는 되돌리지 않는다 — 아무도 안 만지는 카드라 90초 뒤 이벤트 · 게임 카드가 전부 홈으로 바뀌었다(2026-12-03) */
+    if (IDLE_RESET_MS <= 0 || visit.preview) return;
     let timer;
     /* 처음 = 연 탭(?tab=) — 건강 가이드로 띄운 아이패드는 가이드로 돌아간다(2026-11-19) */
     /* 가이드는 iframe 안에서 옮겨 다녀 바깥에서 못 본다 — 만진 적이 있으면 새로 띄운다(nonce) */
@@ -1003,19 +1004,19 @@ export default function KioskApp() {
       ${UI_CSS}
       .kiosk-chip{transition:border-color .15s,color .15s}
       .kiosk-map-btn{transition:border-color .15s,color .15s}
-      @media (hover:hover){.kiosk-map-btn:not(:disabled):hover{border-color:#01C0A4!important;color:#01C0A4!important}.kiosk-zone-row:hover span:nth-child(2){color:#01C0A4}}
+      @media (hover:hover){.kiosk-map-btn:not(:disabled):hover{border-color:#00C8B3!important;color:#00C8B3!important}.kiosk-zone-row:hover span:nth-child(2){color:#00C8B3}}
       @media (hover:hover){.kiosk-chip:hover{border-color:${C.pri}!important}}
-      .kiosk-search:focus-within{border-color:#01C0A4!important}
+      .kiosk-search:focus-within{border-color:#00C8B3!important}
       .kiosk-input::placeholder{color:#98A2AE!important}
-      @media (hover:hover){.kiosk-search:hover{border-color:#01C0A4!important}}
-      @media (hover:hover){.kiosk-homebtn:hover{border-color:#01C0A4!important}} .kiosk-homebtn:active{border-color:#01C0A4!important}
+      @media (hover:hover){.kiosk-search:hover{border-color:#00C8B3!important}}
+      @media (hover:hover){.kiosk-homebtn:hover{border-color:#00C8B3!important}} .kiosk-homebtn:active{border-color:#00C8B3!important}
       @media (hover:hover){.kiosk-start-btn:hover{background:${C.bgF}!important;color:${C.t1}!important}}
       .kiosk-input::placeholder{color:${BRAND.hint}}
       .kiosk-tag:hover{background:${BRAND.accentTint}!important;border-color:${C.pri}!important}
       .kiosk-tag:active{transform:scale(0.95)}
       .kiosk-product{transition:background 0.15s,box-shadow 0.15s!important}
       /* 상품 줄 호버는 회색 면 대신 제품명만 민트(2026-11-13 「이상한 그레이 호버 쓰지 마」) */
-      @media (hover:hover){.kiosk-product:hover > div > p:first-child{color:#01C0A4!important}}
+      @media (hover:hover){.kiosk-product:hover > div > p:first-child{color:#00C8B3!important}}
       .kiosk-btn{transition:opacity 0.15s,transform 0.1s!important}
       .kiosk-btn:hover{opacity:0.85}
       .kiosk-btn:active{transform:scale(0.97)}

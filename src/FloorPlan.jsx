@@ -769,7 +769,7 @@ export default function FloorPlan({
           const size = Math.min(NAME, room / runWidth(label));
           /* 상세 페이지가 가리키는 칸 — 집기는 이름(mark), 구역은 구역(zone, 집기 아닌 칸만) */
           const lit = focus && ((focus.mark && b.mark === focus.mark) || (focus.zone && !b.mark && b.zone === focus.zone));
-          const fill = lit ? "#01C0A4" : b.zone ? zf(b.zone) : "#FFFFFF";
+          const fill = lit ? "#00C8B3" : b.zone ? zf(b.zone) : "#FFFFFF";
           const go = !focus && block;
           /* 손님 지도로 열 때(홈)는 같은 구역 전부가 아니라 누른 칸의 매대만 */
           const only = !onOpen ? [] : b.mark ? [b.mark === "파마베스트" ? "행사 · 파마베스트" : b.mark] : codesIn(b.range, RACKS.map((r) => r.code));

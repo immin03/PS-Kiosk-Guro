@@ -43,7 +43,6 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
   const whereRef = useRef(null);
   const pg = promo && promo.page;
   if (!pg) return <div style={{ padding: "0 0 32px" }}><PromoSlides promo={promo} /></div>;
-  const cover = promo.images && promo.images[0];
   const d = today();
   const liveK = promo.from && promo.from > d ? "promoSoon" : promo.to && promo.to < d ? "promoEnd" : "promoLive";
   const period = [md(promo.from), md(promo.to)].filter(Boolean).join(" – ");
@@ -52,11 +51,8 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
 
   return (
     <div style={{ paddingBottom: 32 }}>
-      {/* 커버 — 영상이 있으면 영상(장표를 포스터로), 없으면 대표 장표. 화면 폭 끝까지 */}
-      {promo.detailVideo && fileUrl(promo.detailVideo)
-        ? <video src={fileUrl(promo.detailVideo)} poster={fileUrl(cover) || undefined} autoPlay muted loop playsInline
-            style={{ display: "block", width: "100%", height: "auto", background: "#F7F7F8" }} />
-        : cover && <img src={fileUrl(cover)} alt={promo.title} draggable={false} style={{ display: "block", width: "100%", height: "auto" }} />}
+      {/* 커버 — 피드 장표 전부를 넘겨 본다(첫 장이 영상이면 영상). 한 장만 걸면 2 · 3장이 빠졌다(2026-12-03 사용자 「피드 2-3페이지 있잖아」) */}
+      <PromoSlides promo={promo} />
 
       <div style={{ padding: `24px ${PAD}px 0` }}>
         {/* 프로모션 내용 */}
@@ -120,10 +116,11 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
 
         {/* 매장 위치 — 지점 지도에서 그 칸만 민트로, 길 안내는 지도 탭 */}
         {where && (
-          <div ref={whereRef} style={{ scrollMarginTop: 64 }}>
+          <div ref={whereRef} style={{ scrollMarginTop: 64, paddingTop: 20 }}>   {/* 위 「위치 보기」 버튼과 붙어 보이지 않게 제목 위를 더 띄운다(2026-12-03 사용자) */}
             <Section title={t(lang, "promoWhere")}>
               <FloorPlan lang={lang} focus={{ mark: where.mark, zone: where.zone }} />
-              <p style={{ margin: "14px 0 0", fontSize: 15, fontWeight: 600, color: INK, lineHeight: 1.45 }}>{where.t}</p>
+              {/* 자리 이름 · 설명 · 사진은 도면과 다른 묶음이라 제목 위를 24 로 띄운다 — 14 로는 도면에 붙어 한 덩어리로 읽혔다(2026-12-05 사용자 「타이틀 위로 여백이 없으면 그룹 분리가 안 된다」) */}
+              <p style={{ margin: "24px 0 0", fontSize: 15, fontWeight: 600, color: INK, lineHeight: 1.45 }}>{where.t}</p>
               {where.d && <p style={{ margin: "2px 0 0", fontSize: 13, color: SUB, lineHeight: 1.5 }}>{where.d}</p>}
               {/* 위치 사진 — 그 자리 실물(2026-12-03 사용자 「이미지 하나 넣어주자」). 값은 PS-OS promo-page whereImg */}
               {pg.whereImg && fileUrl(pg.whereImg) && <img src={fileUrl(pg.whereImg)} alt={where.t} draggable={false}
