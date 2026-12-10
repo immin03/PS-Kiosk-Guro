@@ -28,6 +28,7 @@
     ],
     "detailVideo": null,
     "video": null,
+    "videoSec": null,
     "imageHasText": true,
     "page": null
   },
@@ -54,6 +55,7 @@
     ],
     "detailVideo": null,
     "video": null,
+    "videoSec": null,
     "imageHasText": true,
     "page": {
       "offer": [
@@ -74,7 +76,32 @@
           "v": "2027년 1월 11일"
         }
       ],
-      "gifts": [],
+      "gifts": [
+        {
+          "id": "coffee-gifticon",
+          "name": "커피 기프티콘",
+          "maker": "",
+          "label": "사은품",
+          "rank": 99,
+          "img": null
+        },
+        {
+          "id": "phama-point",
+          "name": "파마스퀘어 포인트",
+          "maker": "",
+          "label": "사은품",
+          "rank": 99,
+          "img": null
+        },
+        {
+          "id": "ornament-store-gift",
+          "name": "매장 수령 사은품",
+          "maker": "",
+          "label": "사은품",
+          "rank": 99,
+          "img": null
+        }
+      ],
       "products": [],
       "points": [
         {
@@ -108,6 +135,144 @@
         "필수 계정 태그 @phamasquare_official, 필수 해시태그 #파마스퀘어 #오너먼트이벤트를 모두 넣은 게시물만 응모됩니다(스토리 · 비공개 계정 제외).",
         "당첨자는 DM으로 개별 안내합니다.",
         "핫팩 증정은 12월 6일까지입니다."
+      ],
+      "baseNotes": [
+        "행사 내용과 사은품은 매장 사정에 따라 바뀔 수 있습니다.",
+        "사은품은 한정 수량이라 일찍 끝날 수 있습니다.",
+        "자세한 내용은 매장 직원에게 물어보세요."
+      ]
+    }
+  },
+  {
+    "id": "pr-2612-연말",
+    "src": "프칼",
+    "status": "확정",
+    "from": "2026-12-01",
+    "to": "2027-01-03",
+    "tag": "시즌 기획전",
+    "title": "파마스퀘어, 메리 웰니스마스",
+    "ownTitle": false,
+    "sub": "",
+    "link": "https://kiosk.phamasquare.com/hanam/?view=events",
+    "stores": [
+      "하남점",
+      "구로점"
+    ],
+    "desc": "12월 11일 ~ 1월 3일 웰니스마스 선물전, 겨울 건강 · 보습 상품 기획전 가격",
+    "view": null,
+    "image": "2612-wellnessmas-did-0.jpg",
+    "images": [
+      "2612-wellnessmas-did-0.jpg"
+    ],
+    "detailVideo": null,
+    "video": "2612-wellnessmas-did.mp4",
+    "videoSec": 28.5,
+    "imageHasText": true,
+    "page": {
+      "offer": [],
+      "gifts": [
+        {
+          "id": "jws-hongsam365-4",
+          "name": "6년근 발효홍삼정365 4병SET",
+          "maker": "정원삼",
+          "label": "1등",
+          "rank": 1,
+          "img": null
+        },
+        {
+          "id": "mixsoon-hydrogel",
+          "name": "피디알엔 콜라겐 하이드로겔 마스크",
+          "maker": "믹순",
+          "label": "2등",
+          "rank": 2,
+          "img": null
+        },
+        {
+          "id": "soqu-serum",
+          "name": "로즈 세럼 · 블루베리 비타민C 세럼",
+          "maker": "쏘큐",
+          "label": "3등",
+          "rank": 3,
+          "img": "ben/soqu-serum.png"
+        },
+        {
+          "id": "kf-mask",
+          "name": "함소아 KF94 마스크 5매입",
+          "maker": "",
+          "label": "4등",
+          "rank": 4,
+          "img": "ben/kf-mask.jpg"
+        },
+        {
+          "id": "farmstay-pdrn-mask",
+          "name": "피디알엔 앤 비타민 어드밴스드 마스크 1매",
+          "maker": "팜스테이",
+          "label": "4등",
+          "rank": 4,
+          "img": null
+        },
+        {
+          "id": "sample",
+          "name": "샤쉐 샘플",
+          "maker": "",
+          "label": "5등",
+          "rank": 5,
+          "img": "ben/sample.jpg"
+        },
+        {
+          "id": "reusable-bag",
+          "name": "리유저블 백",
+          "maker": "",
+          "label": "사은품",
+          "rank": 99,
+          "img": null
+        },
+        {
+          "id": "hotpack",
+          "name": "핫팩",
+          "maker": "",
+          "label": "사은품",
+          "rank": 99,
+          "img": "ben/hotpack.jpg"
+        }
+      ],
+      "products": [
+        {
+          "bc": "8809186739429",
+          "name": "시그니처디퓨저200ml_프렌치라벤더",
+          "brand": "코코도르",
+          "price": 9500,
+          "img": "p/8809186739429.jpg"
+        },
+        {
+          "bc": "4976631482385",
+          "name": "사랑에 빠진 바디버터",
+          "brand": "펠리칸솝",
+          "price": 21000,
+          "img": "p/4976631482385.png"
+        },
+        {
+          "bc": "8806194042886",
+          "name": "제비집에센스앤아이크림기획세트",
+          "brand": "토니모리",
+          "price": 165000,
+          "img": null
+        },
+        {
+          "bc": "8806325631422",
+          "name": "폼 냥이250ml*200ml*2(레몬)",
+          "brand": "아이깨끗해",
+          "price": 13900,
+          "img": "p/8806325631422.jpg"
+        }
+      ],
+      "points": [],
+      "where": null,
+      "whereImg": null,
+      "notes": [
+        "행사 내용과 사은품은 매장 사정에 따라 바뀔 수 있습니다.",
+        "사은품은 한정 수량이라 일찍 끝날 수 있습니다.",
+        "자세한 내용은 매장 직원에게 물어보세요."
       ],
       "baseNotes": [
         "행사 내용과 사은품은 매장 사정에 따라 바뀔 수 있습니다.",

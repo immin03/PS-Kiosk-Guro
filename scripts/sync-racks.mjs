@@ -150,6 +150,8 @@ for (const STORE of Object.keys(STORES)) {
           images: r.kioskDetail || r.kioskImages || (r.kioskImage ? [r.kioskImage] : []),
           detailVideo: r.kioskDetailVideo || null,
           video: r.kioskVideo || null,
+          /* 영상 한 바퀴 길이(초) — 이어 붙인 긴 영상은 끝까지 보이고 넘긴다(2026-12-10 65인치 DID 영상). 없으면 8초 */
+          videoSec: r.kioskVideoSec || null,
           imageHasText: !!(r.kioskImages && r.kioskImages.length),
           /* 상세 페이지(2026-11-27 사용자 여섯 구간) — 기록 page 칸 + 혜택 카탈로그. 없으면 장표 넘겨 보기 */
           page: buildPage(r, LEDGERS, COPY, STORES[STORE]) };
