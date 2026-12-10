@@ -22,7 +22,8 @@ const usableHeight = () => {
   return Math.max(320, Math.floor(window.innerHeight / z) - TOP_BAR - BOTTOM_NAV);
 };
 
-export default function GuideFrame({ path, lang, nonce = 0 }) {
+/* url 을 주면 가이드 대신 그 주소를 연다 — 진행 중 이벤트는 안내 허브 이벤트 페이지 한 벌을 띄운다(2026-12-10) */
+export default function GuideFrame({ path, lang, nonce = 0, url, title }) {
   const [h, setH] = useState(usableHeight);
   const [state, setState] = useState(() => (navigator.onLine === false ? "offline" : "loading"));
   const [tryNo, setTryNo] = useState(0);
@@ -41,7 +42,7 @@ export default function GuideFrame({ path, lang, nonce = 0 }) {
   }, [state, tryNo]);
 
   /* 주소는 띄울 때 한 번만 — 손님 값(sid)이 바뀌었다고 쓰는 도중 다시 띄우지 않는다 */
-  const src = useMemo(() => guideUrl(path, lang), [path, lang, nonce, tryNo]);
+  const src = useMemo(() => url || guideUrl(path, lang), [url, path, lang, nonce, tryNo]);
 
   /* 「여는 중」 문구는 0.4초 넘게 걸릴 때만(2026-11-18 사용자 「번쩍임 확인」) — 빨리 열려도 매번 문구가 한 번 번쩍 지나갔다 */
   const [slow, setSlow] = useState(false);
@@ -76,7 +77,7 @@ export default function GuideFrame({ path, lang, nonce = 0 }) {
       <iframe
         key={`${src}#${tryNo}#${nonce}`}
         src={src}
-        title={t(lang, "tabGuide")}
+        title={title || t(lang, "tabGuide")}
         onLoad={() => setState("ready")}
         allow="clipboard-write"
         style={{ position: "relative", display: "block", width: "100%", height: "100%", border: "none",
