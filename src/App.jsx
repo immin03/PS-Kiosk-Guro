@@ -22,7 +22,7 @@ import PamiTopGame from "./pamitop/PamiTopGame.jsx";
 import PamiBreadGame from "./pamibread/PamiBreadGame.jsx";
 import Arcade from "./arcade/Arcade.jsx";
 import PhoneHandoff, { canWebGL } from "./arcade/PhoneHandoff.jsx";
-import EventsList from "./EventsPage.jsx";
+const EVENTS_URL = "https://info.phamasquare.com/promo";
 import SiteFrame from "./SiteFrame.jsx";
 import { STORE } from "./store.js";
 import worldBanner from "./promo/2612-world-0.jpg?url";
@@ -953,7 +953,8 @@ export default function KioskApp() {
       case "site": return <SiteFrame src={SITE} title={t(lang,"gateSite")} />;
       /* 3D 를 못 그리는 기기면 게임 · 월드 대신 휴대폰으로 넘기는 QR(2026-11-27, src/arcade/PhoneHandoff.jsx) */
       case "world": return canWebGL() ? <SiteFrame src={WORLD} title="PHAMA SQUARE WORLD" /> : <PhoneHandoff url={WORLD} name={t(lang,"gateWorld")} onExit={goBack} />;
-      case "events": return <EventsList onOpen={(p) => navTo("promo", { promo: p })} emptyText={t(lang,"eventsEmpty")} />;
+      /* 진행 중 이벤트 — 안내 허브 이벤트 페이지(info.phamasquare.com/promo)를 그대로 연다. 키오스크 따로 두던 목록과 하나로(2026-12-10 사용자) */
+      case "events": return <GuideFrame url={`${EVENTS_URL}?kiosk=${STORE}`} title={t(lang,"eventsTitle")} lang={lang} nonce={cur.nonce || 0} />;
       case "promo": return <PromoDetail promo={cur.promo} lang={lang} onMap={() => tabTo("map")} />;
       case "pamitop": case "pamibread":
         if (!canWebGL()) return <PhoneHandoff url={`https://kiosk.phamasquare.com/${STORE}/?view=${cur.page}`} name={PAGE_TITLES[cur.page]} onExit={goBack} />;
