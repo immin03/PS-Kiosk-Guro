@@ -185,7 +185,7 @@
           "maker": "믹순",
           "label": "2등",
           "rank": 2,
-          "img": "ben/mixsoon-hydrogel.jpg"
+          "img": "ben/mixsoon-hydrogel.png"
         },
         {
           "id": "soqu-serum",
