@@ -102,7 +102,7 @@ export default function PromoBanner({ onPress, interval = 5000, bleed = 0 }) {
       matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) return;
     /* 돌아가는 장표는 한 바퀴(7초)를 다 보이고 넘긴다 */
-    const t = setTimeout(() => setI((x) => (x + 1) % n), items[i] && items[i].video ? 8000 : interval);
+    const t = setTimeout(() => setI((x) => (x + 1) % n), items[i] && items[i].video ? (items[i].videoSec || 8) * 1000 : interval);
     return () => clearTimeout(t);
   }, [n, interval, i]);
 
@@ -142,7 +142,8 @@ export default function PromoBanner({ onPress, interval = 5000, bleed = 0 }) {
         >
           {/* 돌아가는 장표(kioskVideo) — 정지 장표를 포스터로 깔고 소리 없이 되풀이(2026-11-19 룰렛 「돌아가는 파일 활용」) */}
           {p.video && slideUrl(p.video) && (
-            <video src={slideUrl(p.video)} poster={p.image ? slideUrl(p.image) : undefined} autoPlay muted loop playsInline
+            /* 길이가 정해진 영상(videoSec)은 그 장이 올 때 처음부터 — 뒤에서 돌던 중간부터 보이지 않게 */
+            <video ref={(v) => { if (!v || !p.videoSec) return; if (k !== i) { v.dataset.on = ""; return; } if (v.dataset.on !== "1") { v.dataset.on = "1"; v.currentTime = 0; v.play().catch(() => {}); } }} src={slideUrl(p.video)} poster={p.image ? slideUrl(p.image) : undefined} autoPlay muted loop playsInline
               style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }} />
           )}
           {/* 그림 안에 이미 문구가 박힌 디자인 시안이면 글자를 얹지 않습니다 —
