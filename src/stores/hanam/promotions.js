@@ -180,12 +180,12 @@
           "img": "ben/jws-hongsam365-4.png"
         },
         {
-          "id": "mixsoon-hydrogel",
-          "name": "피디알엔 콜라겐 하이드로겔 마스크",
-          "maker": "믹순",
+          "id": "watercastle-ticket",
+          "name": "워터캐슬 찜질방 이용권",
+          "maker": "워터캐슬",
           "label": "2등",
           "rank": 2,
-          "img": "ben/mixsoon-hydrogel.png"
+          "img": "ben/watercastle-ticket.png"
         },
         {
           "id": "soqu-serum",
