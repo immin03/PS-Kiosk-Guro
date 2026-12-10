@@ -69,6 +69,9 @@ export function liveSlides(feed, today = kstToday()) {
   return cal.length ? cal.slice().sort((a, b) => (a.to || "9").localeCompare(b.to || "9")) : live.filter((p) => p.src !== "프칼");
 }
 
+/* 한 장이 머무는 시간 — 영상 장은 영상 길이, 나머지는 interval. 아래 진행 막대도 같은 값으로 차오른다 */
+const slideMs = (p, interval) => (p && p.video ? (p.videoSec || 8) * 1000 : interval);
+
 export default function PromoBanner({ onPress, interval = 5000, bleed = 0 }) {
   /* 프칼 건은 그날 기간 안에 있는 것만. 하나도 없으면 상시 건(src 상시) — scripts/sync-racks.mjs */
   const today = kstToday();
@@ -101,8 +104,9 @@ export default function PromoBanner({ onPress, interval = 5000, bleed = 0 }) {
       typeof matchMedia === "function" &&
       matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) return;
+    const dwell = slideMs(items[i], interval);
     /* 돌아가는 장표는 한 바퀴(7초)를 다 보이고 넘긴다 */
-    const t = setTimeout(() => setI((x) => (x + 1) % n), items[i] && items[i].video ? (items[i].videoSec || 8) * 1000 : interval);
+    const t = setTimeout(() => setI((x) => (x + 1) % n), dwell);
     return () => clearTimeout(t);
   }, [n, interval, i]);
 
@@ -174,19 +178,28 @@ export default function PromoBanner({ onPress, interval = 5000, bleed = 0 }) {
         </div>
       ))}
 
+      {/* 장 번호 — 아래 끝 진행 막대(2026-12-10 사용자: 점이 그림 속 날짜와 겹침). 지난 장은 채우고 지금 장은 머무는 시간만큼 차오른다 */}
       {n > 1 && (
-        <div style={{ position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", display: "flex", gap: 6, zIndex: 10 }}>
+        <div style={{ position: "absolute", left: 14, right: 14, bottom: 0, display: "flex", gap: 4, zIndex: 10 }}>
+          <style>{"@keyframes pbFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}"}</style>
           {items.map((p, m) => (
             <button
               key={p.id}
               onClick={() => setI(m)}
               aria-label={`${m + 1}번째 혜택 보기`}
-              style={{
-                width: m === i ? 18 : 6, height: 6, borderRadius: 999, padding: 0,
-                border: "none", cursor: "pointer", transition: "width .3s, background .3s",
-                background: m === i ? "#fff" : "rgba(255,255,255,.42)",
-              }}
-            />
+              style={{ flex: 1, height: 14, padding: "8px 0 4px", border: "none", background: "none", cursor: "pointer", display: "block" }}
+            >
+              <span style={{ display: "block", height: 2, borderRadius: 2, overflow: "hidden", background: "rgba(255,255,255,.35)" }}>
+                <span
+                  key={m === i ? "on" + i : "off"}
+                  style={{
+                    display: "block", height: "100%", background: "#fff", transformOrigin: "left",
+                    transform: m < i ? "scaleX(1)" : "scaleX(0)",
+                    animation: m === i ? `pbFill ${slideMs(p, interval)}ms linear forwards` : "none",
+                  }}
+                />
+              </span>
+            </button>
           ))}
         </div>
       )}
