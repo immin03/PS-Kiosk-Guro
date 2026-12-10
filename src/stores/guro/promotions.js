@@ -21,7 +21,7 @@
       "하남점",
       "구로점"
     ],
-    "desc": "12월 4일 ~ 1월 3일 파미 오너먼트 추첨 이벤트, 당첨자 발표 1월 11일(핫팩 증정은 12월 6일까지)",
+    "desc": "12월 4일 ~ 1월 3일 파미에게 소원을(파미 오너먼트에 소원 적어 트리에 걸면 추첨), 당첨자 발표 1월 11일(핫팩 증정은 12월 6일까지)",
     "view": null,
     "image": "2612-pami-draw-0.jpg",
     "images": [
@@ -177,7 +177,7 @@
           "maker": "정원삼",
           "label": "1등",
           "rank": 1,
-          "img": null
+          "img": "ben/jws-hongsam365-4.png"
         },
         {
           "id": "mixsoon-hydrogel",
@@ -185,7 +185,7 @@
           "maker": "믹순",
           "label": "2등",
           "rank": 2,
-          "img": null
+          "img": "ben/mixsoon-hydrogel.jpg"
         },
         {
           "id": "soqu-serum",
@@ -201,7 +201,7 @@
           "maker": "",
           "label": "4등",
           "rank": 4,
-          "img": "ben/kf-mask.jpg"
+          "img": "ben/kf-mask.png"
         },
         {
           "id": "farmstay-pdrn-mask",
@@ -209,7 +209,7 @@
           "maker": "팜스테이",
           "label": "4등",
           "rank": 4,
-          "img": null
+          "img": "ben/farmstay-pdrn-mask.png"
         },
         {
           "id": "sample",
@@ -217,7 +217,7 @@
           "maker": "",
           "label": "5등",
           "rank": 5,
-          "img": "ben/sample.jpg"
+          "img": "ben/sample.png"
         },
         {
           "id": "reusable-bag",
@@ -225,7 +225,7 @@
           "maker": "",
           "label": "사은품",
           "rank": 99,
-          "img": null
+          "img": "ben/reusable-bag.png"
         },
         {
           "id": "hotpack",
@@ -233,7 +233,7 @@
           "maker": "",
           "label": "사은품",
           "rank": 99,
-          "img": "ben/hotpack.jpg"
+          "img": "ben/hotpack.png"
         }
       ],
       "products": [
@@ -256,7 +256,7 @@
           "name": "제비집에센스앤아이크림기획세트",
           "brand": "토니모리",
           "price": 165000,
-          "img": null
+          "img": "p/8806194042886.png"
         },
         {
           "bc": "8806325631422",
@@ -264,6 +264,13 @@
           "brand": "아이깨끗해",
           "price": 13900,
           "img": "p/8806325631422.jpg"
+        },
+        {
+          "bc": "8809097853788",
+          "name": "이뮨 듀오 멀티비타맥스 7개입",
+          "brand": "종근당",
+          "price": 26900,
+          "img": "p/8809097853788.png"
         }
       ],
       "points": [],

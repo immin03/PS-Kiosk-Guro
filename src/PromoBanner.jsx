@@ -189,11 +189,11 @@ export default function PromoBanner({ onPress, interval = 5000, bleed = 0 }) {
               aria-label={`${m + 1}번째 혜택 보기`}
               style={{ flex: 1, height: 14, padding: "8px 0 4px", border: "none", background: "none", cursor: "pointer", display: "block" }}
             >
-              <span style={{ display: "block", height: 2, borderRadius: 2, overflow: "hidden", background: "rgba(255,255,255,.35)" }}>
+              <span style={{ display: "block", height: 2, borderRadius: 2, overflow: "hidden", background: "rgba(255,255,255,.18)" }}>
                 <span
                   key={m === i ? "on" + i : "off"}
                   style={{
-                    display: "block", height: "100%", background: "#fff", transformOrigin: "left",
+                    display: "block", height: "100%", background: "rgba(255,255,255,.6)", transformOrigin: "left",   /* 바는 흐리게(2026-12-10 사용자 「바 더 흐리게」) */
                     transform: m < i ? "scaleX(1)" : "scaleX(0)",
                     animation: m === i ? `pbFill ${slideMs(p, interval)}ms linear forwards` : "none",
                   }}
