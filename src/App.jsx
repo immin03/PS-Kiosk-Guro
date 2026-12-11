@@ -23,6 +23,10 @@ import PamiBreadGame from "./pamibread/PamiBreadGame.jsx";
 import Arcade from "./arcade/Arcade.jsx";
 import PhoneHandoff, { canWebGL } from "./arcade/PhoneHandoff.jsx";
 const EVENTS_URL = "https://info.phamasquare.com/promo";
+/* 기획전 상품 줄 — PS-OS 가 info 에 내보내는 목록(2026-12-11 사용자 「행사 기간엔 매장 추천 자리에 기획전 상품」) */
+const MARKET_FEED = "https://info.phamasquare.com/go/promo/market.json";
+const kstToday = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+const won = (n) => Number(n || 0).toLocaleString("ko-KR") + "원";
 import SiteFrame from "./SiteFrame.jsx";
 import { STORE } from "./store.js";
 import worldBanner from "./promo/2612-world-0.jpg?url";
@@ -370,7 +374,7 @@ export default function KioskApp() {
     () => new URLSearchParams(window.location.search).get("start") !== "gate"
   );
   /* ?tab=search · map · guide 로 열면 그 탭에서 시작(2026-11-17) — 건강 가이드 바닥 탭이 키오스크 탭으로 넘어올 때 쓴다 */
-  const TAB0 = (() => { const v = new URLSearchParams(window.location.search).get("tab"); return ["home","search","guide","map"].includes(v) ? v : "home"; })();
+  const TAB0 = (() => { const v = new URLSearchParams(window.location.search).get("tab"); return ["home","events","search","guide","map"].includes(v) ? v : "home"; })();
   /* ?view=events 로 열면 진행 중 이벤트 목록부터 — 뒤로 가기는 시작 탭으로(2026-11-19).
      ?view=arcade · pamibread · pamitop 은 아케이드와 게임 하나로 바로(PS-OS 고객 화면 미리보기, 2026-11-26) */
   const [nav, setNav] = useState(() => { const v = new URLSearchParams(window.location.search).get("view"); return ["events","arcade","pamibread","pamitop","membership"].includes(v) || (v === "world" && WORLD_STORES.includes(STORE)) ? [{ page:TAB0 }, { page:v }] : [{ page:TAB0 }]; });
@@ -382,6 +386,10 @@ export default function KioskApp() {
   useEffect(() => { window.__psBack = pop; }, [pop]);
   const [activeTab, setActiveTab] = useState(TAB0);
   const [searchQ, setSearchQ] = useState("");
+  const [markets, setMarkets] = useState([]);
+  useEffect(() => { fetch(MARKET_FEED, { cache: "no-store" }).then((r) => r.ok ? r.json() : []).then((d) => Array.isArray(d) && setMarkets(d)).catch(() => {}); }, []);
+  const liveMarket = markets.find((m) => m.items && m.items.length && (!m.from || m.from <= kstToday()) && (!m.to || kstToday() <= m.to));
+  const openMarket = (m) => { setActiveTab("events"); setNav([{ page:"events", url:`https://info.phamasquare.com${m.href}?kiosk=${STORE}` }]); };
   const [brandQ, setBrandQ] = useState("");
   const [infoOpen, setInfoOpen] = useState(false);
   const [searchFacet, setSearchFacet] = useState("cat");
@@ -609,8 +617,24 @@ export default function KioskApp() {
         )}
       </div>
 
+      {/* 행사 기간엔 매장 추천 자리에 기획전 상품 줄 — 누르면 기획전 상세(2026-12-11 사용자) */}
+      {liveMarket ? (
+        <Section title={liveMarket.title} count={liveMarket.items.length}
+          right={<button onClick={() => openMarket(liveMarket)} style={{ font:"inherit", fontSize:13, fontWeight:500, color:SUB, background:"none", border:0, padding:"4px 0", cursor:"pointer" }}>{t(lang,"viewAll")}</button>}>
+          <div className="ui-swipe" style={{ display:"flex", gap:10, overflowX:"auto", margin:`0 -${PAD}px`, padding:`0 ${PAD}px` }}>
+            {liveMarket.items.map((x, i) => (
+              <div key={i} role="button" onClick={() => openMarket(liveMarket)} style={{ flex:"0 0 120px", cursor:"pointer", minWidth:0 }}>
+                <div style={{ width:120, height:120, borderRadius:10, background:"#F2F4F5", overflow:"hidden" }}><img src={x.img} alt="" loading="lazy" style={{ display:"block", width:"100%", height:"100%", objectFit:"cover" }}/></div>
+                <span style={{ display:"block", marginTop:7, fontSize:11, color:MUTED }}>{x.br}</span>
+                <span style={{ display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden", marginTop:1, fontSize:13, fontWeight:600, color:INK, lineHeight:1.4 }}>{x.name}{x.kinds > 1 && <span style={{ color:MINT }}> {x.kinds}종</span>}</span>
+                <span style={{ display:"block", marginTop:3, fontSize:14, fontWeight:700, color:INK }}>{x.pct > 0 && <span style={{ color:MINT, marginRight:4 }}>{x.pct}%</span>}{won(x.price)}</span>
+              </div>
+            ))}
+          </div>
+        </Section>
+      ) : null}
       {/* 이번 주 코어 아이템 — 검색 바로 아래(2026-12-02 사용자). 상품 줄은 검색 결과 · 카테고리 목록과 같은 ProductCard, 누르면 위치 */}
-      {(() => { const items = searchIndex.ready ? coreItems(coreFeed, searchIndex.products) : []; return items.length ? (
+      {!liveMarket && (() => { const items = searchIndex.ready ? coreItems(coreFeed, searchIndex.products) : []; return items.length ? (
         <Section title={t(lang,"coreTitle")} count={items.length}>
           <div>{items.map((p, i) => <ProductCard key={productKey(p) + "|" + i} p={p} showCat onLocate={(prod) => navTo("location",{product:prod})}/>)}</div>
         </Section>
@@ -641,7 +665,7 @@ export default function KioskApp() {
           {/* 월드 · 아케이드도 2단 좌우로(2026-11-26 사용자 「좌우 정렬해야지」) — 월드가 없는 지점만 아케이드를 한 줄로 */}
           {/* 하남은 파마스퀘어 월드(3D) 칸을 맨 위 한 줄로 — 아래 탭 「홈」으로 나와도 다시 들어갈 길(2026-11-22 사용자 「다시 메타버스로 돌아갈 수가 없어」) */}
           {[...(WORLD_STORES.includes(STORE) ? [["🌏","gateWorld","gateWorldSub","world"]] : []), ["🕹️","gateArcade","gateArcadeSub","arcade"], ["🎟️","gateEvent","gateEventSub","events"],["🌐","gateSite","gateSiteSub","site"]].map(([em,k,sk,pg]) => (
-            <div key={k} className="ui-tile" role="button" onClick={() => navTo(pg)}
+            <div key={k} className="ui-tile" role="button" onClick={() => pg === "events" ? tabTo("events") : navTo(pg)}
               style={{ gridColumn: (pg === "arcade" && !WORLD_STORES.includes(STORE)) ? "1 / -1" : undefined, display:"flex", alignItems:"center", gap:10, padding:"12px 12px", border:"1px solid #E2E5E8", borderRadius:10, background:"#FFFFFF", cursor:"pointer", minWidth:0 }}>
               <span aria-hidden="true" style={{ fontSize:24, lineHeight:1, flexShrink:0 }}>{em}</span>
               <span style={{ minWidth:0 }}>
@@ -954,7 +978,7 @@ export default function KioskApp() {
       /* 3D 를 못 그리는 기기면 게임 · 월드 대신 휴대폰으로 넘기는 QR(2026-11-27, src/arcade/PhoneHandoff.jsx) */
       case "world": return canWebGL() ? <SiteFrame src={WORLD} title="PHAMA SQUARE WORLD" /> : <PhoneHandoff url={WORLD} name={t(lang,"gateWorld")} onExit={goBack} />;
       /* 진행 중 이벤트 — 안내 허브 이벤트 페이지(info.phamasquare.com/promo)를 그대로 연다. 키오스크 따로 두던 목록과 하나로(2026-12-10 사용자) */
-      case "events": return <GuideFrame url={`${EVENTS_URL}?kiosk=${STORE}`} title={t(lang,"eventsTitle")} lang={lang} nonce={cur.nonce || 0} />;
+      case "events": return <GuideFrame url={cur.url || `${EVENTS_URL}?kiosk=${STORE}`} title={t(lang,"eventsTitle")} lang={lang} nonce={cur.nonce || 0} />;
       case "promo": return <PromoDetail promo={cur.promo} lang={lang} onMap={() => tabTo("map")} />;
       case "pamitop": case "pamibread":
         if (!canWebGL()) return <PhoneHandoff url={`https://kiosk.phamasquare.com/${STORE}/?view=${cur.page}`} name={PAGE_TITLES[cur.page]} onExit={goBack} />;
@@ -969,6 +993,8 @@ export default function KioskApp() {
 
   const tabs = [
     { id:"home", label:t(lang,"tabHome") },
+    /* 이벤트 탭(2026-12-11 사용자 「하단 바에 이벤트 페이지로 가는 구좌」) — 홈 더보기에만 있던 입구 */
+    { id:"events", label:t(lang,"gateEvent") },
     { id:"search", label:t(lang,"tabSearch") },
     { id:"guide", label:t(lang,"tabGuide") },
     { id:"map", label:t(lang,"storeMap") },
