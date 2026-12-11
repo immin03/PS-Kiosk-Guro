@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Section, Notes, Rows, Chip, ChipRow, Btn, INK, SUB, MUTED, SOFT, MINT, PAD, LEAD } from "./ui.jsx";
+import { Section, Notes, Rows, Btn, INK, SUB, MUTED, SOFT, MINT, PAD, LEAD } from "./ui.jsx";
 import FloorPlan from "./FloorPlan.jsx";
 import { PromoSlides } from "./PromoBanner.jsx";
 import { t } from "./i18n.js";
@@ -57,13 +57,21 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
       <div style={{ padding: `24px ${PAD}px 0` }}>
         {/* 프로모션 내용 */}
         <Section>
-          <span style={{ display: "inline-block", height: 24, padding: "0 10px", borderRadius: 999, lineHeight: "24px", fontSize: 12, fontWeight: 500,
-            color: liveK === "promoLive" ? MINT : SUB, background: liveK === "promoLive" ? "#E6F9F6" : SOFT }}>{t(lang, liveK)}</span>
-          <h1 style={{ margin: "10px 0 0", fontSize: 20, fontWeight: 600, color: INK, lineHeight: 1.35, wordBreak: "keep-all" }}>
-            {promo.title}
-          </h1>
-          {period && <p style={{ ...LEAD, margin: "6px 0 0", fontVariantNumeric: "tabular-nums" }}>{period}</p>}
-          {promo.stores && promo.stores.length > 0 && <div style={{ marginTop: 12 }}><ChipRow>{promo.stores.map((s) => <Chip key={s}>{s}</Chip>)}</ChipRow></div>}
+          {/* 머리 두 줄 — 제목 옆 오른쪽에 현황 칩, 기간 옆에 지점 글자. 칩 줄 · 지점 알약 줄을 따로 두니 스크롤이 길었다(2026-12-11 사용자 「운영 중 오른쪽으로, 스크롤 줄이고」).
+              지점은 눌리지 않으니 테두리 알약 대신 글자 */}
+          <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+            <h1 style={{ flex: 1, minWidth: 0, margin: 0, fontSize: 20, fontWeight: 600, color: INK, lineHeight: 1.35, wordBreak: "keep-all" }}>
+              {promo.title}
+            </h1>
+            <span style={{ flex: "none", marginTop: 1, height: 24, padding: "0 10px", borderRadius: 999, lineHeight: "24px", fontSize: 12, fontWeight: 500,
+              color: liveK === "promoLive" ? MINT : SUB, background: liveK === "promoLive" ? "#E6F9F6" : SOFT }}>{t(lang, liveK)}</span>
+          </div>
+          {(period || (promo.stores && promo.stores.length > 0)) && (
+            <p style={{ ...LEAD, margin: "6px 0 0", display: "flex", flexWrap: "wrap", columnGap: 12 }}>
+              {period && <span style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "0.02em" }}>{period}</span>}
+              {promo.stores && promo.stores.length > 0 && <span>{promo.stores.join(", ")}</span>}
+            </p>
+          )}
           {pg.offer.length > 0 && (
             <div style={{ marginTop: 18, borderTop: `1px solid ${SOFT}` }}>
               <Rows>{pg.offer.map((o) => (
