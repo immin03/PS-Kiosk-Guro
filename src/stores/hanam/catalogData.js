@@ -1,5 +1,5 @@
 /* 자동 생성 — 직접 고치지 마세요. 갱신: node scripts/sync-products.mjs
- * 정본: PS-OS catalog/pog.json(구로 랙 자리) + catalog/products.json(상품 원장 2026-12-05).
+ * 정본: PS-OS catalog/pog.json(구로 랙 자리) + catalog/products.json(상품 원장 2026-12-12).
  * 빌드할 때만 읽습니다. 앱 코드에서 import 하지 마세요 — scripts/publish-catalog.mjs 가 화면별 조각으로 나눕니다.
  */
 
@@ -27195,7 +27195,7 @@ export const ALL_PRODUCTS = [
     "spec": "",
     "sale": 0,
     "bc": "8809954110993",
-    "price": 69000
+    "price": 89000
   },
   {
     "name": "진생 글로우 세럼",
