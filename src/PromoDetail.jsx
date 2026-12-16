@@ -77,7 +77,7 @@ export default function PromoDetail({ promo, lang = "ko", onMap }) {
               <Rows>{pg.offer.map((o) => (
                 /* 이름 · 값 줄은 위쪽 맞춤 */
                 <div key={o.k} style={{ display: "flex", alignItems: "flex-start", gap: 16, padding: "13px 0" }}>
-                  <span style={{ flex: "none", width: 56, fontSize: 14, fontWeight: 500, color: MUTED, lineHeight: 1.45 }}>{o.k}</span>
+                  <span style={{ wordBreak: "keep-all", flex: "none", width: 56, fontSize: 14, fontWeight: 500, color: MUTED, lineHeight: 1.45 }}>{o.k}</span>
                   <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 600, color: INK, lineHeight: 1.45, wordBreak: "keep-all" }}>{o.v}</span>
                 </div>
               ))}</Rows>
