@@ -138,8 +138,8 @@
       "2612-world-guro-0.jpg"
     ],
     "detailVideo": null,
-    "video": null,
-    "videoSec": null,
+    "video": "2612-world-guro-0.mp4",
+    "videoSec": 8.4,
     "imageHasText": true,
     "page": null
   },

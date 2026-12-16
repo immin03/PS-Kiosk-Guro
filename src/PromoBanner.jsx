@@ -114,6 +114,8 @@ export default function PromoBanner({ onPress, interval = 5000, bleed = 0 }) {
   /* 지금 장을 0, 다음을 1, 앞을 -1 로 — 둘뿐이면 앞뒤가 같은 장이라 미는 쪽에 둔다 */
   const slot = (k) => { let d = (k - i + n) % n; if (d > n / 2 || (n === 2 && d === 1 && dx > 0)) d -= n; return d; };
 
+  /* 월드 배너는 바탕이 희어 흰 막대가 안 보인다 — 그 장이 떠 있는 동안만 먹색(2026-12-16) */
+  const barRgb = items[i] && items[i].view === "world" ? "16,24,30" : "255,255,255";
   return (
     /* 배너는 화면 폭을 다 씁니다. 좌우 여백과 둥근 모서리를 두면 사진이
        카드처럼 보여 시선이 덜 갑니다. bleed 만큼 바깥으로 물려 냅니다. */
@@ -155,7 +157,8 @@ export default function PromoBanner({ onPress, interval = 5000, bleed = 0 }) {
               「그림이 있으면 문구가 박힌 것」으로 보아, 맨 매장 사진을 건 슬라이드
               두 장이 제목도 설명도 없는 빈 사진으로 떠 있었습니다.
               정본에 imageHasText 를 적은 슬라이드만 글자를 숨깁니다. */}
-          {p.view === "world" && <WorldCta />}
+          {/* 영상 배너(구로, 2026-12-16)에는 그림 속 버튼이 없다 — QR 로 입장 */}
+          {p.view === "world" && !p.video && <WorldCta />}
           {!p.imageHasText && (
             <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(0,40,38,.30) 0%,rgba(0,40,38,.74) 100%)" }} />
           )}
@@ -189,11 +192,11 @@ export default function PromoBanner({ onPress, interval = 5000, bleed = 0 }) {
               aria-label={`${m + 1}번째 혜택 보기`}
               style={{ flex: 1, height: 14, padding: "8px 0 4px", border: "none", background: "none", cursor: "pointer", display: "block" }}
             >
-              <span style={{ display: "block", height: 2, borderRadius: 2, overflow: "hidden", background: "rgba(255,255,255,.18)" }}>
+              <span style={{ display: "block", height: 2, borderRadius: 2, overflow: "hidden", background: `rgba(${barRgb},.18)` }}>
                 <span
                   key={m === i ? "on" + i : "off"}
                   style={{
-                    display: "block", height: "100%", background: "rgba(255,255,255,.6)", transformOrigin: "left",   /* 바는 흐리게(2026-12-10 사용자 「바 더 흐리게」) */
+                    display: "block", height: "100%", background: `rgba(${barRgb},.6)`, transformOrigin: "left",   /* 바는 흐리게(2026-12-10 사용자 「바 더 흐리게」) */
                     transform: m < i ? "scaleX(1)" : "scaleX(0)",
                     animation: m === i ? `pbFill ${slideMs(p, interval)}ms linear forwards` : "none",
                   }}
