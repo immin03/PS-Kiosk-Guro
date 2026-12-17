@@ -72,7 +72,7 @@ export function liveSlides(feed, today = kstToday()) {
 /* 한 장이 머무는 시간 — 영상 장은 영상 길이, 나머지는 interval. 아래 진행 막대도 같은 값으로 차오른다 */
 const slideMs = (p, interval) => (p && p.video ? (p.videoSec || 8) * 1000 : interval);
 
-export default function PromoBanner({ onPress, interval = 5000, bleed = 0 }) {
+export default function PromoBanner({ onPress, interval = 5000, bleed = 0, bleedTop = bleed }) {
   /* 프칼 건은 그날 기간 안에 있는 것만. 하나도 없으면 상시 건(src 상시) — scripts/sync-racks.mjs */
   const today = kstToday();
   const [feed, setFeed] = useState(null);
@@ -123,7 +123,8 @@ export default function PromoBanner({ onPress, interval = 5000, bleed = 0 }) {
       onClickCapture={(e) => { if (swiped.current) { e.stopPropagation(); swiped.current = false; } }}
       style={{
       position: "relative", overflow: "hidden", aspectRatio: "16 / 9", touchAction: "pan-y", userSelect: "none",
-      marginLeft: -bleed, marginRight: -bleed, marginTop: -bleed, marginBottom: 20,
+      marginLeft: -bleed, marginRight: -bleed, /* 위는 홈 위 여백(16)만큼만 — 좌우 값(20)을 같이 쓰니 배너 위 4px 이 머리 밑에 가려 상세보다 낮아 보였다(2026-12-17) */
+      marginTop: -bleedTop, marginBottom: 20,
     }}>
       {items.map((p, k) => (
         <div
