@@ -15,6 +15,8 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import os from "node:os";
 import { loadLedgers, buildPage, makeCopier } from "./promo-page.mjs";
+/* 웹 이벤트 페이지 전용 칸(video · covers)은 키오스크가 안 쓰고, 안에 작업 파일 경로가 들어 있어 뺀다(2026-12-17) */
+const kioskPage = (pg) => { if (!pg) return pg; const { video, covers, ...rest } = pg; return rest; };
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 /* 지점별로 따로 만든다(2026-11-17 하남 키오스크) — src/stores/<지점>/rackLayout.js · promotions.js.
@@ -154,7 +156,7 @@ for (const STORE of Object.keys(STORES)) {
           videoSec: r.kioskVideoSec || null,
           imageHasText: !!(r.kioskImages && r.kioskImages.length),
           /* 상세 페이지(2026-11-27 사용자 여섯 구간) — 기록 page 칸 + 혜택 카탈로그. 없으면 장표 넘겨 보기 */
-          page: buildPage(r, LEDGERS, COPY, STORES[STORE]) };
+          page: kioskPage(buildPage(r, LEDGERS, COPY, STORES[STORE])) };
       })
       /* 이미 끝난 행사는 싣지 않는다(키오스크도 그날 날짜로 한 번 더 거른다) */
       .filter((p) => !p.to || p.to >= new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10))
