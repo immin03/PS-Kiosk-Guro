@@ -40,6 +40,7 @@ const JOIN = "https://join.phamasquare.com/";
 import EntryGate, { SITE, SITE_EVENT } from "./EntryGate.jsx";
 import GuideFrame from "./GuideFrame.jsx";
 import { usage, installUsage, mode as visit, GUIDE_ORIGIN } from "./usage.js";
+import { installHeat } from "./heatmap.js";
 import { GUIDE_PAGES, CONCERNS } from "./guide.js";
 import { loadCoreFeed, coreItems } from "./coreFeed.js";
 import { createFreshness, CHECK_MS } from "./freshness.js";
@@ -583,6 +584,8 @@ export default function KioskApp() {
     usage.view(!entered ? "gate" : cur.page, pick);
   }, [entered, cur]);
   useEffect(() => installUsage(), []);
+  /* 터치 히트맵 — PS-OS 미리보기 안에서만, 지금 페이지는 방문 기록이 기억한 페이지(heatmap.js) */
+  useEffect(() => installHeat({ preview: visit.preview, getPage: () => usage.state.page }), []);
   const lastLogged = useRef("");
   useEffect(() => {
     const q = searchQ.trim();

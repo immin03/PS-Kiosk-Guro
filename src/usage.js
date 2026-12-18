@@ -180,15 +180,20 @@ export const usage = createUsage({
   sink: hasWin && !mode.send ? (row) => { (window.__psVisit = window.__psVisit || []).push(row); } : undefined,
 });
 
+/* 누른 것의 이름 — 기록(click target)과 PS-OS 터치 히트맵(heatmap.js)이 같은 이름으로 짝을 맞춘다 */
+export const TAP_SEL = "button, a, [role=button], [role=tab]";
+export function tapName(el) {
+  const text = (el.innerText || el.textContent || "").split("\n")
+    .map((s) => s.replace(/[^\p{L}\p{N}\s·&+\-().%/]/gu, "").trim()).find((s) => /[\p{L}\p{N}]/u.test(s));
+  return clip(el.getAttribute("aria-label") || el.getAttribute("title") || text, 60);
+}
+
 export function installUsage(u = usage) {
   const onDown = () => u.touch();
   const onClick = (e) => {
-    const el = e.target && e.target.closest ? e.target.closest("button, a, [role=button], [role=tab]") : null;
+    const el = e.target && e.target.closest ? e.target.closest(TAP_SEL) : null;
     if (!el) return;
-    const text = (el.innerText || el.textContent || "").split("\n")
-      .map((s) => s.replace(/[^\p{L}\p{N}\s·&+\-().%/]/gu, "").trim()).find((s) => /[\p{L}\p{N}]/u.test(s));
-    const name = el.getAttribute("aria-label") || el.getAttribute("title") || text;
-    u.click(name, e.clientX / Math.max(1, window.innerWidth), e.clientY / Math.max(1, window.innerHeight));
+    u.click(tapName(el), e.clientX / Math.max(1, window.innerWidth), e.clientY / Math.max(1, window.innerHeight));
   };
   const onHide = () => { if (document.hidden) u.flush(); };
   /* 건강 가이드(iframe) 안에서 만짐 — 바깥 창에는 터치가 안 온다. 손님으로 받고, 그 손님 값(sid)을 돌려줘 가이드 기록을 같은 손님으로 묶는다 */
