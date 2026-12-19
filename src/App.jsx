@@ -656,10 +656,10 @@ export default function KioskApp() {
       </Section>
 
       <Section title={t(lang,"catShortcut")} count={HOME_CATS.length}>
-        {/* 회색 상자 세 칸 줄(2026-12-20 사용자 「3*2로」) — 옆으로 밀지 않고 한눈에 */}
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(3, minmax(0, 1fr))", gap:"18px 12px" }}>
-          {HOME_CATS.map(item => <BoxTile key={item.label} emoji={item.emoji} title={homeCatLabel(item)} max={112} onClick={() => openCat(item)} />)}
-        </div>
+        {/* 작은 회색 상자 한 줄, 옆으로 밀기(2026-12-20 사용자 「아이콘 너무 커 줄여 스와이프형으로」) */}
+        <ChipRow swipe>
+          {HOME_CATS.map(item => <div key={item.label} style={{ flex: "0 0 84px" }}><BoxTile emoji={item.emoji} title={homeCatLabel(item)} max={72} onClick={() => openCat(item)} /></div>)}
+        </ChipRow>
       </Section>
 
       {/* 첫 화면이 하던 이벤트 · 홈페이지 — 홈 안의 목록 줄로(2026-11-17 홈을 메인으로) */}
