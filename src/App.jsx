@@ -470,6 +470,9 @@ export default function KioskApp() {
   }, []);
 
   const navTo = (page, data) => push({ page, ...data });
+  /* 홈 배너 → 웹 이벤트 상세(이벤트 탭과 같은 info.phamasquare.com/promo 한 벌). 키오스크 따로 그리던 상세(PromoDetail)는 띄우지 않는다
+     (2026-12-19 사용자 「이 페이지가 뜨면 안 되잖아 키오스크에」). 웹 상세가 없는 건은 이벤트 목록으로 */
+  const openEvent = (p) => navTo("events", { url: p.slug ? `${EVENTS_URL}/${p.slug}?kiosk=${STORE}` : `${EVENTS_URL}?kiosk=${STORE}` });
   /* 새 페이지로 들어가면 늘 맨 위에서 시작 — 스크롤을 내린 채 눌러도 다음 페이지가 중간에 열리지 않게(2026-11-22 사용자) */
   const prevNavLen = useRef(nav.length);
   useLayoutEffect(() => {
@@ -601,7 +604,7 @@ export default function KioskApp() {
   /* ── HOME ── 부품 한 벌(ui.jsx)만 씀. 묶음 사이 여백 GAP 한 값 */
   const renderHome = () => (
     <div style={{ padding:`16px ${PAD}px 24px` }}>
-      <PromoBanner bleed={PAD} bleedTop={16} onPress={(p) => (p.view === "world" && WORLD_STORES.includes(STORE)) ? navTo("world") : navTo("promo", { promo: p })}/>
+      <PromoBanner bleed={PAD} bleedTop={16} onPress={(p) => (p.view === "world" && WORLD_STORES.includes(STORE)) ? navTo("world") : openEvent(p)}/>
 
       <div style={{ marginBottom:GAP, position:"relative" }}>
         <SearchBar value={searchQ} onChange={setSearchQ} placeholder={t(lang,"searchPlaceholder")}/>
