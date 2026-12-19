@@ -70,6 +70,7 @@ const MAP_ZONES = (() => {
 const CONCERN_EMOJI = { fatigue:"⚡", sleep_stress:"😴", probiotics:"🦠", immunity:"🛡️", joint:"🦴", liver_hangover:"🍺" };
 import { categoriesOf, countOf } from "./categories.js";
 import { RACK_BY_CODE, RACKS, CAT_SIGN, rackNo } from "./rackLayout.js";
+import { RACK_THUMB } from "./rackThumbs.js";
 import { BRAND, ZONE_COLOR, ZONE_FALLBACK } from "./theme.js";
 
 /* 옛 존 코드(A~E)는 랙 코드 앞글자에서 나옵니다. 카테고리 화면 이동에 그대로 씁니다. */
@@ -820,8 +821,10 @@ export default function KioskApp() {
      칸을 누르면 카테고리 상세(매대 안내 한 틀)로 간다 — 구매 가이드 「매대 찾기」 와 같은 꼴(2026-12-19 키오스크 검색 2안) */
   const SUB_TYPES = HOME_CATS.filter(item => item.type !== "findBrand");
   const rackImg = useMemo(() => {
-    const m = {};
-    searchIndex.products.forEach(p => { if (p.img && p.rack && !m[p.rack]) m[p.rack] = p.img; });
+    /* 누끼 먼저(RACK_THUMB, scripts/rack-thumbs.py 가 고른 바코드) — 2026-12-20 사용자 「누끼 사진 먼저 고르기」. 없으면 사진 있는 첫 상품 */
+    const m = {}, byBc = {};
+    searchIndex.products.forEach(p => { if (p.img && p.bc) byBc[p.bc] = p.img; if (p.img && p.rack && !m[p.rack]) m[p.rack] = p.img; });
+    Object.keys(RACK_THUMB).forEach(r => { if (byBc[RACK_THUMB[r]]) m[r] = byBc[RACK_THUMB[r]]; });
     return m;
   }, [searchIndex.products]);
   const renderSubGrid = () => {
