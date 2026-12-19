@@ -136,7 +136,8 @@ for (const STORE of Object.keys(STORES)) {
         if (/^\d{4}-\d{2}$/.test(from)) { if (!to) to = from + "-31"; from = from + "-01"; }
         if (to && /^\d{4}-\d{2}$/.test(to)) to = to + "-31";
         const [title, sub] = String(r.name).split(/\s+—\s+/);
-        return { id: r.id, src: "프칼", status: r.status, from, to: to || null, tag: r.type || "기획전",
+        /* slug — 안내 허브 웹 이벤트 상세 주소(info.phamasquare.com/promo/<slug>). 배너를 누르면 이 페이지를 연다(2026-12-19 사용자 「이 페이지가 뜨면 안 되잖아 키오스크에」) */
+        return { id: r.id, slug: r.slug || null, src: "프칼", status: r.status, from, to: to || null, tag: r.type || "기획전",
           /* 자세히 = 키오스크 안 진행 중 이벤트 목록(2026-11-19) */
           /* 손님용 제목(kioskTitle) — 기록 이름은 안쪽 말(후킹 등)이 섞인다 */
           title: r.kioskTitle || title, ownTitle: !!r.kioskTitle, sub: sub || "", link: `https://kiosk.phamasquare.com/${STORE}/?view=events`,
