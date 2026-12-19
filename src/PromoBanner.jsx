@@ -229,8 +229,11 @@ function HeroCopy({ p }) {
         <p style={{ margin: 0, fontSize: 32, fontWeight: 600, lineHeight: 1.25, letterSpacing: "-0.01em" }}>{p.title}</p>
         {p.sub && <p style={{ margin: "10px 0 0", fontSize: 15, fontWeight: 400, lineHeight: 1.45, letterSpacing: "-0.01em", opacity: 0.92 }}>{p.sub}</p>}
       </div>
-      <p style={{ position: "absolute", left: 0, right: 0, bottom: 40, margin: 0, textAlign: "center", color: "#FFFFFF", fontSize: 15, fontWeight: 500,
-        letterSpacing: "0", fontVariantNumeric: "tabular-nums", textShadow: shade, pointerEvents: "none" }}>{heroPeriod(p)}</p>
+      {/* 기간 — 자간을 넓히고 가운데 짧은 「-」 대신 가는 선(2026-12-20 사용자 「날짜 자간 좀 넓히고, 라인으로 빼」). 캠페인 표지의 날짜 줄과 같은 꼴 */}
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 40, display: "flex", alignItems: "center", justifyContent: "center", gap: 14,
+        color: "#FFFFFF", fontSize: 16, fontWeight: 400, letterSpacing: "0.08em", fontVariantNumeric: "tabular-nums", textShadow: shade, pointerEvents: "none" }}>
+        {heroPeriod(p).split(" – ").map((d, k) => (k ? [<span key="l" aria-hidden="true" style={{ width: 36, height: 1, background: "rgba(255,255,255,.75)", boxShadow: "0 0 8px rgba(0,0,0,.25)" }} />, <span key={k}>{d}</span>] : <span key={k}>{d}</span>))}
+      </div>
     </>
   );
 }
