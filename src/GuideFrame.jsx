@@ -22,6 +22,16 @@ const usableHeight = () => {
   return Math.max(320, Math.floor(window.innerHeight / z) - TOP_BAR - BOTTOM_NAV);
 };
 
+/* 이벤트 페이지 안에서 옮겨 간 깊이 — 웹 쪽 머리 줄(뒤로)을 키오스크에서 숨겨서(2026-12-19 사용자 「헤더 중복」),
+   키오스크 머리 줄의 ← 가 먼저 iframe 안을 한 장씩 되돌리고, 첫 장이면 화면을 닫는다(App goBack) */
+const frame = { depth: -1, skip: false };
+export function frameBack() {
+  if (frame.depth <= 0) return false;
+  frame.depth -= 1; frame.skip = true;
+  window.history.back();
+  return true;
+}
+
 /* url 을 주면 가이드 대신 그 주소를 연다 — 진행 중 이벤트는 안내 허브 이벤트 페이지 한 벌을 띄운다(2026-12-10) */
 export default function GuideFrame({ path, lang, nonce = 0, url, title }) {
   const [h, setH] = useState(usableHeight);
@@ -43,6 +53,8 @@ export default function GuideFrame({ path, lang, nonce = 0, url, title }) {
 
   /* 주소는 띄울 때 한 번만 — 손님 값(sid)이 바뀌었다고 쓰는 도중 다시 띄우지 않는다 */
   const src = useMemo(() => url || guideUrl(path, lang), [url, path, lang, nonce, tryNo]);
+  /* 새 주소로 띄우면 깊이를 처음부터 센다(첫 load 가 0) */
+  useEffect(() => { frame.depth = -1; frame.skip = false; }, [src]);
 
   /* 「여는 중」 문구는 0.4초 넘게 걸릴 때만(2026-11-18 사용자 「번쩍임 확인」) — 빨리 열려도 매번 문구가 한 번 번쩍 지나갔다 */
   const [slow, setSlow] = useState(false);
@@ -78,7 +90,7 @@ export default function GuideFrame({ path, lang, nonce = 0, url, title }) {
         key={`${src}#${tryNo}#${nonce}`}
         src={src}
         title={title || t(lang, "tabGuide")}
-        onLoad={() => setState("ready")}
+        onLoad={() => { setState("ready"); if (url) { if (frame.skip) frame.skip = false; else frame.depth += 1; } }}
         allow="clipboard-write"
         style={{ position: "relative", display: "block", width: "100%", height: "100%", border: "none",
           opacity: state === "ready" ? 1 : 0 }}

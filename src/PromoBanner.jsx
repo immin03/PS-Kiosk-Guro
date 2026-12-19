@@ -3,6 +3,7 @@ import { PROMOTIONS } from "./promotions.js";
 import { STORE_PHOTOS } from "./storePhoto.js";
 import { STORE } from "./store.js";
 import WorldCta from "./WorldCta.jsx";
+import { liveHero, heroPeriod } from "./heroSlides.js";
 
 /* PS-OS 프로모션 화면에서 고친 현황 · 이름 · 기간 · 지점을 열 때 받아 덮는다(2026-11-19 사용자 「공개 통로 열기」).
    Supabase 함수 psos_promo_feed(PS-OS supabase/psos-promo-feed.sql)가 네 칸만 공개한다. 못 받으면 빌드 때 실린 값 그대로.
@@ -58,7 +59,7 @@ export function applyFeed(list, feed, store = STORE) {
 const SLIDES = import.meta.glob("./promo/*", { eager: true, query: "?url", import: "default" });
 export const slideUrl = (name) => SLIDES[`./promo/${name}`];
 /* 이미지 없는 슬라이드는 k 번째 매장 사진(한 장을 모든 슬라이드에 깔지 않는다) */
-const bgOf = (p, k) => `url(${(p.image && slideUrl(p.image)) || STORE_PHOTOS[k % STORE_PHOTOS.length]})`;
+const bgOf = (p, k) => `url(${(p.hero && slideUrl(p.img)) || (p.image && slideUrl(p.image)) || STORE_PHOTOS[k % STORE_PHOTOS.length]})`;
 
 /* 오늘 걸 장 — 프칼 건 중 기간 안의 것, 하나도 없으면 상시 건. 이벤트 목록 페이지(EventsPage)도 같은 목록을 쓴다 */
 export const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -79,7 +80,10 @@ export default function PromoBanner({ onPress, interval = 5000, bleed = 0, bleed
   useEffect(() => { let on = true; loadFeed().then((f) => { if (on) setFeed(f); }); return () => { on = false; }; }, []);
   /* 홈 배너는 디자인된 장표(그림 · 영상)가 있는 행사만 — 글자뿐인 상시 행사는 이벤트 목록에만 둔다(2026-12-03 사용자 「디자인된 행사만」).
      걸 장이 하나도 없으면 배너 칸을 통째로 비운다 */
-  const items = liveSlides(feed, today).filter((p) => p.image || p.video);
+  /* 4:5 풀프레임 장(heroSlides.js)이 걸려 있으면 그것만, 없으면 원장 슬라이드를 예전 16:9 로(2026-12-19) */
+  const hero = liveHero(today, STORE);
+  const items = hero.length ? hero : liveSlides(feed, today).filter((p) => p.image || p.video);
+  const tall = hero.length > 0;
   const [i, setI] = useState(0);
   /* 손가락 · 마우스로 좌우로 밀어 넘긴다(2026-11-17 사용자 「스와이프해서 넘겨 볼 수 있게」).
      40px 넘게 밀면 한 장 넘기고, 민 뒤 손을 떼는 클릭은 배너 누르기로 치지 않는다.
@@ -122,14 +126,14 @@ export default function PromoBanner({ onPress, interval = 5000, bleed = 0, bleed
     <div onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}
       onClickCapture={(e) => { if (swiped.current) { e.stopPropagation(); swiped.current = false; } }}
       style={{
-      position: "relative", overflow: "hidden", aspectRatio: "16 / 9", touchAction: "pan-y", userSelect: "none",
+      position: "relative", overflow: "hidden", aspectRatio: tall ? "4 / 5" : "16 / 9", background: tall ? "#10181E" : undefined, touchAction: "pan-y", userSelect: "none",
       marginLeft: -bleed, marginRight: -bleed, /* 위는 홈 위 여백(16)만큼만 — 좌우 값(20)을 같이 쓰니 배너 위 4px 이 머리 밑에 가려 상세보다 낮아 보였다(2026-12-17) */
       marginTop: -bleedTop, marginBottom: 20,
     }}>
       {items.map((p, k) => (
         <div
           key={p.id}
-          onClick={onPress && p.images && p.images.length ? () => onPress(p) : undefined}
+          onClick={onPress && (p.hero || (p.images && p.images.length)) ? () => onPress(p) : undefined}
           className={p.view === "world" ? "world-hit" : undefined}
           style={{
             position: "absolute", inset: 0,
@@ -144,7 +148,7 @@ export default function PromoBanner({ onPress, interval = 5000, bleed = 0, bleed
             backgroundImage: bgOf(p, k),
             backgroundSize: "cover",
             backgroundPosition: "center",
-            cursor: onPress && p.images && p.images.length ? "pointer" : "default",
+            cursor: onPress && (p.hero || (p.images && p.images.length)) ? "pointer" : "default",
           }}
         >
           {/* 돌아가는 장표(kioskVideo) — 정지 장표를 포스터로 깔고 소리 없이 되풀이(2026-11-19 룰렛 「돌아가는 파일 활용」) */}
@@ -160,6 +164,7 @@ export default function PromoBanner({ onPress, interval = 5000, bleed = 0, bleed
               정본에 imageHasText 를 적은 슬라이드만 글자를 숨깁니다. */}
           {/* 영상 배너(구로, 2026-12-16)에는 그림 속 버튼이 없다 — QR 로 입장 */}
           {p.view === "world" && !p.video && <WorldCta />}
+          {p.hero && !p.kv && <HeroCopy p={p} />}
           {!p.imageHasText && (
             <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(0,40,38,.30) 0%,rgba(0,40,38,.74) 100%)" }} />
           )}
@@ -208,6 +213,25 @@ export default function PromoBanner({ onPress, interval = 5000, bleed = 0, bleed
         </div>
       )}
     </div>
+  );
+}
+
+/* 4:5 장의 공통 글자 자리(2026-12-19 사용자 샘플 확정) — 위 가운데 구분(13/500) · 제목(32/600) · 한 줄(15/400), 아래 가운데 기간.
+   자간은 모두 -0.01em(「타이틀 자간 답답하다」 · 「구분 자간 넓고 촌스럽다」). 글자 밑은 위아래로 어둡게 깐다 */
+function HeroCopy({ p }) {
+  const shade = "0 1px 12px rgba(0,0,0,.28)";
+  return (
+    <>
+      <div style={{ position: "absolute", inset: "0 0 55% 0", background: "linear-gradient(180deg,rgba(6,14,20,.58) 0%,rgba(6,14,20,.22) 62%,rgba(6,14,20,0) 100%)", pointerEvents: "none" }} />
+      <div style={{ position: "absolute", inset: "78% 0 0 0", background: "linear-gradient(0deg,rgba(6,14,20,.55) 0%,rgba(6,14,20,0) 100%)", pointerEvents: "none" }} />
+      <div style={{ position: "absolute", top: "8%", left: 24, right: 24, textAlign: "center", color: "#FFFFFF", textShadow: shade, pointerEvents: "none" }}>
+        {p.kind && <p style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 500, letterSpacing: "-0.01em", opacity: 0.92 }}>{p.kind}</p>}
+        <p style={{ margin: 0, fontSize: 32, fontWeight: 600, lineHeight: 1.25, letterSpacing: "-0.01em" }}>{p.title}</p>
+        {p.sub && <p style={{ margin: "10px 0 0", fontSize: 15, fontWeight: 400, lineHeight: 1.45, letterSpacing: "-0.01em", opacity: 0.92 }}>{p.sub}</p>}
+      </div>
+      <p style={{ position: "absolute", left: 0, right: 0, bottom: 40, margin: 0, textAlign: "center", color: "#FFFFFF", fontSize: 15, fontWeight: 500,
+        letterSpacing: "0", fontVariantNumeric: "tabular-nums", textShadow: shade, pointerEvents: "none" }}>{heroPeriod(p)}</p>
+    </>
   );
 }
 

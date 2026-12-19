@@ -38,7 +38,7 @@ export const WORLD_STORES = ["hanam", "guro"];
 const WORLD = "https://guide.phamasquare.com/world/" + STORE + "/3d";
 const JOIN = "https://join.phamasquare.com/";
 import EntryGate, { SITE, SITE_EVENT } from "./EntryGate.jsx";
-import GuideFrame from "./GuideFrame.jsx";
+import GuideFrame, { frameBack } from "./GuideFrame.jsx";
 import { usage, installUsage, mode as visit, GUIDE_ORIGIN } from "./usage.js";
 import { installHeat } from "./heatmap.js";
 import { GUIDE_PAGES, CONCERNS } from "./guide.js";
@@ -46,7 +46,7 @@ import { loadCoreFeed, coreItems } from "./coreFeed.js";
 import { createFreshness, CHECK_MS } from "./freshness.js";
 import { installPullRefresh } from "./pullRefresh.js";
 import { EMOJI as CAT_EMOJI, key as catKey, emojiOf, productEmoji } from "./categories.js";
-import { UI_CSS, Section, Row, Rows, Thumb, Tile, Chip, ChipRow, Btn, Seg, Badge, Dot, GAP, PAD, INK, SUB, MUTED, MINT, LEAD } from "./ui.jsx";
+import { UI_CSS, Section, Row, Rows, Thumb, Tile, BoxTile, Emo, Chip, ChipRow, Btn, Seg, Badge, Dot, GAP, PAD, INK, SUB, MUTED, MINT, LEAD } from "./ui.jsx";
 
 /* 건강 고민 칩 그림 — 카테고리 카드처럼 이모지 한 글자 */
 /* 홈 묶음 제목 — 샘플(PS-OS 시안) 카드 머리 값: 15 / 600 / 제목색, 아래 12(2026-11-13 「타이틀 신규로 · 간격 여유 있게」) */
@@ -482,7 +482,7 @@ export default function KioskApp() {
     prevNavLen.current = nav.length;
   }, [nav]);
   const tabTo = (tab) => { setActiveTab(tab); setNav([{ page:tab }]); };
-  const goBack = () => { if (FROM_WORLD && nav.length <= 2) { toWorld("close"); return; } if (nav.length > 1) pop(); else if (activeTab !== "home") tabTo("home"); };
+  const goBack = () => { if (cur.page === "events" && frameBack()) return; if (FROM_WORLD && nav.length <= 2) { toWorld("close"); return; } if (nav.length > 1) pop(); else if (activeTab !== "home") tabTo("home"); };
 
   /* 매장에 놓인 공용 단말입니다. 손님이 떠난 자리에 앞사람이 보던 화면이
      남아 있으면 다음 손님은 그 화면부터 시작하게 됩니다.
@@ -657,8 +657,9 @@ export default function KioskApp() {
       </Section>
 
       <Section title={t(lang,"catShortcut")} count={HOME_CATS.length}>
-        <div className="ui-swipe" style={{ display:"flex", gap:8, overflowX:"auto", margin:`0 -${PAD}px`, padding:`0 ${PAD}px` }}>
-          {HOME_CATS.map(item => <Tile key={item.label} width={104} emoji={item.emoji} title={homeCatLabel(item)} onClick={() => openCat(item)} />)}
+        {/* 회색 상자 네 칸 줄(2026-12-19 사용자 샘플 확정) — 옆으로 밀지 않고 한눈에 */}
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(4, minmax(0, 1fr))", gap:"16px 8px" }}>
+          {HOME_CATS.map(item => <BoxTile key={item.label} emoji={item.emoji} title={homeCatLabel(item)} onClick={() => openCat(item)} />)}
         </div>
       </Section>
 
@@ -675,7 +676,7 @@ export default function KioskApp() {
           {[...(WORLD_STORES.includes(STORE) ? [["🌏","gateWorld","gateWorldSub","world"]] : []), ["🕹️","gateArcade","gateArcadeSub","arcade"], ["🎟️","gateEvent","gateEventSub","events"],["🌐","gateSite","gateSiteSub","site"]].map(([em,k,sk,pg]) => (
             <div key={k} className="ui-tile" role="button" onClick={() => pg === "events" ? tabTo("events") : navTo(pg)}
               style={{ gridColumn: (pg === "arcade" && !WORLD_STORES.includes(STORE)) ? "1 / -1" : undefined, display:"flex", alignItems:"center", gap:10, padding:"12px 12px", border:"1px solid #E2E5E8", borderRadius:10, background:"#FFFFFF", cursor:"pointer", minWidth:0 }}>
-              <span aria-hidden="true" style={{ fontSize:24, lineHeight:1, flexShrink:0 }}>{em}</span>
+              <Emo e={em} size={26} />
               <span style={{ minWidth:0 }}>
                 <span style={{ display:"block", fontSize:14, fontWeight:600, color:"#2D373D", lineHeight:1.4 }}>{t(lang,k)}</span>
                 <span style={{ display:"block", fontSize:12, color:"#98A2AE", lineHeight:1.4, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{t(lang,sk)}</span>
@@ -849,7 +850,7 @@ export default function KioskApp() {
                 style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:0, padding:0, border:"none", background:"none",
                   fontFamily:"inherit", cursor:"pointer", textAlign:"center", minWidth:0 }}>
                 <span aria-hidden="true" style={{ width:96, height:96, borderRadius:"50%", background:"#F2F4F5", display:"grid", placeItems:"center", overflow:"hidden", fontSize:40 }}>
-                  {img ? <img src={img} alt="" loading="lazy" style={{ width:"70%", height:"70%", objectFit:"contain", mixBlendMode:"multiply" }} /> : cat.emoji}
+                  {img ? <img src={img} alt="" loading="lazy" style={{ width:"70%", height:"70%", objectFit:"contain", mixBlendMode:"multiply" }} /> : <Emo e={cat.emoji} size={44} />}
                 </span>
                 {racks[0] && <span style={{ marginTop:8, fontSize:12, fontWeight:600, color:"#01C0A4", fontVariantNumeric:"tabular-nums" }}>{no}</span>}
                 <span style={{ marginTop:2, fontSize:14, fontWeight:600, color:INK, lineHeight:1.35, wordBreak:"keep-all",
