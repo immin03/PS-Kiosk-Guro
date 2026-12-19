@@ -233,10 +233,14 @@ const SCHEMATIC_HANAM = [
   { id: "b25",    zone: "라이프",   range: "25",      x: 58.6, y: 37.6, w: 9,    h: 7.4 },
   { id: "b23",    zone: "뷰티",     range: "23–24",   x: 68.8, y: 37.6, w: 20,   h: 7.4 },
 ];
-const SCHEMATIC = STORE_CONFIG.id === "hanam" ? SCHEMATIC_HANAM : SCHEMATIC_GURO;
+/* 여백을 키움(2026-12-20 사용자 「간격 여백 더 키워, 사방이랑 안에 간격까지」) — 칸마다 사방 INSET 씩 들여 칸 사이 1.2 → 2.2,
+   바깥은 그릴 범위(SCHEMATIC_BOX)를 넓혀 1 → 3. 칸 안 글자 여백은 아래 PAD */
+const INSET = 0.5;
+const SCHEMATIC = (STORE_CONFIG.id === "hanam" ? SCHEMATIC_HANAM : SCHEMATIC_GURO)
+  .map((b) => ({ ...b, x: b.x + INSET, y: b.y + INSET, w: b.w - INSET * 2, h: b.h - INSET * 2 }));
 /* 칸이 좁아 전체 이름이 안 들어갈 때만 쓰는 짧은 이름(전체 이름은 지도 아래 목록에) */
 const SHORT_ZONE = { 건기식: "건기식", 라이프: "라이프", 브랜드존: "브랜드", "식품·음료": "음료" };
-const SCHEMATIC_BOX = { x: 0, y: 0, w: 100, h: 46 };
+const SCHEMATIC_BOX = { x: -1.5, y: -1.5, w: 103, h: 49 };
 
 /* 매대와 집기가 실제로 놓인 범위 */
 const BOUNDS = (() => {
@@ -764,7 +768,8 @@ export default function FloorPlan({
           const full = b.mark ? markLabel(lang, b.mark) : zoneLabel(lang, b.zone) || b.zone;
           /* 글자 자리 하나: 칸 왼쪽 위 안쪽 1.4. 이름 2.0, 안 들어가면 짧은 이름, 그래도 안 되면 그 칸만 줄임 */
           /* 글자를 키움(2026-12-20 사용자 「산만하고 글자도 안 보임」) — 이름 2.0 → 3.0, 번호 1.8 → 2.3 */
-          const PAD = 1.8, NAME = 3.0, NUM = 2.3, room = b.w - PAD * 2;
+          /* 안 여백: 위 2.6, 옆은 칸 폭의 12%까지(좁은 칸 글자가 작아지지 않게) */
+          const PADY = 2.6, PAD = Math.min(2.6, b.w * 0.12), NAME = 3.0, NUM = 2.3, room = b.w - PAD * 2;
           const short = lang === "ko" && b.zone && SHORT_ZONE[b.zone];
           const label = runWidth(full) * NAME <= room || !short ? full : short;
           const size = Math.min(NAME, room / runWidth(label));
@@ -780,14 +785,14 @@ export default function FloorPlan({
               <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="1.6"
                 fill={fill}
                 stroke="none" />
-              <text x={b.x + PAD} y={b.y + PAD + size * 0.82} fontSize={size}
+              <text x={b.x + PAD} y={b.y + PADY + size * 0.82} fontSize={size}
                 fontWeight={b.zone || lit ? 700 : 500} letterSpacing="-0.02" fill={lit ? "#FFFFFF" : b.zone ? "#2D373D" : MARK_TEXT}>{label}</text>
               {b.range && (
-                <text x={b.x + PAD} y={b.y + PAD + NAME + 0.9 + NUM * 0.82} fontSize={NUM} fontWeight="600" fill={lit ? "#FFFFFF" : zi(b.zone)}>{b.range}</text>
+                <text x={b.x + PAD} y={b.y + PADY + NAME + 0.9 + NUM * 0.82} fontSize={NUM} fontWeight="600" fill={lit ? "#FFFFFF" : zi(b.zone)}>{b.range}</text>
               )}
               {isHere(b) && (() => {
                 /* 현재 위치 — 점과 글자를 한 줄로, 이름 아래 같은 왼쪽 선 */
-                const cy0 = b.y + PAD + NAME + 1.1 + NUM / 2, dx0 = b.x + PAD + 1.1;
+                const cy0 = b.y + PADY + NAME + 1.1 + NUM / 2, dx0 = b.x + PAD + 1.1;
                 return (
                   <>
                     <circle cx={dx0} cy={cy0} r="1.1" fill={YOU} stroke="#FFFFFF" strokeWidth="0.4" />

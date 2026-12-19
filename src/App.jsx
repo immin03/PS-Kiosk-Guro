@@ -656,9 +656,9 @@ export default function KioskApp() {
       </Section>
 
       <Section title={t(lang,"catShortcut")} count={HOME_CATS.length}>
-        {/* 작은 회색 상자 한 줄, 옆으로 밀기(2026-12-20 사용자 「아이콘 너무 커 줄여 스와이프형으로」) */}
+        {/* 작은 회색 상자 한 줄, 옆으로 밀기(2026-12-20 사용자 「아이콘 너무 커 줄여 스와이프형으로」 · 「아이콘 크기 더 줄이고 간격 줄여」) */}
         <ChipRow swipe>
-          {HOME_CATS.map(item => <div key={item.label} style={{ flex: "0 0 84px" }}><BoxTile emoji={item.emoji} title={homeCatLabel(item)} max={72} onClick={() => openCat(item)} /></div>)}
+          {HOME_CATS.map(item => <div key={item.label} style={{ flex: "0 0 72px" }}><BoxTile emoji={item.emoji} title={homeCatLabel(item)} max={64} onClick={() => openCat(item)} /></div>)}
         </ChipRow>
       </Section>
 
