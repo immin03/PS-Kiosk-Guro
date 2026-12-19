@@ -224,12 +224,13 @@ function HeroCopy({ p }) {
     <>
       <div style={{ position: "absolute", inset: "0 0 55% 0", background: "linear-gradient(180deg,rgba(6,14,20,.58) 0%,rgba(6,14,20,.22) 62%,rgba(6,14,20,0) 100%)", pointerEvents: "none" }} />
       <div style={{ position: "absolute", inset: "78% 0 0 0", background: "linear-gradient(0deg,rgba(6,14,20,.55) 0%,rgba(6,14,20,0) 100%)", pointerEvents: "none" }} />
-      <div style={{ position: "absolute", top: "5%", left: 24, right: 24, textAlign: "center", color: "#FFFFFF", textShadow: shade, pointerEvents: "none" }}>
+      <div style={{ position: "absolute", top: "8.4%", left: 24, right: 24, textAlign: "center", color: "#FFFFFF", textShadow: shade, pointerEvents: "none" }}>
         {p.kind && <p style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 500, letterSpacing: "-0.01em", opacity: 0.92 }}>{p.kind}</p>}
         <p style={{ margin: 0, fontSize: 32, fontWeight: 600, lineHeight: 1.25, letterSpacing: "-0.01em" }}>{p.title}</p>
         {p.sub && <p style={{ margin: "10px 0 0", fontSize: 15, fontWeight: 400, lineHeight: 1.45, letterSpacing: "-0.01em", opacity: 0.92 }}>{p.sub}</p>}
       </div>
       {/* 기간 — 자간을 넓히고 가운데 짧은 「-」 대신 가는 선(2026-12-20 사용자 「날짜 자간 좀 넓히고, 라인으로 빼」). 캠페인 표지의 날짜 줄과 같은 꼴 */}
+      {/* 제목 가운데를 장 높이 16.5% 에 — 웹 이벤트 상세 그림의 타이틀 자리와 같게(2026-12-20 사용자 「타이틀 2번이랑 위치 맞춰봐」) */}
       {/* 기간은 웰니스마스 표지 영상과 같은 꼴(2026-12-20 사용자 「1번 기준으로 통일, 자간 답답해서」) — 가는 숫자 22 「12.11」 + 작은 요일 「FRI」, 가운데 가는 선. 자간만 영상보다 살짝 넓게 */}
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 38, display: "flex", alignItems: "baseline", justifyContent: "center", gap: 12,
         color: "#FFFFFF", fontVariantNumeric: "tabular-nums", textShadow: shade, pointerEvents: "none" }}>
