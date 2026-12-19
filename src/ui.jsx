@@ -79,7 +79,7 @@ export function Section({ title, count, right, children, gap = GAP }) {
 }
 
 /* 이모지는 그림으로(2026-12-19 사용자 「키오스크에서는 이모지 이상하게 뜰 거 아냐 · 이모지를 이미지로 얹히면 되잖아」).
-   매장 기기 글꼴마다 이모지가 다르게(흑백 · 빈칸) 나와서 Microsoft Fluent 3D 이모지(MIT)를 public/emoji/<코드>.webp 로 싣는다.
+   매장 기기 글꼴마다 이모지가 다르게(흑백 · 빈칸) 나와서 애플 이모지(2026-12-20 회사 사용 허락, 출처는 public/emoji/LICENSE.txt)를 public/emoji/<코드>.webp 로 싣는다.
    피부색 · 변형 선택자는 떼고 찾는다. 파일이 없으면 글자 그대로 */
 const emoKey = (e) => [...String(e)].map((c) => c.codePointAt(0)).filter((p) => p !== 0xfe0f && !(p >= 0x1f3fb && p <= 0x1f3ff)).map((p) => p.toString(16)).join("-");
 const EMO_BASE = (import.meta.env && import.meta.env.BASE_URL) || "./";
