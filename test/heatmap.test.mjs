@@ -21,3 +21,9 @@ test("PS-OS 주소에서 온 것만 받는다", () => {
   assert.ok(!PSOS_ORIGIN.test("https://os.phamasquare.com.evil.io"));
   assert.ok(!PSOS_ORIGIN.test("https://kiosk.phamasquare.com"));
 });
+
+test("숫자표 겹침 판정", async () => {
+  const { overlaps } = await import("../src/heatmap.js");
+  assert.ok(overlaps({ left: 0, right: 10, top: 0, bottom: 10 }, { left: 5, right: 15, top: 5, bottom: 15 }));
+  assert.ok(!overlaps({ left: 0, right: 10, top: 0, bottom: 10 }, { left: 10, right: 20, top: 0, bottom: 10 }));
+});
