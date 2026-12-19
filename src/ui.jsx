@@ -147,10 +147,10 @@ export function Tile({ emoji, title, onClick, width }) {
 }
 
 /* 홈 카테고리 — 회색 정사각 상자 안에 이모지, 이름은 상자 아래(2026-12-19 사용자 「기존 박스보다 이런 회색 박스 시안이 나은 듯」). 한 줄 네 칸 */
-export function BoxTile({ emoji, title, onClick }) {
+export function BoxTile({ emoji, title, onClick, max = 88 }) {
   return (
     <div className="ui-box" onClick={onClick} role="button" style={{ minWidth: 0, cursor: "pointer", textAlign: "center" }}>
-      <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: "100%", maxWidth: 88, aspectRatio: "1 / 1", margin: "0 auto 8px",
+      <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: "100%", maxWidth: max, aspectRatio: "1 / 1", margin: "0 auto 8px",
         borderRadius: 18, background: "#F2F4F5", transition: "background .15s" }}><Emo e={emoji} size={40} /></span>
       <span style={{ display: "block", fontSize: 13, fontWeight: 500, color: INK, lineHeight: 1.35, letterSpacing: "-0.01em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</span>
     </div>

@@ -114,10 +114,9 @@ const topSub = (lang, type) =>
 /* 홈 카테고리 카드. 브랜드존은 예전에 건기식 목록에 섞여 있었는데,
    정본 기준으로 갈라내면 갈 곳이 없어져서 자기 자리를 줍니다. */
 const BRAND_CARD = { label: "브랜드 존", emoji: "💎", type: "brand" };
-const FIND_BRAND_CARD = { label: "브랜드 찾기", emoji: "🔎", type: "findBrand" };
-/* 다섯이면 한 칸이 비어 어색합니다. 브랜드 찾기를 더해 세 칸씩 두 줄로 맞춥니다. */
+/* 홈 칸에서는 브랜드 찾기를 뺀다 — 여섯 칸을 세 칸씩 두 줄로(2026-12-20 사용자 「브랜드 찾기 없애고 3*2로」). 브랜드 찾기는 검색 「브랜드」 탭이 맡는다 */
 /* 그 지점에 상품이 하나도 없는 분류는 걷는다(2026-11-17 하남 — 키즈 매대가 없어 「0개 상품」 칸이 떴다) */
-const HOME_CATS = [...TOP_CATS, BRAND_CARD, FIND_BRAND_CARD].filter((c) => c.type === "findBrand" || countOf(c.type) > 0);
+const HOME_CATS = [...TOP_CATS, BRAND_CARD].filter((c) => countOf(c.type) > 0);
 
 const legacyZoneOf = (code) => {
   const c = String(code || "");
@@ -657,9 +656,9 @@ export default function KioskApp() {
       </Section>
 
       <Section title={t(lang,"catShortcut")} count={HOME_CATS.length}>
-        {/* 회색 상자 네 칸 줄(2026-12-19 사용자 샘플 확정) — 옆으로 밀지 않고 한눈에 */}
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(4, minmax(0, 1fr))", gap:"16px 8px" }}>
-          {HOME_CATS.map(item => <BoxTile key={item.label} emoji={item.emoji} title={homeCatLabel(item)} onClick={() => openCat(item)} />)}
+        {/* 회색 상자 세 칸 줄(2026-12-20 사용자 「3*2로」) — 옆으로 밀지 않고 한눈에 */}
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(3, minmax(0, 1fr))", gap:"18px 12px" }}>
+          {HOME_CATS.map(item => <BoxTile key={item.label} emoji={item.emoji} title={homeCatLabel(item)} max={112} onClick={() => openCat(item)} />)}
         </div>
       </Section>
 
