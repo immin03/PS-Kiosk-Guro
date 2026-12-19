@@ -75,16 +75,18 @@ export const BRAND = {
    묶음은 구로 지도처럼 건강(건기식 · 브랜드 B존 · 식품·음료 · 키즈) · 라이프 · 뷰티 · 펫 · 이벤트, 하남 브랜드 존만 옅은 보라.
    FILL 바탕(칸 · 랙) · COLOR 점(지도 점 · 목록 색 칸, 파스텔) · INK 글자(랙 이름 · 목표 번호) */
 const T = (fill, dot, ink) => ({ fill, dot, ink });
-const HEALTH = T("#D4F3EE", "#A8E8DE", "#00978F");
+/* 2026-12-20 사용자 「색 좀 개선해봐」 — 바탕을 한 밝기로 옅게 맞추고(서로 튀지 않게) 글자는 한 단 진하게(읽히게).
+   키즈는 건강 민트보다 짙은 민트라 옆 칸과 뭉개져 하늘색으로, 라이프는 하늘이 겹쳐 연두로 */
+const HEALTH = T("#E2F5F2", "#A8E8DE", "#12897F");
 export const ZONE_TONE = {
   "건기식": HEALTH, "브랜드": HEALTH, "식품·음료": HEALTH,
-  "키즈": T("#A8E8DE", "#7FDCCD", "#00796F"),   /* 구로 지도 KIDS_FILL — 건강보다 한 톤 짙은 민트 */
-  "라이프": T("#D8EBFC", "#B5D8F7", "#2B86D1"),
-  "뷰티": T("#FCDDE6", "#F7BCCD", "#E04F75"),
-  "펫": T("#FDE2CD", "#FBC9A2", "#EA7F2E"),
-  "프로모션": T("#FCF0C0", "#F8E193", "#C99A10"),   /* 이벤트존 */
-  "브랜드존": T("#ECE6F8", "#D3C6F1", "#7A5CC8"),
-  "기타": T("#EEF0F1", "#D8E1E2", "#626E7C"),
+  "키즈": T("#E1F0FA", "#A9D6F2", "#2A7AB3"),
+  "라이프": T("#E9F4E2", "#BFE0A8", "#4C8A2A"),
+  "뷰티": T("#FBE8EE", "#F7BCCD", "#C8486C"),
+  "펫": T("#FCEDE2", "#FBC9A2", "#C26520"),
+  "프로모션": T("#FBF2D4", "#F8E193", "#9E7A0A"),   /* 이벤트존 */
+  "브랜드존": T("#EFEBFA", "#D3C6F1", "#6A50B6"),
+  "기타": T("#F3F4F6", "#D8E1E2", "#626E7C"),
 };
 export const ZONE_COLOR = Object.fromEntries(Object.entries(ZONE_TONE).map(([k, v]) => [k, v.dot]));
 

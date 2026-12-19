@@ -776,15 +776,16 @@ export default function FloorPlan({
           /* 상세 페이지가 가리키는 칸 — 집기는 이름(mark), 구역은 구역(zone, 집기 아닌 칸만) */
           const lit = focus && ((focus.mark && b.mark === focus.mark) || (focus.zone && !b.mark && b.zone === focus.zone));
           /* 시설 칸(음료 · 계산대 · 입구 · 계단)은 점선 테 대신 옅은 회색 면 — 테가 많아 산만했다 */
-          const fill = lit ? "#00C8B3" : b.zone ? zf(b.zone) : "#F5F6F7";
+          const fill = lit ? "#00C8B3" : b.zone ? zf(b.zone) : "#FFFFFF";
           const go = !focus && block;
           /* 손님 지도로 열 때(홈)는 같은 구역 전부가 아니라 누른 칸의 매대만 */
           const only = !onOpen ? [] : b.mark ? [b.mark === "파마베스트" ? "행사 · 파마베스트" : b.mark] : codesIn(b.range, RACKS.map((r) => r.code));
           return (
             <g key={b.id} onClick={go ? () => (only.length ? onOpen(only) : zoomToBlock(block)) : undefined} style={go ? { cursor: "pointer" } : undefined}>
+              {/* 시설 칸은 흰 바탕에 옅은 회색 테(2026-12-20 「색 좀 개선」) — 구역 칸과 갈리고 자리만 알린다 */}
               <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="1.6"
                 fill={fill}
-                stroke="none" />
+                stroke={!b.zone && !lit ? "#E8EBEE" : "none"} strokeWidth="0.2" />
               <text x={b.x + PAD} y={b.y + PADY + size * 0.82} fontSize={size}
                 fontWeight={b.zone || lit ? 700 : 500} letterSpacing="-0.02" fill={lit ? "#FFFFFF" : b.zone ? "#2D373D" : MARK_TEXT}>{label}</text>
               {b.range && (

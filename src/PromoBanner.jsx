@@ -230,14 +230,14 @@ function HeroCopy({ p }) {
         {p.sub && <p style={{ margin: "10px 0 0", fontSize: 15, fontWeight: 400, lineHeight: 1.45, letterSpacing: "-0.01em", opacity: 0.92 }}>{p.sub}</p>}
       </div>
       {/* 기간 — 자간을 넓히고 가운데 짧은 「-」 대신 가는 선(2026-12-20 사용자 「날짜 자간 좀 넓히고, 라인으로 빼」). 캠페인 표지의 날짜 줄과 같은 꼴 */}
-      {/* 기간은 웰니스마스 표지 영상과 같은 꼴(2026-12-20 사용자 「1번 기준으로 통일, 자간 답답해서」) — 큰 가는 숫자 「12.11」 + 작은 요일 「FRI」, 가운데 가는 선. 자간만 영상보다 살짝 넓게 */}
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 38, display: "flex", alignItems: "baseline", justifyContent: "center", gap: 14,
+      {/* 기간은 웰니스마스 표지 영상과 같은 꼴(2026-12-20 사용자 「1번 기준으로 통일, 자간 답답해서」) — 가는 숫자 22 「12.11」 + 작은 요일 「FRI」, 가운데 가는 선. 자간만 영상보다 살짝 넓게 */}
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 38, display: "flex", alignItems: "baseline", justifyContent: "center", gap: 12,
         color: "#FFFFFF", fontVariantNumeric: "tabular-nums", textShadow: shade, pointerEvents: "none" }}>
         {heroDates(p).map((d, k) => [
-          k ? <span key={"l" + k} aria-hidden="true" style={{ alignSelf: "center", width: 40, height: 1, background: "rgba(255,255,255,.8)", boxShadow: "0 0 8px rgba(0,0,0,.25)" }} /> : null,
+          k ? <span key={"l" + k} aria-hidden="true" style={{ alignSelf: "center", width: 32, height: 1, background: "rgba(255,255,255,.8)", boxShadow: "0 0 8px rgba(0,0,0,.25)" }} /> : null,
           <span key={k} style={{ whiteSpace: "nowrap" }}>
-            <span style={{ fontSize: 30, fontWeight: 300, letterSpacing: "0.01em" }}>{d.md}</span>
-            <span style={{ marginLeft: 3, fontSize: 12, fontWeight: 400, letterSpacing: "0.06em" }}>{d.dow}</span>
+            <span style={{ fontSize: 22, fontWeight: 300, letterSpacing: "0.02em" }}>{d.md}</span>
+            <span style={{ marginLeft: 3, fontSize: 10, fontWeight: 400, letterSpacing: "0.06em" }}>{d.dow}</span>
           </span>,
         ])}
       </div>
