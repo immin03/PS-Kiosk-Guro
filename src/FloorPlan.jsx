@@ -186,22 +186,22 @@ const BLOCKS = buildBlocks();
  *   글자는 칸 왼쪽 위 한 자리 — 이름 2.0 · 번호 1.8, 점은 쓰지 않는다.
  * 가로 100 · 세로 46. */
 const SCHEMATIC_GURO = [
-  /* 1줄(뒤 벽) y 1–10 */
-  { id: "b",     zone: "브랜드",   range: "B1–B6",   x: 1,    y: 1,    w: 40,   h: 9 },
-  { id: "bkids", zone: "키즈",     range: "B7–B8",   x: 42.2, y: 1,    w: 14,   h: 9 },
-  { id: "drink", mark: "음료판매대",                 x: 57.4, y: 1,    w: 15,   h: 9 },
-  { id: "event", zone: "프로모션", range: "B9–B10",  x: 73.6, y: 1,    w: 13.2, h: 9 },
-  { id: "pay",   mark: "계산대",                     x: 88,   y: 1,    w: 11,   h: 9 },
-  /* 2줄(매대) y 11.2–34.8 — 위 줄 칸 끝에 맞춤 */
-  { id: "pet",   zone: "펫",       range: "A1–A6",   x: 1,    y: 11.2, w: 14,   h: 23.6 },
-  { id: "a",     zone: "건기식",   range: "A7–A36",  x: 16.2, y: 11.2, w: 40,   h: 23.6 },
-  { id: "c",     zone: "뷰티",     range: "C1–C25",  x: 57.4, y: 11.2, w: 29.4, h: 23.6 },
-  { id: "d",     zone: "브랜드존", range: "D1–D15",  x: 88,   y: 11.2, w: 11,   h: 23.6 },
-  /* 3줄(드나드는 자리) y 36–45 */
-  { id: "elev",  mark: "엘리베이터 입구", here: true, x: 1,    y: 36,   w: 22,   h: 9 },
-  { id: "best",  mark: "파마베스트", zone: "프로모션", x: 24.2, y: 36,   w: 21,   h: 9 },
-  { id: "stair", mark: "계단 입구",                   x: 46.4, y: 36,   w: 18,   h: 9 },
-  { id: "exp",   mark: "체험존", zone: "뷰티",        x: 65.6, y: 36,   w: 33.4, h: 9 },
+  /* 1줄(뒤 벽) y 1–13 — 가운데 줄을 줄여 위 · 아래 줄을 키움(2026-12-20 사용자 「튀어나오잖아, 펫 건기식 뷰티 쪽 높이를 줄이면 되잖아」) */
+  { id: "b",     zone: "브랜드",   range: "B1–B6",   x: 1,    y: 1,    w: 40, h: 12 },
+  { id: "bkids", zone: "키즈",     range: "B7–B8",   x: 42.2, y: 1,    w: 14, h: 12 },
+  { id: "drink", mark: "음료판매대",                 x: 57.4, y: 1,    w: 15, h: 12 },
+  { id: "event", zone: "프로모션", range: "B9–B10",  x: 73.6, y: 1,    w: 13.2, h: 12 },
+  { id: "pay",   mark: "계산대",                     x: 88,   y: 1,    w: 11, h: 12 },
+  /* 2줄(매대) y 14.2–31.8 — 위 줄 칸 끝에 맞춤 */
+  { id: "pet",   zone: "펫",       range: "A1–A6",   x: 1,    y: 14.2, w: 14,   h: 17.6 },
+  { id: "a",     zone: "건기식",   range: "A7–A36",  x: 16.2, y: 14.2, w: 40,   h: 17.6 },
+  { id: "c",     zone: "뷰티",     range: "C1–C25",  x: 57.4, y: 14.2, w: 29.4, h: 17.6 },
+  { id: "d",     zone: "브랜드존", range: "D1–D15",  x: 88,   y: 14.2, w: 11,   h: 17.6 },
+  /* 3줄(드나드는 자리) y 33–45 */
+  { id: "elev",  mark: "엘리베이터 입구", here: true, x: 1,    y: 33,   w: 22, h: 12 },
+  { id: "best",  mark: "파마베스트", zone: "프로모션", x: 24.2, y: 33,   w: 21, h: 12 },
+  { id: "stair", mark: "계단 입구",                   x: 46.4, y: 33,   w: 18, h: 12 },
+  { id: "exp",   mark: "체험존", zone: "뷰티",        x: 65.6, y: 33,   w: 33.4, h: 12 },
 ];
 /* 하남 — 평면도 배치: 왼쪽 위 사무실 자리엔 벽 음료, 왼쪽 열은 계산대 · 키오스크 · 입구, 오른쪽 벽 15–22, 아래 벽 23–25.
  * 열: 왼쪽 1–22 · 가운데 23.2–88.8 · 오른쪽 90–99. 가운데 열 안의 세로선(47.2 · 48.4 · 67.6 · 68.8 · 78.2 · 79.4)을 줄마다 같이 쓴다 */
@@ -769,7 +769,7 @@ export default function FloorPlan({
           /* 글자 자리 하나: 칸 왼쪽 위 안쪽 1.4. 이름 2.0, 안 들어가면 짧은 이름, 그래도 안 되면 그 칸만 줄임 */
           /* 글자를 키움(2026-12-20 사용자 「산만하고 글자도 안 보임」) — 이름 2.0 → 3.0, 번호 1.8 → 2.3 */
           /* 안 여백: 위 2.6, 옆은 칸 폭의 12%까지(좁은 칸 글자가 작아지지 않게) */
-          const PADY = 2.6, PAD = Math.min(2.6, b.w * 0.12), NAME = 3.0, NUM = 2.3, room = b.w - PAD * 2;
+          const NAME = 3.0, NUM = 2.3, PADY = b.range || isHere(b) ? Math.max(1.2, Math.min(2.6, (b.h - NAME - 0.9 - NUM) / 2)) : 2.6, PAD = Math.min(2.6, b.w * 0.12), room = b.w - PAD * 2;
           const short = lang === "ko" && b.zone && SHORT_ZONE[b.zone];
           const label = runWidth(full) * NAME <= room || !short ? full : short;
           const size = Math.min(NAME, room / runWidth(label));

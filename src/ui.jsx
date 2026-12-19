@@ -152,7 +152,7 @@ export function BoxTile({ emoji, title, onClick, max = 88 }) {
     <div className="ui-box" onClick={onClick} role="button" style={{ minWidth: 0, cursor: "pointer", textAlign: "center" }}>
       <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: "100%", maxWidth: max, aspectRatio: "1 / 1", margin: "0 auto 8px",
         borderRadius: 18, background: "#F2F4F5", transition: "background .15s" }}><Emo e={emoji} size={Math.round(max * 0.44)} /></span>
-      <span style={{ display: "block", fontSize: 12.5, fontWeight: 500, color: INK, lineHeight: 1.35, letterSpacing: "-0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</span>
+      <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: INK, lineHeight: 1.35, letterSpacing: "-0.03em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</span>
     </div>
   );
 }
@@ -169,9 +169,9 @@ export function Chip({ children, emoji, onClick }) {
   );
 }
 
-export function ChipRow({ children, swipe }) {
+export function ChipRow({ children, swipe, gap = 6 }) {
   return swipe
-    ? <div className="ui-swipe" style={{ display: "flex", gap: 6, overflowX: "auto", margin: `0 -${PAD}px`, padding: `0 ${PAD}px` }}>{children}</div>
+    ? <div className="ui-swipe" style={{ display: "flex", gap, overflowX: "auto", margin: `0 -${PAD}px`, padding: `0 ${PAD}px` }}>{children}</div>
     : <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{children}</div>;
 }
 

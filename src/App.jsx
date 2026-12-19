@@ -657,8 +657,8 @@ export default function KioskApp() {
 
       <Section title={t(lang,"catShortcut")} count={HOME_CATS.length}>
         {/* 작은 회색 상자 한 줄, 옆으로 밀기(2026-12-20 사용자 「아이콘 너무 커 줄여 스와이프형으로」 · 「아이콘 크기 더 줄이고 간격 줄여」) */}
-        <ChipRow swipe>
-          {HOME_CATS.map(item => <div key={item.label} style={{ flex: "0 0 72px" }}><BoxTile emoji={item.emoji} title={homeCatLabel(item)} max={64} onClick={() => openCat(item)} /></div>)}
+        <ChipRow swipe gap={4}>
+          {HOME_CATS.map(item => <div key={item.label} style={{ flex: "0 0 68px" }}><BoxTile emoji={item.emoji} title={homeCatLabel(item)} max={64} onClick={() => openCat(item)} /></div>)}
         </ChipRow>
       </Section>
 
@@ -674,11 +674,12 @@ export default function KioskApp() {
           {/* 하남은 파마스퀘어 월드(3D) 칸을 맨 위 한 줄로 — 아래 탭 「홈」으로 나와도 다시 들어갈 길(2026-11-22 사용자 「다시 메타버스로 돌아갈 수가 없어」) */}
           {[...(WORLD_STORES.includes(STORE) ? [["🌏","gateWorld","gateWorldSub","world"]] : []), ["🕹️","gateArcade","gateArcadeSub","arcade"], ["🎟️","gateEvent","gateEventSub","events"],["🌐","gateSite","gateSiteSub","site"]].map(([em,k,sk,pg]) => (
             <div key={k} className="ui-tile" role="button" onClick={() => pg === "events" ? tabTo("events") : navTo(pg)}
-              style={{ gridColumn: (pg === "arcade" && !WORLD_STORES.includes(STORE)) ? "1 / -1" : undefined, display:"flex", alignItems:"center", gap:10, padding:"12px 12px", border:"1px solid #E2E5E8", borderRadius:10, background:"#FFFFFF", cursor:"pointer", minWidth:0 }}>
-              <Emo e={em} size={26} />
+              style={{ gridColumn: (pg === "arcade" && !WORLD_STORES.includes(STORE)) ? "1 / -1" : undefined, display:"flex", alignItems:"center", gap:10, padding:"14px 8px 14px 12px", borderRadius:16, background:"#F5F6F7", cursor:"pointer", minWidth:0 }}>
+              {/* 카테고리 상자와 같은 회색 면, 그림은 흰 둥근 판 위(2026-12-20 사용자 「디자인 개선해봐 이거도」) — 테두리 없이 */}
+              <span aria-hidden="true" style={{ flexShrink:0, display:"grid", placeItems:"center", width:36, height:36, borderRadius:11, background:"#FFFFFF" }}><Emo e={em} size={22} /></span>
               <span style={{ minWidth:0 }}>
-                <span style={{ display:"block", fontSize:14, fontWeight:600, color:"#2D373D", lineHeight:1.4 }}>{t(lang,k)}</span>
-                <span style={{ display:"block", fontSize:12, color:"#98A2AE", lineHeight:1.4, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{t(lang,sk)}</span>
+                <span style={{ display:"block", fontSize:14, fontWeight:600, color:"#2D373D", lineHeight:1.35, letterSpacing:"-0.02em", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{t(lang,k)}</span>
+                <span style={{ display:"block", marginTop:2, fontSize:12, color:"#8A949E", lineHeight:1.35, letterSpacing:"-0.01em", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{t(lang,sk)}</span>
               </span>
               {/* 꺾쇠(2026-11-18 사용자 「얘도 > 넣으라고」) — 건강 가이드 더 보기와 같은 꼴, 올리면 오른쪽으로 2 */}
               <svg className="ui-chev" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ marginLeft:"auto", flexShrink:0, transition:"transform .15s" }}>

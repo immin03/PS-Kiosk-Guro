@@ -32,3 +32,10 @@ export const heroPeriod = (h) => {
   const f = (d) => (d ? d.slice(5).replace("-", ".") : "");
   return h.from ? `${f(h.from)} – ${h.to ? f(h.to) : ""}`.trim() : "";
 };
+
+/* 기간을 표지 영상 꼴로 — [{ md: "12.11", dow: "FRI" }, { md: "1.03", dow: "SUN" }] (달은 앞 0 없이, 날은 두 자리) */
+const DOW = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+export const heroDates = (h) => [h.from, h.to].filter(Boolean).map((d) => {
+  const [, m, day] = d.split("-");
+  return { md: `${Number(m)}.${day}`, dow: DOW[new Date(`${d}T00:00:00Z`).getUTCDay()] };
+});
