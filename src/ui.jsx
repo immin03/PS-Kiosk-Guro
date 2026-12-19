@@ -151,7 +151,7 @@ export function BoxTile({ emoji, title, onClick, max = 88 }) {
   return (
     <div className="ui-box" onClick={onClick} role="button" style={{ minWidth: 0, cursor: "pointer", textAlign: "center" }}>
       <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: "100%", maxWidth: max, aspectRatio: "1 / 1", margin: "0 auto 8px",
-        borderRadius: 18, background: "#F2F4F5", transition: "background .15s" }}><Emo e={emoji} size={Math.round(max * 0.44)} /></span>
+        borderRadius: 14, background: "#F2F4F5", transition: "background .15s" }}><Emo e={emoji} size={Math.round(max * 0.44)} /></span>
       <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: INK, lineHeight: 1.35, letterSpacing: "-0.03em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</span>
     </div>
   );

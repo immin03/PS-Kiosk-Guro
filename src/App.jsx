@@ -674,9 +674,9 @@ export default function KioskApp() {
           {/* 하남은 파마스퀘어 월드(3D) 칸을 맨 위 한 줄로 — 아래 탭 「홈」으로 나와도 다시 들어갈 길(2026-11-22 사용자 「다시 메타버스로 돌아갈 수가 없어」) */}
           {[...(WORLD_STORES.includes(STORE) ? [["🌏","gateWorld","gateWorldSub","world"]] : []), ["🕹️","gateArcade","gateArcadeSub","arcade"], ["🎟️","gateEvent","gateEventSub","events"],["🌐","gateSite","gateSiteSub","site"]].map(([em,k,sk,pg]) => (
             <div key={k} className="ui-tile" role="button" onClick={() => pg === "events" ? tabTo("events") : navTo(pg)}
-              style={{ gridColumn: (pg === "arcade" && !WORLD_STORES.includes(STORE)) ? "1 / -1" : undefined, display:"flex", alignItems:"center", gap:10, padding:"14px 8px 14px 12px", borderRadius:16, background:"#F5F6F7", cursor:"pointer", minWidth:0 }}>
+              style={{ gridColumn: (pg === "arcade" && !WORLD_STORES.includes(STORE)) ? "1 / -1" : undefined, display:"flex", alignItems:"center", gap:10, padding:"14px 8px 14px 12px", borderRadius:12, background:"#F5F6F7", cursor:"pointer", minWidth:0 }}>
               {/* 카테고리 상자와 같은 회색 면, 그림은 흰 둥근 판 위(2026-12-20 사용자 「디자인 개선해봐 이거도」) — 테두리 없이 */}
-              <span aria-hidden="true" style={{ flexShrink:0, display:"grid", placeItems:"center", width:36, height:36, borderRadius:11, background:"#FFFFFF" }}><Emo e={em} size={22} /></span>
+              <span aria-hidden="true" style={{ flexShrink:0, display:"grid", placeItems:"center", width:36, height:36, borderRadius:9, background:"#FFFFFF" }}><Emo e={em} size={22} /></span>
               <span style={{ minWidth:0 }}>
                 <span style={{ display:"block", fontSize:14, fontWeight:600, color:"#2D373D", lineHeight:1.35, letterSpacing:"-0.02em", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{t(lang,k)}</span>
                 <span style={{ display:"block", marginTop:2, fontSize:12, color:"#8A949E", lineHeight:1.35, letterSpacing:"-0.01em", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{t(lang,sk)}</span>
