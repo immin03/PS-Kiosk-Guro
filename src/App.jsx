@@ -394,6 +394,8 @@ export default function KioskApp() {
   const [brandQ, setBrandQ] = useState("");
   const [infoOpen, setInfoOpen] = useState(false);
   const [searchFacet, setSearchFacet] = useState("cat");
+  /* 세부 항목 탭에서 고른 종류(칩) — 처음은 첫 종류 */
+  const [subType, setSubType] = useState(null);
   const [recentSearch, setRecentSearch] = useState(["비타민C","오메가3","유산균","밀크씨슬"]);
 
   /* ── 상품 조각 ──
@@ -745,27 +747,34 @@ export default function KioskApp() {
     );
   };
 
-  const renderBrand = () => {
+  const brandGroups = (q) => {
     const CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
     const LABELS = ["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ","ㅅ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ","A-Z"];
+    const DOUBLE = { "ㄲ":"ㄱ", "ㄸ":"ㄷ", "ㅃ":"ㅂ", "ㅆ":"ㅅ", "ㅉ":"ㅈ" };
     const getInitial = (str) => {
       const c = str.charCodeAt(0);
-      if (c>=0xAC00&&c<=0xD7A3) {
-        const idx = Math.floor((c-0xAC00)/(21*28));
-        const cho = CHO[idx];
-        if(cho==="ㄲ")return"ㄱ"; if(cho==="ㄸ")return"ㄷ";
-        if(cho==="ㅃ")return"ㅂ"; if(cho==="ㅆ")return"ㅅ"; if(cho==="ㅉ")return"ㅈ";
-        return cho;
-      }
+      if (c>=0xAC00&&c<=0xD7A3) { const cho = CHO[Math.floor((c-0xAC00)/(21*28))]; return DOUBLE[cho] || cho; }
       return "A-Z";
     };
-    const filtered = brandQ ? STOCKED_BRANDS.filter(b => b.toLowerCase().includes(brandQ.toLowerCase())) : STOCKED_BRANDS;
+    const filtered = q ? STOCKED_BRANDS.filter(b => b.toLowerCase().includes(q.toLowerCase())) : STOCKED_BRANDS;
     const grouped = {};
     filtered.forEach(b => { const k=getInitial(b); if(!grouped[k])grouped[k]=[]; grouped[k].push(b); });
-    const activeLabels = LABELS.filter(l => grouped[l]?.length>0);
+    return { grouped, activeLabels: LABELS.filter(l => grouped[l]?.length>0), LABELS };
+  };
+
+  const renderBrand = () => {
+    const { grouped, activeLabels, LABELS } = brandGroups(brandQ);
     return (
       <div style={{ padding:"16px 20px 24px" }}>
         <div style={{ marginBottom:16 }}><SearchBar value={brandQ} onChange={setBrandQ} placeholder={t(lang,"brandSearch")}/></div>
+        {brandIndex(grouped, activeLabels, LABELS)}
+      </div>
+    );
+  };
+
+  /* 초성 줄 + 가나다 묶음 — 브랜드 찾기 화면과 검색 「브랜드」 탭이 같이 씀(2026-12-19) */
+  const brandIndex = (grouped, activeLabels, LABELS) => (
+      <>
         {/* 초성 줄 — 누르면 그 묶음으로. 밑줄 · 민트 글자 걷고 글자만(있는 초성 검정 · 없는 초성 옅게) */}
         <div className="ui-swipe" style={{ display:"flex", gap:2, overflowX:"auto", margin:`0 -${PAD}px ${GAP - 8}px`, padding:`0 ${PAD - 8}px`,
           position:"sticky", top:56, zIndex:50, background:"#FFFFFF", borderBottom:"1px solid #EFF1F3" }}>
@@ -788,9 +797,8 @@ export default function KioskApp() {
             </Section>
           </div>
         ))}
-      </div>
-    );
-  };
+      </>
+  );
 
   const renderBrandDetail = () => {
     const name = cur.brandName;
@@ -804,6 +812,53 @@ export default function KioskApp() {
           ) : <p style={{ textAlign:"center", padding:32, fontSize:13, color:MUTED }}>{t(lang,"dataPreparing")}</p>}
         </Section>
       </div>
+    );
+  };
+
+  /* 세부 항목 — 종류 칩(옆으로 밀림) + 매대 묶음 칸. 사진은 그 매대 상품 중 사진 있는 첫 상품(검색 색인), 없으면 이모지.
+     칸을 누르면 카테고리 상세(매대 안내 한 틀)로 간다 — 구매 가이드 「매대 찾기」 와 같은 꼴(2026-12-19 키오스크 검색 2안) */
+  const SUB_TYPES = HOME_CATS.filter(item => item.type !== "findBrand");
+  const rackImg = useMemo(() => {
+    const m = {};
+    searchIndex.products.forEach(p => { if (p.img && p.rack && !m[p.rack]) m[p.rack] = p.img; });
+    return m;
+  }, [searchIndex.products]);
+  const renderSubGrid = () => {
+    const type = SUB_TYPES.some(x => x.type === subType) ? subType : (SUB_TYPES[0] || {}).type;
+    const cats = categoriesOf(type);
+    return (
+      <>
+        <div className="ui-swipe" style={{ display:"flex", gap:6, overflowX:"auto", margin:`0 -${PAD}px 20px`, padding:`0 ${PAD}px` }}>
+          {SUB_TYPES.map(item => {
+            const on = item.type === type;
+            return (
+              <button key={item.type} type="button" aria-pressed={on} onClick={() => setSubType(item.type)}
+                style={{ flex:"0 0 auto", height:36, padding:"0 14px", borderRadius:999, border:`1px solid ${on ? MINT : "#E2E5E8"}`,
+                  background:on ? MINT : "#FFFFFF", color:on ? "#FFFFFF" : INK, fontFamily:"inherit", fontSize:14, fontWeight:on ? 600 : 500,
+                  whiteSpace:"nowrap", cursor:"pointer", lineHeight:1 }}>{homeCatLabel(item)}</button>
+            );
+          })}
+        </div>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(3, minmax(0, 1fr))", rowGap:20, columnGap:8 }}>
+          {cats.map(cat => {
+            const racks = cat.rackList || String(cat.racks || "").split(",").map(x => x.trim()).filter(Boolean);
+            const img = racks.map(r => rackImg[r]).find(Boolean);
+            const no = racks.length > 1 ? rackNo(racks[0]) + "–" + rackNo(racks[racks.length - 1]) : rackNo(racks[0]);
+            return (
+              <button key={cat.id} type="button" onClick={() => navTo("catDetail",{cat})}
+                style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:0, padding:0, border:"none", background:"none",
+                  fontFamily:"inherit", cursor:"pointer", textAlign:"center", minWidth:0 }}>
+                <span aria-hidden="true" style={{ width:96, height:96, borderRadius:"50%", background:"#F2F4F5", display:"grid", placeItems:"center", overflow:"hidden", fontSize:40 }}>
+                  {img ? <img src={img} alt="" loading="lazy" style={{ width:"70%", height:"70%", objectFit:"contain", mixBlendMode:"multiply" }} /> : cat.emoji}
+                </span>
+                {racks[0] && <span style={{ marginTop:8, fontSize:12, fontWeight:600, color:"#01C0A4", fontVariantNumeric:"tabular-nums" }}>{no}</span>}
+                <span style={{ marginTop:2, fontSize:14, fontWeight:600, color:INK, lineHeight:1.35, wordBreak:"keep-all",
+                  display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden" }}>{catLabel(lang,cat)}</span>
+              </button>
+            );
+          })}
+        </div>
+      </>
     );
   };
 
@@ -826,17 +881,17 @@ export default function KioskApp() {
           )
         ) : (
           <>
+            {/* 세 탭(2026-12-19 사용자 「카테고리 / 세부 항목 / 브랜드 이 탭은 있으면 좋겠어」) — 브랜드 찾기는 브랜드 탭이 맡는다 */}
             <div style={{ marginBottom:GAP - 8 }}>
-              <Seg full value={searchFacet} onChange={setSearchFacet} items={[["cat",t(lang,"filterCat")],["brand",t(lang,"filterBrand")]]} />
+              <Seg full value={searchFacet} onChange={setSearchFacet} items={[["cat",t(lang,"filterCat")],["sub",t(lang,"filterSub")],["brand",t(lang,"filterBrand")]]} />
             </div>
             {searchFacet==="cat" ? (
-              <Rows>{HOME_CATS.map(item => (
+              <Rows>{HOME_CATS.filter(item => item.type !== "findBrand").map(item => (
                 <Row key={item.label} lead={<Thumb emoji={item.emoji} />} title={homeCatLabel(item)} sub={homeCatSub(item)}
-                  onClick={() => item.type === "findBrand" ? setSearchFacet("brand") : openCat(item)} />
+                  onClick={() => { setSubType(item.type); setSearchFacet("sub"); }} />
               ))}</Rows>
-            ) : (
-              <ChipRow>{STOCKED_BRANDS.map(b => <Chip key={b} onClick={() => navTo("brandDetail",{brandName:b})}>{b}</Chip>)}</ChipRow>
-            )}
+            ) : searchFacet==="sub" ? renderSubGrid()
+            : (() => { const { grouped, activeLabels, LABELS } = brandGroups(""); return brandIndex(grouped, activeLabels, LABELS); })()}
           </>
         )}
       </div>
