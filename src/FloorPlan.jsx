@@ -763,13 +763,15 @@ export default function FloorPlan({
           const block = b.zone && zoneBlock(b.zone);
           const full = b.mark ? markLabel(lang, b.mark) : zoneLabel(lang, b.zone) || b.zone;
           /* 글자 자리 하나: 칸 왼쪽 위 안쪽 1.4. 이름 2.0, 안 들어가면 짧은 이름, 그래도 안 되면 그 칸만 줄임 */
-          const PAD = 1.4, NAME = 2.0, NUM = 1.8, room = b.w - PAD * 2;
+          /* 글자를 키움(2026-12-20 사용자 「산만하고 글자도 안 보임」) — 이름 2.0 → 3.0, 번호 1.8 → 2.3 */
+          const PAD = 1.8, NAME = 3.0, NUM = 2.3, room = b.w - PAD * 2;
           const short = lang === "ko" && b.zone && SHORT_ZONE[b.zone];
           const label = runWidth(full) * NAME <= room || !short ? full : short;
           const size = Math.min(NAME, room / runWidth(label));
           /* 상세 페이지가 가리키는 칸 — 집기는 이름(mark), 구역은 구역(zone, 집기 아닌 칸만) */
           const lit = focus && ((focus.mark && b.mark === focus.mark) || (focus.zone && !b.mark && b.zone === focus.zone));
-          const fill = lit ? "#00C8B3" : b.zone ? zf(b.zone) : "#FFFFFF";
+          /* 시설 칸(음료 · 계산대 · 입구 · 계단)은 점선 테 대신 옅은 회색 면 — 테가 많아 산만했다 */
+          const fill = lit ? "#00C8B3" : b.zone ? zf(b.zone) : "#F5F6F7";
           const go = !focus && block;
           /* 손님 지도로 열 때(홈)는 같은 구역 전부가 아니라 누른 칸의 매대만 */
           const only = !onOpen ? [] : b.mark ? [b.mark === "파마베스트" ? "행사 · 파마베스트" : b.mark] : codesIn(b.range, RACKS.map((r) => r.code));
@@ -777,24 +779,23 @@ export default function FloorPlan({
             <g key={b.id} onClick={go ? () => (only.length ? onOpen(only) : zoomToBlock(block)) : undefined} style={go ? { cursor: "pointer" } : undefined}>
               <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="1.6"
                 fill={fill}
-                stroke={b.zone || lit ? "none" : "#D9DDE1"} strokeWidth={b.zone || lit ? 0 : 0.22}
-                strokeDasharray={b.zone || lit ? undefined : "0.8 0.6"} />
+                stroke="none" />
               <text x={b.x + PAD} y={b.y + PAD + size * 0.82} fontSize={size}
-                fontWeight={b.zone || lit ? 600 : 500} fill={lit ? "#FFFFFF" : b.zone ? "#2D373D" : MARK_TEXT}>{label}</text>
+                fontWeight={b.zone || lit ? 700 : 500} letterSpacing="-0.02" fill={lit ? "#FFFFFF" : b.zone ? "#2D373D" : MARK_TEXT}>{label}</text>
               {b.range && (
-                <text x={b.x + PAD} y={b.y + PAD + NAME + 0.9 + NUM * 0.82} fontSize={NUM} fontWeight="500" fill={lit ? "#FFFFFF" : "#626E7C"}>{b.range}</text>
+                <text x={b.x + PAD} y={b.y + PAD + NAME + 0.9 + NUM * 0.82} fontSize={NUM} fontWeight="600" fill={lit ? "#FFFFFF" : zi(b.zone)}>{b.range}</text>
               )}
               {isHere(b) && (() => {
                 /* 현재 위치 — 점과 글자를 한 줄로, 이름 아래 같은 왼쪽 선 */
-                const cy0 = b.y + PAD + NAME + 0.9 + NUM / 2, dx0 = b.x + PAD + 0.9;
+                const cy0 = b.y + PAD + NAME + 1.1 + NUM / 2, dx0 = b.x + PAD + 1.1;
                 return (
                   <>
-                    <circle cx={dx0} cy={cy0} r="0.9" fill={YOU} />
+                    <circle cx={dx0} cy={cy0} r="1.1" fill={YOU} stroke="#FFFFFF" strokeWidth="0.4" />
                     <circle cx={dx0} cy={cy0} r="1.6" fill="none" stroke={YOU} strokeWidth="0.3" opacity="0.5">
                       <animate attributeName="r" values="1.1;2.2;1.1" dur="1.8s" repeatCount="indefinite" />
                       <animate attributeName="opacity" values="0.5;0.05;0.5" dur="1.8s" repeatCount="indefinite" />
                     </circle>
-                    <text x={dx0 + 1.6} y={cy0 + NUM * 0.34} fontSize={NUM} fontWeight="700" fill={YOU}>{t(lang, "youAreHere")}</text>
+                    <text x={dx0 + 2.0} y={cy0 + NUM * 0.36} fontSize={NUM} fontWeight="700" fill={YOU}>{t(lang, "youAreHere")}</text>
                   </>
                 );
               })()}

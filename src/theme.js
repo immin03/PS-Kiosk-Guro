@@ -104,8 +104,8 @@ export const RADIUS = {
 export const ZONE_FALLBACK = ZONE_COLOR["기타"];
 
 /**
- * 현재 위치 — 가이드 밖 색입니다.
- * 손님이 자기 자리를 찾는 표시라 청록 계열과 섞이면 쓸모가 없습니다.
- * 가이드에 붉은 계열이 없어 이 한 자리만 예외로 둡니다.
+ * 현재 위치 — 브랜드 민트 한 색(2026-12-20 사용자 「현재 위치 색도 통일」).
+ * 예전엔 홈 구역 지도만 붉은 점 · 붉은 글자였고 손님 지도(GuideMap)는 이미 민트라 둘이 달랐다.
+ * 글자는 흰 테두리 · 굵기로 구분한다
  */
-export const YOU_HERE = "#F04438";
+export const YOU_HERE = BRAND.accent;

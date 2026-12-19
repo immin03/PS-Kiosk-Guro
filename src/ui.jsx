@@ -33,6 +33,7 @@ export const UI_CSS = `
 }
 /* 터치 화면엔 호버가 없어 누를 때도 같은 민트 테두리(2026-11-18 사용자 「호버 디자인이 사라졌다」) */
 .ui-tile:active,.ui-chip.is-go:active,.ui-btn2:active{border-color:${MINT}!important}
+.ui-box:active>span:first-child{background:#E6EAEC!important}
 /* 보조 버튼은 테두리와 글자가 같이 민트로(2026-11-27 사용자 「호버 전부 민트로」) */
 .ui-btn2:active{color:${MINT}!important}
 @media (hover:hover){.ui-tile:hover .ui-chev{transform:translateX(2px)}}
@@ -77,11 +78,23 @@ export function Section({ title, count, right, children, gap = GAP }) {
   );
 }
 
+/* 이모지는 그림으로(2026-12-19 사용자 「키오스크에서는 이모지 이상하게 뜰 거 아냐 · 이모지를 이미지로 얹히면 되잖아」).
+   매장 기기 글꼴마다 이모지가 다르게(흑백 · 빈칸) 나와서 Microsoft Fluent 3D 이모지(MIT)를 public/emoji/<코드>.webp 로 싣는다.
+   피부색 · 변형 선택자는 떼고 찾는다. 파일이 없으면 글자 그대로 */
+const emoKey = (e) => [...String(e)].map((c) => c.codePointAt(0)).filter((p) => p !== 0xfe0f && !(p >= 0x1f3fb && p <= 0x1f3ff)).map((p) => p.toString(16)).join("-");
+const EMO_BASE = (import.meta.env && import.meta.env.BASE_URL) || "./";
+export function Emo({ e, size = 24 }) {
+  if (!e) return null;
+  return <img src={`${EMO_BASE.replace(/\/?$/, "/")}emoji/${emoKey(e)}.webp`} alt="" aria-hidden="true" draggable={false} width={size} height={size}
+    onError={(ev) => { const el = ev.currentTarget; const t = document.createElement("span"); t.textContent = e; t.style.fontSize = Math.round(size * 0.86) + "px"; t.style.lineHeight = "1"; el.replaceWith(t); }}
+    style={{ display: "block", width: size, height: size, objectFit: "contain", flexShrink: 0 }} />;
+}
+
 export function Thumb({ emoji, img, size = 44 }) {
   return (
     <span aria-hidden="true" style={{ width: size, height: size, borderRadius: 8, border: `1px solid ${SOFT}`, background: "#FFFFFF",
       flexShrink: 0, display: "grid", placeItems: "center", overflow: "hidden", fontSize: Math.round(size * 0.55), lineHeight: 1 }}>
-      {img ? <img src={img} alt="" style={{ width: "100%", height: "100%", objectFit: "contain" }} /> : emoji}
+      {img ? <img src={img} alt="" style={{ width: "100%", height: "100%", objectFit: "contain" }} /> : <Emo e={emoji} size={Math.round(size * 0.55)} />}
     </span>
   );
 }
@@ -126,9 +139,20 @@ export function Tile({ emoji, title, onClick, width }) {
       /* 정방형(2026-12-03 사용자) — 이모지와 이름을 가운데에 */
       aspectRatio: "1 / 1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, padding: 8, border: `1px solid ${LINE}`,
       borderRadius: 10, background: "#FFFFFF", cursor: "pointer", textAlign: "center" }}>
-      <span aria-hidden="true" style={{ fontSize: 28, lineHeight: 1, height: 32, display: "grid", placeItems: "center" }}>{emoji}</span>
+      <span aria-hidden="true" style={{ height: 32, display: "grid", placeItems: "center" }}><Emo e={emoji} size={30} /></span>
       <span style={{ fontSize: 14, fontWeight: 600, color: INK, lineHeight: 1.35, wordBreak: "keep-all",
         display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{title}</span>
+    </div>
+  );
+}
+
+/* 홈 카테고리 — 회색 정사각 상자 안에 이모지, 이름은 상자 아래(2026-12-19 사용자 「기존 박스보다 이런 회색 박스 시안이 나은 듯」). 한 줄 네 칸 */
+export function BoxTile({ emoji, title, onClick }) {
+  return (
+    <div className="ui-box" onClick={onClick} role="button" style={{ minWidth: 0, cursor: "pointer", textAlign: "center" }}>
+      <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: "100%", maxWidth: 88, aspectRatio: "1 / 1", margin: "0 auto 8px",
+        borderRadius: 18, background: "#F2F4F5", transition: "background .15s" }}><Emo e={emoji} size={40} /></span>
+      <span style={{ display: "block", fontSize: 13, fontWeight: 500, color: INK, lineHeight: 1.35, letterSpacing: "-0.01em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</span>
     </div>
   );
 }
@@ -140,7 +164,7 @@ export function Chip({ children, emoji, onClick }) {
       style={{ flex: "0 0 auto", display: "inline-flex", alignItems: "center", gap: 5, height: 34, padding: "0 12px", boxSizing: "border-box",
         borderRadius: 999, border: `1px solid ${LINE}`, background: "#FFFFFF", fontFamily: "inherit", fontSize: 13, fontWeight: 500,
         color: INK, whiteSpace: "nowrap", cursor: onClick ? "pointer" : "default", lineHeight: 1 }}>
-      {emoji && <span aria-hidden="true" style={{ fontSize: 15, lineHeight: 1 }}>{emoji}</span>}{children}
+      {emoji && <Emo e={emoji} size={16} />}{children}
     </Tag>
   );
 }
