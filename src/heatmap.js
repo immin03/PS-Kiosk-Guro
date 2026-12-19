@@ -22,6 +22,29 @@ export function heatColor(k) {
   return `hsla(${h}, 90%, 52%, ${0.16 + 0.28 * k})`;
 }
 
+/* 숫자표 자리 잡기 — 붙어 있는 작은 버튼(KO · EN · 中)끼리 표가 겹치지 않게.
+   많이 눌린 것부터 위 → 아래 → 안쪽 순으로 빈자리를 찾고, 자리가 없으면 횟수만 줄여 보이고 그래도 겹치면 숨긴다(색은 남음) */
+export function overlaps(a, b) { return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; }
+function placeTags(cells, vw, vh) {
+  const taken = [];
+  const spots = ["left:50%;transform:translateX(-50%);top:-20px;", "left:50%;transform:translateX(-50%);bottom:-20px;", "left:50%;top:50%;transform:translate(-50%,-50%);"];
+  const base = "position:absolute;padding:2px 6px;border-radius:6px;background:rgba(17,24,28,.82);color:#fff;font:600 12px/16px system-ui,sans-serif;white-space:nowrap;";
+  cells.slice().sort((a, b) => b.n - a.n).forEach((c) => {
+    const t = c.tag, texts = [t.textContent, String(c.n)];
+    for (const txt of texts) {
+      t.textContent = txt;
+      for (const sp of spots) {
+        t.style.cssText = base + sp + "display:block;";
+        const r = t.getBoundingClientRect(), box = { left: r.left - 2, right: r.right + 2, top: r.top - 2, bottom: r.bottom + 2 };
+        if (r.left < 0 || r.top < 0 || r.right > vw || r.bottom > vh || taken.some((o) => overlaps(o, box))) continue;
+        taken.push(box);
+        return;
+      }
+    }
+    t.style.display = "none";
+  });
+}
+
 export function installHeat({ getPage, preview }) {
   if (!preview || typeof window === "undefined") return () => {};
   let data = null, layer = null, raf = 0, seenKey = "";
@@ -67,7 +90,9 @@ export function installHeat({ getPage, preview }) {
       tag.style.cssText = (c.y > 22 ? "position:absolute;left:50%;transform:translateX(-50%);top:-20px;" : "position:absolute;right:4px;top:4px;") + "padding:2px 6px;border-radius:6px;background:rgba(17,24,28,.82);color:#fff;font:600 12px/16px system-ui,sans-serif;white-space:nowrap;";
       d.appendChild(tag);
       layer.appendChild(d);
+      c.tag = tag;
     });
+    placeTags(cells, window.innerWidth, window.innerHeight);
     const key = page + "|" + Array.from(names).sort().join("|");
     if (key !== seenKey && parentOrigin.v) {
       seenKey = key;
