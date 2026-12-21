@@ -1,0 +1,99 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { DEFAULT_ROLLING, normalizeRolling, nextIndex, videoUrl } from "./rolling.js";
+import { resolveBaseRelativeUrl } from "./baseRelativeUrl.js";
+
+/* 키오스크 롤링(?roll=1, 2026-12-21 시험판) — 키오스크 홈 몇 초 → 영상 → 영상 → 키오스크 홈 … 끝없이.
+ * 키오스크는 늘 밑에 깔려 있고, 영상 차례에만 화면 전체에 영상 판을 덮는다(키오스크를 다시 띄우지 않아 손님이 만질 때 바로 반응).
+ * 넘김은 바로 자르기 — 흐려지며 넘어가는 전환은 쓰지 않는다.
+ * 손님이 만지면 롤링을 멈추고 키오스크에 머문다. idleSec 동안 아무도 안 만지면 처음 차례(키오스크 홈)부터 다시.
+ * 차례 · 시간은 public/rolling/rolling.json 한 곳 — 한 바퀴 돌 때마다 다시 읽는다 */
+const CFG_URL = resolveBaseRelativeUrl(import.meta.env.BASE_URL, "rolling/rolling.json");
+const BASE = import.meta.env.BASE_URL;
+
+async function loadCfg() {
+  try {
+    const r = await fetch(CFG_URL + "?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    return normalizeRolling(await r.json());
+  } catch (e) {
+    return null;
+  }
+}
+
+export default function Rolling({ children }) {
+  const [cfg, setCfg] = useState(null);
+  const [idx, setIdx] = useState(0);
+  const [on, setOn] = useState(true);      /* 롤링 중인지 — 손님이 만지면 false */
+  /* 영상을 눌러 멈춘 손가락이 떼어질 때까지 판이 잠깐 받아 낸다 — 판이 사라진 자리 밑 키오스크 버튼이 눌리지 않게 */
+  const [shield, setShield] = useState(false);
+  const vids = useRef({});
+  const cfgRef = useRef(null);
+  cfgRef.current = cfg;
+
+  useEffect(() => { loadCfg().then((c) => setCfg(c || normalizeRolling(DEFAULT_ROLLING))); }, []);
+
+  const slides = cfg ? cfg.slides : [];
+  const cur = on && slides.length ? slides[idx % slides.length] : null;
+
+  /* 다음 차례 — 끝에서 처음으로 돌 때 설정을 다시 읽는다(못 읽으면 쓰던 것 그대로) */
+  const next = useCallback(() => {
+    const n = cfgRef.current ? cfgRef.current.slides.length : 0;
+    const ni = nextIndex(idx, n);
+    if (ni === 0) loadCfg().then((c) => { if (c) setCfg(c); setIdx(0); });
+    else setIdx(ni);
+  }, [idx]);
+
+  /* 차례마다 — 키오스크는 sec 초 뒤 넘김, 영상은 처음부터 틀고 끝나면(ended) 넘김, sec 는 멈췄을 때 대비한 최대 시간 */
+  useEffect(() => {
+    if (!cur) return;
+    const t = setTimeout(next, cur.sec * 1000);
+    if (cur.type === "video") {
+      const v = vids.current[idx];
+      if (v) { try { v.currentTime = 0; } catch (e) {} v.play().catch(() => {}); }
+    }
+    return () => clearTimeout(t);
+  }, [cur, idx, next]);
+
+  /* 손님이 만진 것 — 롤링을 멈추고, idleSec 동안 조용하면 처음 차례부터 다시.
+     키오스크 안 iframe(건강 가이드 · 월드)에서 만지는 것은 창에 안 오므로 그쪽이 보내는 활동 알림도 센다 */
+  useEffect(() => {
+    if (!cfg) return;
+    let timer;
+    const resume = () => { setIdx(0); setOn(true); };
+    const touch = () => { setOn(false); clearTimeout(timer); timer = setTimeout(resume, cfg.idleSec * 1000); };
+    const onMsg = (e) => { const t = e.data && e.data.type; if (t === "ps-guide-activity" || t === "ps-world-activity") touch(); };
+    const evs = ["pointerdown", "keydown", "wheel", "touchstart"];
+    evs.forEach((e) => window.addEventListener(e, touch, { passive: true, capture: true }));
+    window.addEventListener("message", onMsg);
+    return () => { clearTimeout(timer); evs.forEach((e) => window.removeEventListener(e, touch, { capture: true })); window.removeEventListener("message", onMsg); };
+  }, [cfg]);
+
+  /* 멈추면 영상도 멈춘다 */
+  useEffect(() => {
+    if (on) return;
+    Object.values(vids.current).forEach((v) => { try { v && v.pause(); } catch (e) {} });
+  }, [on]);
+
+  const showVideo = cur && cur.type === "video";
+  return (
+    <>
+      {children}
+      {cfg && (
+        /* 영상 판 — 영상 차례에만 보인다. 영상은 모두 미리 깔아 두고 지금 것만 보여 바로 잘라 넘긴다(검은 틈 없이).
+           판을 누른 손가락은 밑의 키오스크 버튼을 누르지 않게 여기서 받는다 */
+        <div aria-hidden={!showVideo} data-rolling={showVideo ? "video" : "kiosk"}
+          onPointerDown={(e) => { if (showVideo) { e.preventDefault(); setShield(true); setTimeout(() => setShield(false), 500); } }}
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+          style={{ position: "fixed", inset: 0, zIndex: 2147483000, background: showVideo ? cfg.bg : "transparent",
+            visibility: showVideo || shield ? "visible" : "hidden", pointerEvents: showVideo || shield ? "auto" : "none" }}>
+          {slides.map((s, i) => s.type === "video" && (
+            <video key={i + ":" + s.file} ref={(v) => { vids.current[i] = v; }} src={videoUrl(s.file, BASE)}
+              muted playsInline preload="auto" onEnded={() => { if (showVideo && i === idx) next(); }}
+              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: s.fit,
+                visibility: showVideo && i === idx ? "visible" : "hidden" }} />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}

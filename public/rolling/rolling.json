@@ -1,0 +1,12 @@
+{
+  "_설명": "키오스크 롤링(?roll=1) 설정 한 곳. slides 를 위에서부터 차례로 끝없이 돈다. kiosk = 키오스크 홈을 sec 초 보여 줌, video = file 을 끝까지 한 번 재생(sec 는 영상이 멈췄을 때 넘길 최대 초). fit: contain(잘리지 않게, 남는 곳은 bg 색) · cover(화면 꽉, 가장자리 잘림). idleSec = 손님이 만진 뒤 아무도 안 만지면 롤링으로 돌아가는 초 — 키오스크 자체 처음으로(90초)보다 조금 길게. 이 파일은 빌드 없이 바꿔도 다음 바퀴부터 반영",
+  "idleSec": 100,
+  "bg": "#000000",
+  "slides": [
+    { "type": "kiosk", "sec": 12 },
+    { "type": "video", "file": "2612-wellnessmas-cover.mp4", "sec": 20, "fit": "contain" },
+    { "type": "video", "file": "2612-wellnessmas-cocodor.mp4", "sec": 20, "fit": "contain" },
+    { "type": "kiosk", "sec": 12 },
+    { "type": "video", "file": "2612-wellnessmas-immune.mp4", "sec": 20, "fit": "contain" }
+  ]
+}
