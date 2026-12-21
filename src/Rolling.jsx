@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DEFAULT_ROLLING, normalizeRolling, nextIndex, videoUrl } from "./rolling.js";
+import { DEFAULT_ROLLING, normalizeRolling, nextIndex, videoUrl, planFor } from "./rolling.js";
 import { resolveBaseRelativeUrl } from "./baseRelativeUrl.js";
 
 /* 키오스크 롤링(?roll=1, 2026-12-21 시험판) — 키오스크 홈 몇 초 → 영상 → 영상 → 키오스크 홈 … 끝없이.
@@ -9,6 +9,9 @@ import { resolveBaseRelativeUrl } from "./baseRelativeUrl.js";
  * 차례 · 시간은 public/rolling/rolling.json 한 곳 — 한 바퀴 돌 때마다 다시 읽는다 */
 const CFG_URL = resolveBaseRelativeUrl(import.meta.env.BASE_URL, "rolling/rolling.json");
 const BASE = import.meta.env.BASE_URL;
+/* 이 기기 코드 — 주소의 ?did=, 빠졌으면 이 탭에 기억한 것(main.jsx 와 같은 규칙). 기기마다 목록 · 운영 시간이 다를 수 있다 */
+const DID = (() => { let d = ""; try { d = new URLSearchParams(window.location.search).get("did") || sessionStorage.getItem("ps_did") || ""; } catch (e) {} return d; })();
+const PLAN_CHECK_MS = 30_000;   /* 운영 시간 · 기간 경계를 이만큼마다 다시 본다 */
 
 async function loadCfg() {
   try {
@@ -27,19 +30,38 @@ export default function Rolling({ children }) {
   /* 영상을 눌러 멈춘 손가락이 떼어질 때까지 판이 잠깐 받아 낸다 — 판이 사라진 자리 밑 키오스크 버튼이 눌리지 않게 */
   const [shield, setShield] = useState(false);
   const vids = useRef({});
+  /* 지금 할 일(planFor) — 바퀴가 끝날 때와 운영 시간 · 기간 경계에서만 바꾼다(도는 중간에 목록이 바뀌지 않게) */
+  const [plan, setPlan] = useState({ mode: "kiosk", slides: [] });
   const cfgRef = useRef(null);
   cfgRef.current = cfg;
+  const planRef = useRef(plan);
+  planRef.current = plan;
+  const applyCfg = useCallback((c) => {
+    setCfg(c);
+    const p = planFor(c, DID);
+    if (JSON.stringify(p) !== JSON.stringify(planRef.current)) { setPlan(p); setIdx(0); }
+  }, []);
 
-  useEffect(() => { loadCfg().then((c) => setCfg(c || normalizeRolling(DEFAULT_ROLLING))); }, []);
+  useEffect(() => { loadCfg().then((c) => applyCfg(c || normalizeRolling(DEFAULT_ROLLING))); }, [applyCfg]);
+  /* 운영 시간에 들어가고 나갈 때 — 할 일이 바뀌면 곧바로. 도는 중 목록(기간) 변화는 바퀴 끝(next)에서 */
+  useEffect(() => {
+    const id = setInterval(() => {
+      const c = cfgRef.current; if (!c) return;
+      const p = planFor(c, DID);
+      if (p.mode !== planRef.current.mode) { setPlan(p); setIdx(0); }
+    }, PLAN_CHECK_MS);
+    return () => clearInterval(id);
+  }, []);
 
-  const slides = cfg ? cfg.slides : [];
+  const slides = plan.mode === "roll" ? plan.slides : [];
   const cur = on && slides.length ? slides[idx % slides.length] : null;
+  const showDark = on && plan.mode === "dark";
 
   /* 다음 차례 — 끝에서 처음으로 돌 때 설정을 다시 읽는다(못 읽으면 쓰던 것 그대로) */
   const next = useCallback(() => {
-    const n = cfgRef.current ? cfgRef.current.slides.length : 0;
+    const n = planRef.current.slides.length;
     const ni = nextIndex(idx, n);
-    if (ni === 0) loadCfg().then((c) => { if (c) setCfg(c); setIdx(0); });
+    if (ni === 0) loadCfg().then((c) => { const p = planFor(c || cfgRef.current, DID); if (c) setCfg(c); setPlan(p); setIdx(0); });
     else setIdx(ni);
   }, [idx]);
 
@@ -75,18 +97,20 @@ export default function Rolling({ children }) {
     Object.values(vids.current).forEach((v) => { try { v && v.pause(); } catch (e) {} });
   }, [on]);
 
-  const showVideo = cur && cur.type === "video";
+  const showVideo = !!(cur && cur.type === "video");
+  /* 판을 덮는 때 — 영상 차례, 또는 운영 시간 밖 검은 화면(dark). 둘 다 만지면 키오스크 */
+  const cover = showVideo || showDark;
   return (
     <>
       {children}
       {cfg && (
         /* 영상 판 — 영상 차례에만 보인다. 영상은 모두 미리 깔아 두고 지금 것만 보여 바로 잘라 넘긴다(검은 틈 없이).
            판을 누른 손가락은 밑의 키오스크 버튼을 누르지 않게 여기서 받는다 */
-        <div aria-hidden={!showVideo} data-rolling={showVideo ? "video" : "kiosk"}
-          onPointerDown={(e) => { if (showVideo) { e.preventDefault(); setShield(true); setTimeout(() => setShield(false), 500); } }}
+        <div aria-hidden={!cover} data-rolling={showVideo ? "video" : showDark ? "dark" : "kiosk"} data-plan={plan.mode}
+          onPointerDown={(e) => { if (cover) { e.preventDefault(); setShield(true); setTimeout(() => setShield(false), 500); } }}
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-          style={{ position: "fixed", inset: 0, zIndex: 2147483000, background: showVideo ? cfg.bg : "transparent",
-            visibility: showVideo || shield ? "visible" : "hidden", pointerEvents: showVideo || shield ? "auto" : "none" }}>
+          style={{ position: "fixed", inset: 0, zIndex: 2147483000, background: showDark ? "#000000" : showVideo ? cfg.bg : "transparent",
+            visibility: cover || shield ? "visible" : "hidden", pointerEvents: cover || shield ? "auto" : "none" }}>
           {slides.map((s, i) => s.type === "video" && (
             <video key={i + ":" + s.file} ref={(v) => { vids.current[i] = v; }} src={videoUrl(s.file, BASE)}
               muted playsInline preload="auto" onEnded={() => { if (showVideo && i === idx) next(); }}
