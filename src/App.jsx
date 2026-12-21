@@ -516,11 +516,15 @@ export default function KioskApp() {
     const onWorld = (e) => { if (e.data && e.data.type === "ps-world-activity" && /^https:\/\/guide\.phamasquare\.com$/.test(e.origin || "")) arm(null); };
     window.addEventListener("message", onWorld);
     window.addEventListener("message", onGuide);
+    /* 롤링(Rolling.jsx)이 다시 돌기 시작할 때 — 손님이 보던 화면(가이드 · 월드는 300초라 아직 안 돌아왔을 수 있다)을 홈으로 */
+    const onRollHome = () => { if (!atHome()) reset(); };
+    window.addEventListener("ps-roll-home", onRollHome);
     arm(null);
     return () => {
       clearTimeout(timer);
       window.removeEventListener("message", onGuide);
       window.removeEventListener("message", onWorld);
+      window.removeEventListener("ps-roll-home", onRollHome);
       events.forEach((e) => window.removeEventListener(e, arm));
     };
   }, [nav, searchQ]);

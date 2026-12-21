@@ -59,7 +59,8 @@ export default function Rolling({ children }) {
   useEffect(() => {
     if (!cfg) return;
     let timer;
-    const resume = () => { setIdx(0); setOn(true); };
+    /* 다시 돌 때는 키오스크부터 홈으로 — 가이드 · 월드는 키오스크 자체 처음으로가 300초라 100초 뒤에도 보던 화면이 남아 있었다(2026-12-21) */
+    const resume = () => { window.dispatchEvent(new Event("ps-roll-home")); setIdx(0); setOn(true); };
     const touch = () => { setOn(false); clearTimeout(timer); timer = setTimeout(resume, cfg.idleSec * 1000); };
     const onMsg = (e) => { const t = e.data && e.data.type; if (t === "ps-guide-activity" || t === "ps-world-activity") touch(); };
     const evs = ["pointerdown", "keydown", "wheel", "touchstart"];
