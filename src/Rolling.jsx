@@ -93,6 +93,14 @@ export default function Rolling({ children }) {
               style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: s.fit,
                 visibility: showVideo && i === idx ? "visible" : "hidden" }} />
           ))}
+          {/* 터치 안내 — 영상 차례에만 아래쪽에. 매장 DID(보이미) 화면과 같은 문구 · 자리(2026-12-21 사용자 사진) */}
+          {showVideo && (cfg.touch.length > 0 || cfg.touchEn) && (
+            <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "18vh 6vw 7vh", textAlign: "center", color: "#FFFFFF", pointerEvents: "none",
+              background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.42) 100%)" }}>
+              {cfg.touch.map((t, i) => <div key={i} style={{ fontSize: "4.4vw", fontWeight: 600, lineHeight: 1.5, letterSpacing: "-0.01em" }}>{t}</div>)}
+              {cfg.touchEn && <div style={{ marginTop: "1.6vh", fontSize: "2.7vw", fontWeight: 400, lineHeight: 1.4, opacity: .92 }}>{cfg.touchEn}</div>}
+            </div>
+          )}
         </div>
       )}
     </>

@@ -24,3 +24,9 @@ test("영상 주소 — 이름은 public/rolling, http 주소는 그대로", () 
   assert.equal(videoUrl("/a.mp4", "/guro/"), "/guro/rolling/a.mp4");
   assert.equal(videoUrl("https://x.test/a.mp4", "./"), "https://x.test/a.mp4");
 });
+
+test("터치 안내 문구 — 없으면 기본, 빈 배열이면 안 띄움", () => {
+  assert.equal(normalizeRolling({}).touch.length, 2);
+  assert.deepEqual(normalizeRolling({ touch: [], touchEn: "" }).touch, []);
+  assert.equal(normalizeRolling({ touch: [], touchEn: "" }).touchEn, "");
+});
