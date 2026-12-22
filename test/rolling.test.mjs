@@ -1,0 +1,76 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { normalizeRolling, nextIndex, videoUrl } from "../src/rolling.js";
+
+test("모르는 종류 · 파일 없는 영상은 빼고 값은 기본값으로", () => {
+  const c = normalizeRolling({ idleSec: "x", slides: [{ type: "kiosk" }, { type: "video" }, { type: "gif", file: "a" }, { type: "video", file: "a.mp4", sec: 9, fit: "cover" }] });
+  assert.equal(c.idleSec, 100);
+  assert.deepEqual(c.slides, [{ type: "kiosk", sec: 12 }, { type: "video", file: "a.mp4", sec: 9, fit: "cover" }]);
+});
+
+test("슬라이드가 하나도 없으면 키오스크만", () => {
+  assert.deepEqual(normalizeRolling(null).slides, [{ type: "kiosk", sec: 12 }]);
+  assert.deepEqual(normalizeRolling({ slides: [] }).slides, [{ type: "kiosk", sec: 12 }]);
+});
+
+test("끝나면 처음으로", () => {
+  assert.equal(nextIndex(0, 3), 1);
+  assert.equal(nextIndex(2, 3), 0);
+  assert.equal(nextIndex(5, 0), 0);
+});
+
+test("영상 주소 — 이름은 public/rolling, http 주소는 그대로", () => {
+  assert.equal(videoUrl("a.mp4", "./"), "./rolling/a.mp4");
+  assert.equal(videoUrl("/a.mp4", "/guro/"), "/guro/rolling/a.mp4");
+  assert.equal(videoUrl("https://x.test/a.mp4", "./"), "https://x.test/a.mp4");
+});
+
+test("터치 안내 문구 — 없으면 기본, 빈 배열이면 안 띄움", () => {
+  assert.equal(normalizeRolling({}).touch.length, 2);
+  assert.deepEqual(normalizeRolling({ touch: [], touchEn: "" }).touch, []);
+  assert.equal(normalizeRolling({ touch: [], touchEn: "" }).touchEn, "");
+});
+
+import { planFor, inHours, deviceEntry } from "../src/rolling.js";
+
+const KST = (s) => new Date(s + "+09:00");
+const cfg = normalizeRolling({
+  hours: { start: "08:00", end: "23:00", outside: "dark" },
+  slides: [
+    { type: "kiosk", sec: 12 },
+    { type: "video", file: "xmas.mp4", from: "2026-12-11", to: "2027-01-03" },
+    { type: "video", file: "always.mp4" },
+  ],
+  devices: {
+    "DD-DID-PB-50T-V2": { slides: [{ type: "kiosk" }, { type: "video", file: "pb.mp4" }], hours: { start: "09:00", end: "21:00" } },
+    "DD-DID-BEA-*": { slides: [{ type: "video", file: "beauty.mp4", to: "2026-12-01" }] },
+  },
+});
+
+test("기간 안의 영상만 돈다", () => {
+  assert.deepEqual(planFor(cfg, "", KST("2026-12-22T12:00:00")).slides.map((s) => s.file || "kiosk"), ["kiosk", "xmas.mp4", "always.mp4"]);
+  assert.deepEqual(planFor(cfg, "", KST("2027-01-04T12:00:00")).slides.map((s) => s.file || "kiosk"), ["kiosk", "always.mp4"]);
+});
+
+test("운영 시간 밖 — 전체는 검은 화면, 기기 설정이 있으면 그쪽", () => {
+  assert.equal(planFor(cfg, "", KST("2026-12-22T23:30:00")).mode, "dark");
+  assert.equal(planFor(cfg, "DD-DID-PB-50T-V2", KST("2026-12-22T08:30:00")).mode, "kiosk");
+  assert.equal(planFor(cfg, "DD-DID-PB-50T-V2", KST("2026-12-22T10:00:00")).slides[1].file, "pb.mp4");
+});
+
+test("기기 코드 — 같은 키 먼저, 없으면 * 키", () => {
+  assert.equal(deviceEntry(cfg, "DD-DID-BEA-43T-V2.1").slides[0].file, "beauty.mp4");
+  assert.equal(deviceEntry(cfg, "DD-KSK-ENT-V1"), null);
+});
+
+test("영상이 하나도 안 남으면 키오스크만", () => {
+  assert.equal(planFor(cfg, "DD-DID-BEA-43T-V2.2", KST("2026-12-22T12:00:00")).mode, "kiosk");
+});
+
+test("자정을 넘기는 운영 시간", () => {
+  const h = { start: "22:00", end: "02:00" };
+  assert.equal(inHours(h, "23:30"), true);
+  assert.equal(inHours(h, "01:59"), true);
+  assert.equal(inHours(h, "12:00"), false);
+  assert.equal(inHours(null, "03:00"), true);
+});

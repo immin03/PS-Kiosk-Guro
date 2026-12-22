@@ -1,0 +1,142 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { DEFAULT_ROLLING, normalizeRolling, nextIndex, videoUrl, planFor } from "./rolling.js";
+import { resolveBaseRelativeUrl } from "./baseRelativeUrl.js";
+
+/* 키오스크 롤링(?roll=1, 2026-12-21 시험판) — 키오스크 홈 몇 초 → 영상 → 영상 → 키오스크 홈 … 끝없이.
+ * 키오스크는 늘 밑에 깔려 있고, 영상 차례에만 화면 전체에 영상 판을 덮는다(키오스크를 다시 띄우지 않아 손님이 만질 때 바로 반응).
+ * 넘김은 바로 자르기 — 흐려지며 넘어가는 전환은 쓰지 않는다.
+ * 손님이 만지면 롤링을 멈추고 키오스크에 머문다. idleSec 동안 아무도 안 만지면 처음 차례(키오스크 홈)부터 다시.
+ * 차례 · 시간은 public/rolling/rolling.json 한 곳 — 한 바퀴 돌 때마다 다시 읽는다 */
+const CFG_URL = resolveBaseRelativeUrl(import.meta.env.BASE_URL, "rolling/rolling.json");
+const BASE = import.meta.env.BASE_URL;
+/* 이 기기 코드 — 주소의 ?did=, 빠졌으면 이 탭에 기억한 것(main.jsx 와 같은 규칙). 기기마다 목록 · 운영 시간이 다를 수 있다 */
+const DID = (() => { let d = ""; try { d = new URLSearchParams(window.location.search).get("did") || sessionStorage.getItem("ps_did") || ""; } catch (e) {} return d; })();
+const PLAN_CHECK_MS = 30_000;   /* 운영 시간 · 기간 경계를 이만큼마다 다시 본다 */
+
+async function loadCfg() {
+  try {
+    const r = await fetch(CFG_URL + "?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    return normalizeRolling(await r.json());
+  } catch (e) {
+    return null;
+  }
+}
+
+export default function Rolling({ children }) {
+  const [cfg, setCfg] = useState(null);
+  const [idx, setIdx] = useState(0);
+  const [on, setOn] = useState(true);      /* 롤링 중인지 — 손님이 만지면 false */
+  /* 영상을 눌러 멈춘 손가락이 떼어질 때까지 판이 잠깐 받아 낸다 — 판이 사라진 자리 밑 키오스크 버튼이 눌리지 않게 */
+  const [shield, setShield] = useState(false);
+  const vids = useRef({});
+  /* 지금 할 일(planFor) — 바퀴가 끝날 때와 운영 시간 · 기간 경계에서만 바꾼다(도는 중간에 목록이 바뀌지 않게) */
+  const [plan, setPlan] = useState({ mode: "kiosk", slides: [] });
+  const cfgRef = useRef(null);
+  cfgRef.current = cfg;
+  const planRef = useRef(plan);
+  planRef.current = plan;
+  const applyCfg = useCallback((c) => {
+    setCfg(c);
+    const p = planFor(c, DID);
+    if (JSON.stringify(p) !== JSON.stringify(planRef.current)) { setPlan(p); setIdx(0); }
+  }, []);
+
+  useEffect(() => { loadCfg().then((c) => applyCfg(c || normalizeRolling(DEFAULT_ROLLING))); }, [applyCfg]);
+  /* 운영 시간에 들어가고 나갈 때 — 할 일이 바뀌면 곧바로. 도는 중 목록(기간) 변화는 바퀴 끝(next)에서 */
+  useEffect(() => {
+    const id = setInterval(() => {
+      const c = cfgRef.current; if (!c) return;
+      const p = planFor(c, DID);
+      if (p.mode !== planRef.current.mode) { setPlan(p); setIdx(0); }
+    }, PLAN_CHECK_MS);
+    return () => clearInterval(id);
+  }, []);
+
+  const slides = plan.mode === "roll" ? plan.slides : [];
+  const cur = on && slides.length ? slides[idx % slides.length] : null;
+  const showDark = on && plan.mode === "dark";
+
+  /* 다음 차례 — 끝에서 처음으로 돌 때 설정을 다시 읽는다(못 읽으면 쓰던 것 그대로) */
+  const next = useCallback(() => {
+    const n = planRef.current.slides.length;
+    const ni = nextIndex(idx, n);
+    if (ni === 0) loadCfg().then((c) => { const p = planFor(c || cfgRef.current, DID); if (c) setCfg(c); setPlan(p); setIdx(0); });
+    else setIdx(ni);
+  }, [idx]);
+
+  /* 차례마다 — 키오스크는 sec 초 뒤 넘김, 영상은 처음부터 틀고 끝나면(ended) 넘김, sec 는 멈췄을 때 대비한 최대 시간 */
+  useEffect(() => {
+    if (!cur) return;
+    const t = setTimeout(next, cur.sec * 1000);
+    if (cur.type === "video") {
+      const v = vids.current[idx];
+      if (v) { try { v.currentTime = 0; } catch (e) {} v.play().catch(() => {}); }
+    }
+    return () => clearTimeout(t);
+  }, [cur, idx, next]);
+
+  /* 손님이 만진 것 — 롤링을 멈추고, idleSec 동안 조용하면 처음 차례부터 다시.
+     키오스크 안 iframe(건강 가이드 · 월드)에서 만지는 것은 창에 안 오므로 그쪽이 보내는 활동 알림도 센다 */
+  useEffect(() => {
+    if (!cfg) return;
+    let timer;
+    /* 다시 돌 때는 키오스크부터 홈으로 — 가이드 · 월드는 키오스크 자체 처음으로가 300초라 100초 뒤에도 보던 화면이 남아 있었다(2026-12-21) */
+    /* 75" 판(Shell75)은 키오스크가 안쪽 iframe 이라 그쪽에도 홈으로 돌아가라고 알린다 */
+    const resume = () => {
+      window.dispatchEvent(new Event("ps-roll-home"));
+      document.querySelectorAll("iframe").forEach((f) => { try { f.contentWindow.postMessage({ psRollHome: true }, window.location.origin); } catch (e) {} });
+      setIdx(0); setOn(true);
+    };
+    const touch = () => { setOn(false); clearTimeout(timer); timer = setTimeout(resume, cfg.idleSec * 1000); };
+    /* 75" 판 안쪽 키오스크는 누를 때마다 psShell kbd 알림을 보낸다(App toShell) — 그것만 손님 손으로 센다(page 알림은 화면이 뜰 때도 와서 빼고) */
+    const onMsg = (e) => {
+      const d = e.data; const t = d && d.type;
+      if (t === "ps-guide-activity" || t === "ps-world-activity" || (d && d.psShell && d.kbd && e.origin === window.location.origin)) touch();
+    };
+    const evs = ["pointerdown", "keydown", "wheel", "touchstart"];
+    evs.forEach((e) => window.addEventListener(e, touch, { passive: true, capture: true }));
+    window.addEventListener("message", onMsg);
+    return () => { clearTimeout(timer); evs.forEach((e) => window.removeEventListener(e, touch, { capture: true })); window.removeEventListener("message", onMsg); };
+  }, [cfg]);
+
+  /* 멈추면 영상도 멈춘다 */
+  useEffect(() => {
+    if (on) return;
+    Object.values(vids.current).forEach((v) => { try { v && v.pause(); } catch (e) {} });
+  }, [on]);
+
+  const showVideo = !!(cur && cur.type === "video");
+  /* 판을 덮는 때 — 영상 차례, 또는 운영 시간 밖 검은 화면(dark). 둘 다 만지면 키오스크 */
+  const cover = showVideo || showDark;
+  return (
+    <>
+      {children}
+      {cfg && (
+        /* 영상 판 — 영상 차례에만 보인다. 영상은 모두 미리 깔아 두고 지금 것만 보여 바로 잘라 넘긴다(검은 틈 없이).
+           판을 누른 손가락은 밑의 키오스크 버튼을 누르지 않게 여기서 받는다 */
+        <div aria-hidden={!cover} data-rolling={showVideo ? "video" : showDark ? "dark" : "kiosk"} data-plan={plan.mode}
+          onPointerDown={(e) => { if (cover) { e.preventDefault(); setShield(true); setTimeout(() => setShield(false), 500); } }}
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+          style={{ position: "fixed", inset: 0, zIndex: 2147483000, background: showDark ? "#000000" : showVideo ? cfg.bg : "transparent",
+            visibility: cover || shield ? "visible" : "hidden", pointerEvents: cover || shield ? "auto" : "none" }}>
+          {slides.map((s, i) => s.type === "video" && (
+            <video key={i + ":" + s.file} ref={(v) => { vids.current[i] = v; }} src={videoUrl(s.file, BASE)}
+              muted playsInline preload="auto" onEnded={() => { if (showVideo && i === idx) next(); }}
+              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: s.fit,
+                visibility: showVideo && i === idx ? "visible" : "hidden" }} />
+          ))}
+          {/* 터치 안내 — 영상 차례에만 아래쪽에. 매장 DID(보이미) 화면과 같은 문구 · 자리(2026-12-21 사용자 사진) */}
+          {showVideo && (cfg.touch.length > 0 || cfg.touchEn) && (
+            <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "14vh 8vw 6vh", textAlign: "center", color: "#FFFFFF", pointerEvents: "none",
+              /* 작고 가늘게(2026-12-22 사용자 「더 작고 세련되게」) — 바탕 그늘도 옅게 */
+              background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.30) 100%)" }}>
+              {cfg.touch.map((t, i) => <div key={i} style={{ fontSize: "2.5vw", fontWeight: 400, lineHeight: 1.6, letterSpacing: "0" }}>{t}</div>)}
+              {cfg.touchEn && <div style={{ marginTop: "1.1vh", fontFamily: '"PS Haas", Pretendard, sans-serif', fontSize: "1.55vw", fontWeight: 400, lineHeight: 1.4, letterSpacing: "0.04em", opacity: .75 }}>{cfg.touchEn}</div>}
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  );
+}

@@ -308,6 +308,7 @@ if (INNER) {
   window.addEventListener("message", (e) => {
     if (e.origin !== window.location.origin) return;
     const m = e.data; if (m && m.psNav === "back") { if (window.__psBack) window.__psBack(); return; }   /* 75" 판의 3D 전체 화면에서 「처음으로」 → 월드 칸 닫기 */
+    if (m && m.psRollHome) { window.dispatchEvent(new Event("ps-roll-home")); return; }   /* 75" 판 롤링이 다시 돌 때 → 홈으로 */
     if (!m || m.psKbd !== "key" || !kbd.cur) return;
     const v = kbd.cur.value;
     const nv = m.k === "back" ? backKey(v) : typeKey(v, m.k);
@@ -515,11 +516,15 @@ export default function KioskApp() {
     const onWorld = (e) => { if (e.data && e.data.type === "ps-world-activity" && /^https:\/\/guide\.phamasquare\.com$/.test(e.origin || "")) arm(null); };
     window.addEventListener("message", onWorld);
     window.addEventListener("message", onGuide);
+    /* 롤링(Rolling.jsx)이 다시 돌기 시작할 때 — 손님이 보던 화면(가이드 · 월드는 300초라 아직 안 돌아왔을 수 있다)을 홈으로 */
+    const onRollHome = () => { if (!atHome()) reset(); };
+    window.addEventListener("ps-roll-home", onRollHome);
     arm(null);
     return () => {
       clearTimeout(timer);
       window.removeEventListener("message", onGuide);
       window.removeEventListener("message", onWorld);
+      window.removeEventListener("ps-roll-home", onRollHome);
       events.forEach((e) => window.removeEventListener(e, arm));
     };
   }, [nav, searchQ]);

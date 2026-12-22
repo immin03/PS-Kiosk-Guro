@@ -1,0 +1,19 @@
+{
+  "_설명": "키오스크 롤링(?roll=1) 설정 한 곳. 빌드 없이 바꿔도 다음 바퀴부터 반영. slides 를 위에서부터 차례로 끝없이 돈다. kiosk = 키오스크 홈을 sec 초, video = file 을 끝까지 한 번(sec 는 영상이 멈췄을 때 넘길 최대 초). from · to = 그 기간(한국 날짜)에만 돈다, 기간이 지나면 저절로 빠지고 영상이 하나도 안 남으면 키오스크만. fit: cover(화면 꽉) · contain(안 잘리게). hours = 영상 돌리는 시간(한국 시각), 밖에서는 outside: kiosk(키오스크 홈만) · dark(검은 화면, 만지면 키오스크), 적지 않으면 하루 종일. devices = 기기 코드(?did=)마다 다른 slides · hours, 끝이 * 인 키는 앞부분이 같은 기기 전부. touch = 영상 아래 안내 문구(빈 배열이면 안 띄움). idleSec = 손님이 만진 뒤 롤링으로 돌아가는 초",
+  "idleSec": 100,
+  "bg": "#000000",
+  "touch": ["이벤트 및 매장 안내가 필요하시면", "화면을 터치해 주세요."],
+  "touchEn": "Please touch the screen for event and store information",
+  "hours": { "start": "08:00", "end": "23:00", "outside": "kiosk" },
+  "slides": [
+    { "type": "kiosk", "sec": 12 },
+    { "type": "video", "name": "파미와 미오 릴스", "file": "2612-pami-mio-reel.mp4", "sec": 30, "fit": "cover", "from": "2026-12-11", "to": "2027-01-03" },
+    { "type": "kiosk", "sec": 12 },
+    { "type": "video", "name": "파미 오너먼트 Adieu 2026", "file": "2612-pami-ornament-adieu.mp4", "sec": 25, "fit": "cover", "from": "2026-12-04", "to": "2027-01-03" }
+  ],
+  "devices": {},
+  "_devices_예시": {
+    "DD-DID-PB-50T-V2": { "slides": [{ "type": "kiosk", "sec": 12 }, { "type": "video", "file": "파마베스트_영상.mp4", "fit": "cover" }], "hours": { "start": "09:00", "end": "22:00", "outside": "dark" } },
+    "DD-DID-BEA-*": { "slides": [{ "type": "kiosk", "sec": 12 }, { "type": "video", "file": "뷰티존_영상.mp4", "fit": "cover" }] }
+  }
+}
