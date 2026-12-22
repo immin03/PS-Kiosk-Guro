@@ -29,6 +29,8 @@ function normalizeSlide(s) {
   if (DAY.test(s.from || "")) o.from = s.from;
   if (DAY.test(s.to || "")) o.to = s.to;
   if (s.name) o.name = String(s.name);
+  /* touch: false — 영상 안에 글 · QR 이 박혀 있어 아래 터치 안내를 띄우지 않는 장(2026-12-22 스노우볼 가챠 QR 송출판) */
+  if (o.type === "video" && s.touch === false) o.touch = false;
   return o;
 }
 const normalizeSlides = (list) => (Array.isArray(list) ? list.map(normalizeSlide).filter(Boolean) : []);

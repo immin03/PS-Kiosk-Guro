@@ -127,7 +127,7 @@ export default function Rolling({ children }) {
                 visibility: showVideo && i === idx ? "visible" : "hidden" }} />
           ))}
           {/* 터치 안내 — 영상 차례에만 아래쪽에. 매장 DID(보이미) 화면과 같은 문구 · 자리(2026-12-21 사용자 사진) */}
-          {showVideo && (cfg.touch.length > 0 || cfg.touchEn) && (
+          {showVideo && !(cur && cur.touch === false) && (cfg.touch.length > 0 || cfg.touchEn) && (
             <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "14vh 8vw 6vh", textAlign: "center", color: "#FFFFFF", pointerEvents: "none",
               /* 작고 가늘게(2026-12-22 사용자 「더 작고 세련되게」) — 바탕 그늘도 옅게 */
               background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.30) 100%)" }}>
