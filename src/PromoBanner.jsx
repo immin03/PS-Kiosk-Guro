@@ -3,7 +3,7 @@ import { PROMOTIONS } from "./promotions.js";
 import { STORE_PHOTOS } from "./storePhoto.js";
 import { STORE } from "./store.js";
 import WorldCta from "./WorldCta.jsx";
-import { liveHero, heroPeriod } from "./heroSlides.js";
+import { liveHero, heroPeriod, heroDates } from "./heroSlides.js";
 
 /* PS-OS 프로모션 화면에서 고친 현황 · 이름 · 기간 · 지점을 열 때 받아 덮는다(2026-11-19 사용자 「공개 통로 열기」).
    Supabase 함수 psos_promo_feed(PS-OS supabase/psos-promo-feed.sql)가 네 칸만 공개한다. 못 받으면 빌드 때 실린 값 그대로.
@@ -154,7 +154,7 @@ export default function PromoBanner({ onPress, interval = 5000, bleed = 0, bleed
           {/* 돌아가는 장표(kioskVideo) — 정지 장표를 포스터로 깔고 소리 없이 되풀이(2026-11-19 룰렛 「돌아가는 파일 활용」) */}
           {p.video && slideUrl(p.video) && (
             /* 길이가 정해진 영상(videoSec)은 그 장이 올 때 처음부터 — 뒤에서 돌던 중간부터 보이지 않게 */
-            <video ref={(v) => { if (!v || !p.videoSec) return; if (k !== i) { v.dataset.on = ""; return; } if (v.dataset.on !== "1") { v.dataset.on = "1"; v.currentTime = 0; v.play().catch(() => {}); } }} src={slideUrl(p.video)} poster={p.image ? slideUrl(p.image) : undefined} autoPlay muted loop playsInline
+            <video ref={(v) => { if (!v || !p.videoSec) return; if (k !== i) { v.dataset.on = ""; return; } if (v.dataset.on !== "1") { v.dataset.on = "1"; v.currentTime = 0; v.play().catch(() => {}); } }} src={slideUrl(p.video)} poster={p.image || p.img ? slideUrl(p.image || p.img) : undefined} autoPlay muted loop playsInline
               style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }} />
           )}
           {/* 그림 안에 이미 문구가 박힌 디자인 시안이면 글자를 얹지 않습니다 —
@@ -224,15 +224,23 @@ function HeroCopy({ p }) {
     <>
       <div style={{ position: "absolute", inset: "0 0 55% 0", background: "linear-gradient(180deg,rgba(6,14,20,.58) 0%,rgba(6,14,20,.22) 62%,rgba(6,14,20,0) 100%)", pointerEvents: "none" }} />
       <div style={{ position: "absolute", inset: "78% 0 0 0", background: "linear-gradient(0deg,rgba(6,14,20,.55) 0%,rgba(6,14,20,0) 100%)", pointerEvents: "none" }} />
-      <div style={{ position: "absolute", top: "8%", left: 24, right: 24, textAlign: "center", color: "#FFFFFF", textShadow: shade, pointerEvents: "none" }}>
+      <div style={{ position: "absolute", top: "8.4%", left: 24, right: 24, textAlign: "center", color: "#FFFFFF", textShadow: shade, pointerEvents: "none" }}>
         {p.kind && <p style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 500, letterSpacing: "-0.01em", opacity: 0.92 }}>{p.kind}</p>}
         <p style={{ margin: 0, fontSize: 32, fontWeight: 600, lineHeight: 1.25, letterSpacing: "-0.01em" }}>{p.title}</p>
         {p.sub && <p style={{ margin: "10px 0 0", fontSize: 15, fontWeight: 400, lineHeight: 1.45, letterSpacing: "-0.01em", opacity: 0.92 }}>{p.sub}</p>}
       </div>
       {/* 기간 — 자간을 넓히고 가운데 짧은 「-」 대신 가는 선(2026-12-20 사용자 「날짜 자간 좀 넓히고, 라인으로 빼」). 캠페인 표지의 날짜 줄과 같은 꼴 */}
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 40, display: "flex", alignItems: "center", justifyContent: "center", gap: 14,
-        color: "#FFFFFF", fontSize: 16, fontWeight: 400, letterSpacing: "0.08em", fontVariantNumeric: "tabular-nums", textShadow: shade, pointerEvents: "none" }}>
-        {heroPeriod(p).split(" – ").map((d, k) => (k ? [<span key="l" aria-hidden="true" style={{ width: 36, height: 1, background: "rgba(255,255,255,.75)", boxShadow: "0 0 8px rgba(0,0,0,.25)" }} />, <span key={k}>{d}</span>] : <span key={k}>{d}</span>))}
+      {/* 제목 가운데를 장 높이 16.5% 에 — 웹 이벤트 상세 그림의 타이틀 자리와 같게(2026-12-20 사용자 「타이틀 2번이랑 위치 맞춰봐」) */}
+      {/* 기간은 웰니스마스 표지 영상과 같은 꼴(2026-12-20 사용자 「1번 기준으로 통일, 자간 답답해서」) — 가는 숫자 22 「12.11」 + 작은 요일 「FRI」, 가운데 가는 선. 자간만 영상보다 살짝 넓게 */}
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 38, display: "flex", alignItems: "baseline", justifyContent: "center", gap: 12,
+        color: "#FFFFFF", fontVariantNumeric: "tabular-nums", textShadow: shade, pointerEvents: "none" }}>
+        {heroDates(p).map((d, k) => [
+          k ? <span key={"l" + k} aria-hidden="true" style={{ alignSelf: "center", width: 32, height: 1, background: "rgba(255,255,255,.8)", boxShadow: "0 0 8px rgba(0,0,0,.25)" }} /> : null,
+          <span key={k} style={{ whiteSpace: "nowrap" }}>
+            <span style={{ fontSize: 22, fontWeight: 300, letterSpacing: "0.02em" }}>{d.md}</span>
+            <span style={{ marginLeft: 3, fontSize: 10, fontWeight: 400, letterSpacing: "0.06em" }}>{d.dow}</span>
+          </span>,
+        ])}
       </div>
     </>
   );
