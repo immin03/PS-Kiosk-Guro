@@ -128,10 +128,11 @@ export default function Rolling({ children }) {
           ))}
           {/* 터치 안내 — 영상 차례에만 아래쪽에. 매장 DID(보이미) 화면과 같은 문구 · 자리(2026-12-21 사용자 사진) */}
           {showVideo && (cfg.touch.length > 0 || cfg.touchEn) && (
-            <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "18vh 6vw 7vh", textAlign: "center", color: "#FFFFFF", pointerEvents: "none",
-              background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.42) 100%)" }}>
-              {cfg.touch.map((t, i) => <div key={i} style={{ fontSize: "3.3vw", fontWeight: 500, lineHeight: 1.55, letterSpacing: "-0.01em" }}>{t}</div>)}
-              {cfg.touchEn && <div style={{ marginTop: "1.2vh", fontFamily: '"PS Haas", Pretendard, sans-serif', fontSize: "2.1vw", fontWeight: 400, lineHeight: 1.4, letterSpacing: "0.01em", opacity: .88 }}>{cfg.touchEn}</div>}
+            <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "14vh 8vw 6vh", textAlign: "center", color: "#FFFFFF", pointerEvents: "none",
+              /* 작고 가늘게(2026-12-22 사용자 「더 작고 세련되게」) — 바탕 그늘도 옅게 */
+              background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.30) 100%)" }}>
+              {cfg.touch.map((t, i) => <div key={i} style={{ fontSize: "2.5vw", fontWeight: 400, lineHeight: 1.6, letterSpacing: "0" }}>{t}</div>)}
+              {cfg.touchEn && <div style={{ marginTop: "1.1vh", fontFamily: '"PS Haas", Pretendard, sans-serif', fontSize: "1.55vw", fontWeight: 400, lineHeight: 1.4, letterSpacing: "0.04em", opacity: .75 }}>{cfg.touchEn}</div>}
             </div>
           )}
         </div>
