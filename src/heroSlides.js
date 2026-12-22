@@ -5,10 +5,11 @@
  * 구분 말은 「이벤트 · 쿠폰 이벤트 · 기획전」 셋만(2026-12-19 사용자 「가챠는 이벤트, 쿠폰도 쿠폰 이벤트」).
  * 누르면 웹 이벤트 페이지(info.phamasquare.com/promo/<slug>)를 키오스크 안에서 연다(App openEvent).
  * 그날 기간 안의 장만 건다. 하나도 없으면 PS-OS 원장 슬라이드(PromoBanner liveSlides)로 돌아간다.
- * 그림은 src/promo/ — 864×1080, 웰니스마스 표지는 인스타 최종 표지에서 로고만 뺀 것 */
+ * 그림은 src/promo/ — 864×1080, 웰니스마스 표지는 인스타 최종 표지에서 로고만 뺀 것.
+ * 웰니스마스 표지는 눈 내리는 영상판(2026-12-22 사용자 「영상 버전으로」) — 인스타 피드 표지 영상(1080×1350)에서 로고 자리만 정지 그림 하늘로 메움, 정지 그림은 포스터 */
 export const HERO = [
   /* 캠페인 표지는 합친 이벤트 목록(/promo — 캠페인 · 진행 중 이벤트 · 상품 · 일정 · 지난 이벤트 한 장)으로. 캠페인 페이지와 겹쳐서(2026-12-19 사용자) */
-  { id: "hero-2612-wellnessmas", img: "hero-2612-wellnessmas.jpg", kv: true, title: "파마스퀘어, 메리 웰니스마스",
+  { id: "hero-2612-wellnessmas", img: "hero-2612-wellnessmas.jpg", video: "hero-2612-wellnessmas.mp4", videoSec: 8, kv: true, title: "파마스퀘어, 메리 웰니스마스",
     slug: null, from: "2026-12-11", to: "2027-01-03" },
   { id: "hero-2612-pami", img: "hero-2612-pami.jpg", kind: "이벤트", title: "파미에게 소원을", sub: "소원을 트리에 걸면 10명 추첨 선물",
     slug: "pr-2612-pami-ornament", from: "2026-12-04", to: "2027-01-03" },

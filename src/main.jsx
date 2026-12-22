@@ -12,7 +12,8 @@ let DID = QS.get("did") || "";
 try { if (!DID) DID = sessionStorage.getItem("ps_did") || ""; } catch (e) {}
 const SHELL75 = !QS.has("inner") && /(^|\D)75(\D|$)/.test(DID);
 /* 롤링(?roll=1) — 키오스크 홈과 DID 영상을 차례로 돌리는 자체 페이지(Rolling.jsx, 설정은 public/rolling/rolling.json) */
-const ROLL = !SHELL75 && !QS.has("inner") && QS.get("roll") === "1";
+/* 75" 판도 판 전체를 덮어 돈다(2026-12-22) — 안쪽 키오스크(?inner)에는 걸지 않는다 */
+const ROLL = !QS.has("inner") && QS.get("roll") === "1";
 
 /* 키오스크 안에 키오스크 — 3D 월드 실패 화면의 「키오스크」 버튼 같은 링크가 iframe 안에서 키오스크를 열면
    머리줄 · 아래 탭이 두 겹이 된다(2026-11-25 구로 사진). 같은 주소의 바깥 창이 있으면 바깥 창을 바꾼다.
@@ -25,6 +26,6 @@ if (!QS.has("inner") && window.top !== window.self) {
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    {SHELL75 ? <Shell75 /> : ROLL ? <Rolling><KioskApp /></Rolling> : <KioskApp />}
+    {SHELL75 ? (ROLL ? <Rolling><Shell75 /></Rolling> : <Shell75 />) : ROLL ? <Rolling><KioskApp /></Rolling> : <KioskApp />}
   </React.StrictMode>
 );

@@ -309,6 +309,7 @@ if (INNER) {
   window.addEventListener("message", (e) => {
     if (e.origin !== window.location.origin) return;
     const m = e.data; if (m && m.psNav === "back") { if (window.__psBack) window.__psBack(); return; }   /* 75" 판의 3D 전체 화면에서 「처음으로」 → 월드 칸 닫기 */
+    if (m && m.psRollHome) { window.dispatchEvent(new Event("ps-roll-home")); return; }   /* 75" 판 롤링이 다시 돌 때 → 홈으로 */
     if (!m || m.psKbd !== "key" || !kbd.cur) return;
     const v = kbd.cur.value;
     const nv = m.k === "back" ? backKey(v) : typeKey(v, m.k);

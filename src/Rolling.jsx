@@ -82,9 +82,18 @@ export default function Rolling({ children }) {
     if (!cfg) return;
     let timer;
     /* 다시 돌 때는 키오스크부터 홈으로 — 가이드 · 월드는 키오스크 자체 처음으로가 300초라 100초 뒤에도 보던 화면이 남아 있었다(2026-12-21) */
-    const resume = () => { window.dispatchEvent(new Event("ps-roll-home")); setIdx(0); setOn(true); };
+    /* 75" 판(Shell75)은 키오스크가 안쪽 iframe 이라 그쪽에도 홈으로 돌아가라고 알린다 */
+    const resume = () => {
+      window.dispatchEvent(new Event("ps-roll-home"));
+      document.querySelectorAll("iframe").forEach((f) => { try { f.contentWindow.postMessage({ psRollHome: true }, window.location.origin); } catch (e) {} });
+      setIdx(0); setOn(true);
+    };
     const touch = () => { setOn(false); clearTimeout(timer); timer = setTimeout(resume, cfg.idleSec * 1000); };
-    const onMsg = (e) => { const t = e.data && e.data.type; if (t === "ps-guide-activity" || t === "ps-world-activity") touch(); };
+    /* 75" 판 안쪽 키오스크는 누를 때마다 psShell kbd 알림을 보낸다(App toShell) — 그것만 손님 손으로 센다(page 알림은 화면이 뜰 때도 와서 빼고) */
+    const onMsg = (e) => {
+      const d = e.data; const t = d && d.type;
+      if (t === "ps-guide-activity" || t === "ps-world-activity" || (d && d.psShell && d.kbd && e.origin === window.location.origin)) touch();
+    };
     const evs = ["pointerdown", "keydown", "wheel", "touchstart"];
     evs.forEach((e) => window.addEventListener(e, touch, { passive: true, capture: true }));
     window.addEventListener("message", onMsg);
@@ -121,8 +130,8 @@ export default function Rolling({ children }) {
           {showVideo && (cfg.touch.length > 0 || cfg.touchEn) && (
             <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "18vh 6vw 7vh", textAlign: "center", color: "#FFFFFF", pointerEvents: "none",
               background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.42) 100%)" }}>
-              {cfg.touch.map((t, i) => <div key={i} style={{ fontSize: "4.4vw", fontWeight: 600, lineHeight: 1.5, letterSpacing: "-0.01em" }}>{t}</div>)}
-              {cfg.touchEn && <div style={{ marginTop: "1.6vh", fontSize: "2.7vw", fontWeight: 400, lineHeight: 1.4, opacity: .92 }}>{cfg.touchEn}</div>}
+              {cfg.touch.map((t, i) => <div key={i} style={{ fontSize: "3.3vw", fontWeight: 500, lineHeight: 1.55, letterSpacing: "-0.01em" }}>{t}</div>)}
+              {cfg.touchEn && <div style={{ marginTop: "1.2vh", fontFamily: '"PS Haas", Pretendard, sans-serif', fontSize: "2.1vw", fontWeight: 400, lineHeight: 1.4, letterSpacing: "0.01em", opacity: .88 }}>{cfg.touchEn}</div>}
             </div>
           )}
         </div>
