@@ -73,7 +73,8 @@ export default function Shell75() {
       <style>{"@keyframes ps-qr-float { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -0.9cqh); } }"}</style>
       {/* 9:16 무대 — 가로 · 세로를 한 단위(무대 크기)로 잡아, 창 비율이 달라도(미리보기) 간격이 어긋나지 않는다. 실제 75"(9:16)에서는 화면 전체 */}
       <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: "min(100vw, 56.25vh)", height: "min(100vh, 177.78vw)", containerType: "size" }}>
-      <div style={{ position: "absolute", top: "9.5cqh", left: 0, right: 0, textAlign: "center" }}>
+      {/* 제목 묶음은 판 바로 위에 붙인다 — 판 자리(FRAME_TOP)는 손 높이라 고정, 묶음이 위로 떠 판까지 8cqh 가 비었다(2026-12-20 사용자 「사이 여백만 너무 넓어」) */}
+      <div style={{ position: "absolute", top: "12.8cqh", left: 0, right: 0, textAlign: "center" }}>
         <img src={LOGO} alt="PHAMA SQUARE" style={{ height: "2cqh", display: "block", margin: "0 auto", filter: "brightness(0) invert(1)" }} />
         <div style={{ marginTop: "2.6cqh", fontSize: "5.4cqw", fontWeight: 600, color: "#FFFFFF", letterSpacing: "-0.02em" }}>파마스퀘어 {STORE_CONFIG.name}</div>
         <div style={{ marginTop: "1.2cqh", fontSize: "2.5cqw", fontWeight: 300, color: "#FFFFFF", whiteSpace: "nowrap" }}>
@@ -108,10 +109,10 @@ export default function Shell75() {
         </div>
       </div>
 
-      {/* 판 양옆 꺾쇠 — 홈 배너 이전 · 다음(2026-11-22 사용자 「좌우 스와이프 버튼 세련되게 꺾쇠만」). 홈에서만, 자판이 열리면 숨긴다 */}
+      {/* 판 양옆 꺾쇠 — 판 세로 가운데(배너가 판을 거의 채워 배너 가운데와 같다, 2026-12-20 「화살표가 위로 쏠려」). 홈 배너 이전 · 다음(2026-11-22 사용자 「좌우 스와이프 버튼 세련되게 꺾쇠만」). 홈에서만, 자판이 열리면 숨긴다 */}
       {page === "home" && !kb && [[-1, "이전 혜택 보기", "M14.5 5 7.5 12l7 7", { left: 0 }], [1, "다음 혜택 보기", "M9.5 5l7 7-7 7", { right: 0 }]].map(([d, label, path, side]) => (
         <button key={d} type="button" aria-label={label} onClick={() => sendBanner(d)}
-          style={{ position: "absolute", top: `${FRAME_TOP * 100 + 22.3 * SHELL_FRAME_W - 8}cqh`, height: "16cqh", width: `${(1 - SHELL_FRAME_W) * 50}cqw`, padding: 0, border: 0, background: "none", cursor: "pointer",
+          style={{ position: "absolute", top: `${(FRAME_TOP + FRAME_H / 2) * 100 - 8}cqh`, height: "16cqh", width: `${(1 - SHELL_FRAME_W) * 50}cqw`, padding: 0, border: 0, background: "none", cursor: "pointer",
             display: "flex", alignItems: "center", justifyContent: "center", color: "#FFFFFF", WebkitTapHighlightColor: "transparent", ...side }}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
             style={{ width: "5.2cqw", height: "5.2cqw", opacity: .9, filter: "drop-shadow(0 1px 4px rgba(0,0,0,.35))" }}><path d={path} /></svg>

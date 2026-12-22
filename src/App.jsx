@@ -115,10 +115,9 @@ const topSub = (lang, type) =>
 /* 홈 카테고리 카드. 브랜드존은 예전에 건기식 목록에 섞여 있었는데,
    정본 기준으로 갈라내면 갈 곳이 없어져서 자기 자리를 줍니다. */
 const BRAND_CARD = { label: "브랜드 존", emoji: "💎", type: "brand" };
-const FIND_BRAND_CARD = { label: "브랜드 찾기", emoji: "🔎", type: "findBrand" };
-/* 다섯이면 한 칸이 비어 어색합니다. 브랜드 찾기를 더해 세 칸씩 두 줄로 맞춥니다. */
+/* 홈 칸에서는 브랜드 찾기를 뺀다 — 여섯 칸을 세 칸씩 두 줄로(2026-12-20 사용자 「브랜드 찾기 없애고 3*2로」). 브랜드 찾기는 검색 「브랜드」 탭이 맡는다 */
 /* 그 지점에 상품이 하나도 없는 분류는 걷는다(2026-11-17 하남 — 키즈 매대가 없어 「0개 상품」 칸이 떴다) */
-const HOME_CATS = [...TOP_CATS, BRAND_CARD, FIND_BRAND_CARD].filter((c) => c.type === "findBrand" || countOf(c.type) > 0);
+const HOME_CATS = [...TOP_CATS, BRAND_CARD].filter((c) => countOf(c.type) > 0);
 
 const legacyZoneOf = (code) => {
   const c = String(code || "");
@@ -663,10 +662,10 @@ export default function KioskApp() {
       </Section>
 
       <Section title={t(lang,"catShortcut")} count={HOME_CATS.length}>
-        {/* 회색 상자 네 칸 줄(2026-12-19 사용자 샘플 확정) — 옆으로 밀지 않고 한눈에 */}
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(4, minmax(0, 1fr))", gap:"16px 8px" }}>
-          {HOME_CATS.map(item => <BoxTile key={item.label} emoji={item.emoji} title={homeCatLabel(item)} onClick={() => openCat(item)} />)}
-        </div>
+        {/* 작은 회색 상자 한 줄, 옆으로 밀기(2026-12-20 사용자 「아이콘 너무 커 줄여 스와이프형으로」 · 「아이콘 크기 더 줄이고 간격 줄여」) */}
+        <ChipRow swipe gap={4}>
+          {HOME_CATS.map(item => <div key={item.label} style={{ flex: "0 0 68px" }}><BoxTile emoji={item.emoji} title={homeCatLabel(item)} max={64} onClick={() => openCat(item)} /></div>)}
+        </ChipRow>
       </Section>
 
       {/* 첫 화면이 하던 이벤트 · 홈페이지 — 홈 안의 목록 줄로(2026-11-17 홈을 메인으로) */}
@@ -681,11 +680,12 @@ export default function KioskApp() {
           {/* 하남은 파마스퀘어 월드(3D) 칸을 맨 위 한 줄로 — 아래 탭 「홈」으로 나와도 다시 들어갈 길(2026-11-22 사용자 「다시 메타버스로 돌아갈 수가 없어」) */}
           {[...(WORLD_STORES.includes(STORE) ? [["🌏","gateWorld","gateWorldSub","world"]] : []), ["🕹️","gateArcade","gateArcadeSub","arcade"], ["🎟️","gateEvent","gateEventSub","events"],["🌐","gateSite","gateSiteSub","site"]].map(([em,k,sk,pg]) => (
             <div key={k} className="ui-tile" role="button" onClick={() => pg === "events" ? tabTo("events") : navTo(pg)}
-              style={{ gridColumn: (pg === "arcade" && !WORLD_STORES.includes(STORE)) ? "1 / -1" : undefined, display:"flex", alignItems:"center", gap:10, padding:"12px 12px", border:"1px solid #E2E5E8", borderRadius:10, background:"#FFFFFF", cursor:"pointer", minWidth:0 }}>
-              <Emo e={em} size={26} />
+              style={{ gridColumn: (pg === "arcade" && !WORLD_STORES.includes(STORE)) ? "1 / -1" : undefined, display:"flex", alignItems:"center", gap:10, padding:"14px 8px 14px 12px", borderRadius:12, background:"#F5F6F7", cursor:"pointer", minWidth:0 }}>
+              {/* 카테고리 상자와 같은 회색 면, 그림은 흰 둥근 판 위(2026-12-20 사용자 「디자인 개선해봐 이거도」) — 테두리 없이 */}
+              <span aria-hidden="true" style={{ flexShrink:0, display:"grid", placeItems:"center", width:36, height:36, borderRadius:9, background:"#FFFFFF" }}><Emo e={em} size={22} /></span>
               <span style={{ minWidth:0 }}>
-                <span style={{ display:"block", fontSize:14, fontWeight:600, color:"#2D373D", lineHeight:1.4 }}>{t(lang,k)}</span>
-                <span style={{ display:"block", fontSize:12, color:"#98A2AE", lineHeight:1.4, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{t(lang,sk)}</span>
+                <span style={{ display:"block", fontSize:14, fontWeight:600, color:"#2D373D", lineHeight:1.35, letterSpacing:"-0.02em", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{t(lang,k)}</span>
+                <span style={{ display:"block", marginTop:2, fontSize:12, color:"#8A949E", lineHeight:1.35, letterSpacing:"-0.01em", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{t(lang,sk)}</span>
               </span>
               {/* 꺾쇠(2026-11-18 사용자 「얘도 > 넣으라고」) — 건강 가이드 더 보기와 같은 꼴, 올리면 오른쪽으로 2 */}
               <svg className="ui-chev" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ marginLeft:"auto", flexShrink:0, transition:"transform .15s" }}>

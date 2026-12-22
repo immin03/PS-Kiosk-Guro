@@ -79,7 +79,7 @@ export function Section({ title, count, right, children, gap = GAP }) {
 }
 
 /* 이모지는 그림으로(2026-12-19 사용자 「키오스크에서는 이모지 이상하게 뜰 거 아냐 · 이모지를 이미지로 얹히면 되잖아」).
-   매장 기기 글꼴마다 이모지가 다르게(흑백 · 빈칸) 나와서 Microsoft Fluent 3D 이모지(MIT)를 public/emoji/<코드>.webp 로 싣는다.
+   매장 기기 글꼴마다 이모지가 다르게(흑백 · 빈칸) 나와서 애플 이모지(2026-12-20 회사 사용 허락, 출처는 public/emoji/LICENSE.txt)를 public/emoji/<코드>.webp 로 싣는다.
    피부색 · 변형 선택자는 떼고 찾는다. 파일이 없으면 글자 그대로 */
 const emoKey = (e) => [...String(e)].map((c) => c.codePointAt(0)).filter((p) => p !== 0xfe0f && !(p >= 0x1f3fb && p <= 0x1f3ff)).map((p) => p.toString(16)).join("-");
 const EMO_BASE = (import.meta.env && import.meta.env.BASE_URL) || "./";
@@ -147,12 +147,12 @@ export function Tile({ emoji, title, onClick, width }) {
 }
 
 /* 홈 카테고리 — 회색 정사각 상자 안에 이모지, 이름은 상자 아래(2026-12-19 사용자 「기존 박스보다 이런 회색 박스 시안이 나은 듯」). 한 줄 네 칸 */
-export function BoxTile({ emoji, title, onClick }) {
+export function BoxTile({ emoji, title, onClick, max = 88 }) {
   return (
     <div className="ui-box" onClick={onClick} role="button" style={{ minWidth: 0, cursor: "pointer", textAlign: "center" }}>
-      <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: "100%", maxWidth: 88, aspectRatio: "1 / 1", margin: "0 auto 8px",
-        borderRadius: 18, background: "#F2F4F5", transition: "background .15s" }}><Emo e={emoji} size={40} /></span>
-      <span style={{ display: "block", fontSize: 13, fontWeight: 500, color: INK, lineHeight: 1.35, letterSpacing: "-0.01em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</span>
+      <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: "100%", maxWidth: max, aspectRatio: "1 / 1", margin: "0 auto 8px",
+        borderRadius: 14, background: "#F2F4F5", transition: "background .15s" }}><Emo e={emoji} size={Math.round(max * 0.44)} /></span>
+      <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: INK, lineHeight: 1.35, letterSpacing: "-0.03em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</span>
     </div>
   );
 }
@@ -169,9 +169,9 @@ export function Chip({ children, emoji, onClick }) {
   );
 }
 
-export function ChipRow({ children, swipe }) {
+export function ChipRow({ children, swipe, gap = 6 }) {
   return swipe
-    ? <div className="ui-swipe" style={{ display: "flex", gap: 6, overflowX: "auto", margin: `0 -${PAD}px`, padding: `0 ${PAD}px` }}>{children}</div>
+    ? <div className="ui-swipe" style={{ display: "flex", gap, overflowX: "auto", margin: `0 -${PAD}px`, padding: `0 ${PAD}px` }}>{children}</div>
     : <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{children}</div>;
 }
 
