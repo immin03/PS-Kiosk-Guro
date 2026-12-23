@@ -144,13 +144,13 @@ export default function Rolling({ children }) {
                 visibility: showVideo && i === idx ? "visible" : "hidden" }} />
           ))}
           {/* 터치 안내 — 영상 차례에만 맨 아래에. 1080 × 1920 판에서 짠 뒤 판 크기만큼 통째로 줄인다 — vw 로 적으면
-              html zoom 이 한 번 더 곱해져 글자가 두 배 넘게 커지고 영상 속 오너먼트를 덮었다(2026-12-23 사용자 「겹친다」). 글 덩어리는 아래 8% 안에만 */}
+              html zoom 이 한 번 더 곱해져 글자가 두 배 넘게 커지고 영상 속 오너먼트를 덮었다(2026-12-23 사용자 「겹친다」). 한글은 한 줄로 이어 오너먼트 아래 · 바닥 여백 88 사이에 */}
           {showVideo && !(cur && cur.touch === false) && (cfg.touch.length > 0 || cfg.touchEn) && (
             <div data-touch-guide style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 280 * scale, pointerEvents: "none",
               background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.45) 55%, rgba(0,0,0,.55) 100%)" }}>
-            <div style={{ position: "absolute", left: "50%", bottom: 0, width: 1080, marginLeft: -540, paddingBottom: 34,
+            <div style={{ position: "absolute", left: "50%", bottom: 0, width: 1080, marginLeft: -540, paddingBottom: 88,
               transform: `scale(${scale})`, transformOrigin: "50% 100%", textAlign: "center", whiteSpace: "nowrap", color: "#FFFFFF" }}>
-              {cfg.touch.map((t, i) => <div key={i} style={{ fontSize: 27, fontWeight: 400, lineHeight: 1.5 }}>{t}</div>)}
+              {cfg.touch.length > 0 && <div style={{ fontSize: 27, fontWeight: 400, lineHeight: 1.5 }}>{cfg.touch.join(" ")}</div>}
               {cfg.touchEn && <div style={{ marginTop: 10, fontFamily: '"PS Haas", Pretendard, sans-serif', fontSize: 17, fontWeight: 400, lineHeight: 1.4, letterSpacing: "0.04em", opacity: .75 }}>{cfg.touchEn}</div>}
             </div>
             </div>
