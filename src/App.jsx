@@ -857,7 +857,7 @@ export default function KioskApp() {
           {cats.map(cat => {
             const racks = cat.rackList || String(cat.racks || "").split(",").map(x => x.trim()).filter(Boolean);
             const img = racks.map(r => rackImg[r]).find(Boolean);
-            const no = racks.length > 1 ? rackNo(racks[0]) + "–" + rackNo(racks[racks.length - 1]) : rackNo(racks[0]);
+            const no = [...new Set([rackNo(racks[0]), rackNo(racks[racks.length - 1])])].join("–");
             return (
               <button key={cat.id} type="button" onClick={() => navTo("catDetail",{cat})}
                 style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:0, padding:0, border:"none", background:"none",
