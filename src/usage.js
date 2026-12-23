@@ -25,8 +25,8 @@ export const GUIDE_ORIGIN = /^https:\/\/(health\.phamasquare\.com|ps-aihealthgui
 export const SRC_RE = /^[A-Z0-9][A-Z0-9-]{2,39}(\.[0-9]{1,2})?$/;
 
 /* 공개용(anon) 키입니다 — 브라우저에 실려도 되는 값이고, 이 키로는 기록 쓰기 함수만 부를 수 있습니다. */
-const SUPABASE_URL = "https://jdondfrukwetncyxwrtt.supabase.co";
-const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impkb25kZnJ1a3dldG5jeXh3cnR0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3MjIxNjksImV4cCI6MjEwNjI5ODE2OX0.DJA-Eun7iT403KcJWFv0F6aLkAv5t0N2OZ3cu4AURNo";
+export const SUPABASE_URL = "https://jdondfrukwetncyxwrtt.supabase.co";
+export const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impkb25kZnJ1a3dldG5jeXh3cnR0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3MjIxNjksImV4cCI6MjEwNjI5ODE2OX0.DJA-Eun7iT403KcJWFv0F6aLkAv5t0N2OZ3cu4AURNo";
 
 const newSid = (now) => now.toString(36) + Math.random().toString(36).slice(2, 8);
 const clip = (s, n) => String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, n);
