@@ -4,6 +4,7 @@ import { STORE_PHOTOS } from "./storePhoto.js";
 import { STORE } from "./store.js";
 import WorldCta from "./WorldCta.jsx";
 import { liveHero, heroPeriod, heroDates } from "./heroSlides.js";
+import { playlog } from "./playlog.js";
 
 /* PS-OS 프로모션 화면에서 고친 현황 · 이름 · 기간 · 지점을 열 때 받아 덮는다(2026-11-19 사용자 「공개 통로 열기」).
    Supabase 함수 psos_promo_feed(PS-OS supabase/psos-promo-feed.sql)가 네 칸만 공개한다. 못 받으면 빌드 때 실린 값 그대로.
@@ -91,6 +92,8 @@ export default function PromoBanner({ onPress, interval = 5000, bleed = 0, bleed
   const drag = useRef(null), [dx, setDx] = useState(0), swiped = useRef(false);
   const n = items.length;
   const go = (d) => setI((x) => (x + d + n) % n);
+  /* 이 장이 걸린 날을 남긴다(하루 한 번) — PS-OS 「시안 교체 전후」 */
+  useEffect(() => { if (items[i]) playlog.banner(items[i].title); }, [i, n, today]);
   /* 75" 바깥 판의 좌우 꺾쇠(Shell75)가 보내는 넘김 */
   useEffect(() => {
     if (!new URLSearchParams(window.location.search).has("inner")) return;

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DEFAULT_ROLLING, normalizeRolling, nextIndex, videoUrl, planFor } from "./rolling.js";
 import { resolveBaseRelativeUrl } from "./baseRelativeUrl.js";
+import { playlog } from "./playlog.js";
 
 /* 키오스크 롤링(?roll=1, 2026-12-21 시험판) — 키오스크 홈 몇 초 → 영상 → 영상 → 키오스크 홈 … 끝없이.
  * 키오스크는 늘 밑에 깔려 있고, 영상 차례에만 화면 전체에 영상 판을 덮는다(키오스크를 다시 띄우지 않아 손님이 만질 때 바로 반응).
@@ -56,6 +57,9 @@ export default function Rolling({ children }) {
   const slides = plan.mode === "roll" ? plan.slides : [];
   const cur = on && slides.length ? slides[idx % slides.length] : null;
   const showDark = on && plan.mode === "dark";
+  /* 만진 순간 떠 있던 것 — 시안 기록(playlog)용. 롤링이 멈춘 뒤의 터치는 다시 적지 않는다 */
+  const curRef = useRef(null);
+  curRef.current = cur;
 
   /* 다음 차례 — 끝에서 처음으로 돌 때 설정을 다시 읽는다(못 읽으면 쓰던 것 그대로) */
   const next = useCallback(() => {
@@ -70,6 +74,7 @@ export default function Rolling({ children }) {
     if (!cur) return;
     const t = setTimeout(next, cur.sec * 1000);
     if (cur.type === "video") {
+      playlog.video(cur.name || cur.file);
       const v = vids.current[idx];
       if (v) { try { v.currentTime = 0; } catch (e) {} v.play().catch(() => {}); }
     }
@@ -88,7 +93,10 @@ export default function Rolling({ children }) {
       document.querySelectorAll("iframe").forEach((f) => { try { f.contentWindow.postMessage({ psRollHome: true }, window.location.origin); } catch (e) {} });
       setIdx(0); setOn(true);
     };
-    const touch = () => { setOn(false); clearTimeout(timer); timer = setTimeout(resume, cfg.idleSec * 1000); };
+    const touch = () => {
+      const c = curRef.current;
+      if (c) { curRef.current = null; playlog.touch(c.type === "video" ? c.name || c.file : "키오스크 홈"); }
+      setOn(false); clearTimeout(timer); timer = setTimeout(resume, cfg.idleSec * 1000); };
     /* 75" 판 안쪽 키오스크는 누를 때마다 psShell kbd 알림을 보낸다(App toShell) — 그것만 손님 손으로 센다(page 알림은 화면이 뜰 때도 와서 빼고) */
     const onMsg = (e) => {
       const d = e.data; const t = d && d.type;
