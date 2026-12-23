@@ -1,5 +1,5 @@
 /* 자동 생성 — 직접 고치지 마세요. 갱신: node scripts/sync-products.mjs
- * 정본: PS-OS catalog/pog.json(구로 랙 자리) + catalog/products.json(상품 원장 2026-12-19).
+ * 정본: PS-OS catalog/pog.json(구로 랙 자리) + catalog/products.json(상품 원장 2026-12-23).
  * 빌드할 때만 읽습니다. 앱 코드에서 import 하지 마세요 — scripts/publish-catalog.mjs 가 화면별 조각으로 나눕니다.
  */
 
@@ -193,7 +193,6 @@ export const ALL_BRANDS = [
   "바디네이처",
   "쿨리타",
   "바를",
-  "제론셀베인",
   "온도",
   "닥터말콤",
   "말콤",
@@ -203,7 +202,6 @@ export const ALL_BRANDS = [
   "엘리샤코이",
   "리브이셀",
   "에보카론",
-  "오드벨",
   "디퍼",
   "믹순",
   "아줄렌",
@@ -20246,73 +20244,6 @@ export const ALL_PRODUCTS = [
     "price": 26100
   },
   {
-    "name": "리커버랩",
-    "brand": "제론셀베인",
-    "cat": "브랜드존",
-    "rack": "H1",
-    "zone": "H",
-    "en": "",
-    "benefit": "브랜드존 · 섹션 H1",
-    "spec": "",
-    "sale": 0,
-    "bc": "8800276317619",
-    "price": 46000,
-    "img": "./thumbs/8800276317619.webp"
-  },
-  {
-    "name": "스킨토너",
-    "brand": "제론셀베인",
-    "cat": "브랜드존",
-    "rack": "H1",
-    "zone": "H",
-    "en": "",
-    "benefit": "브랜드존 · 섹션 H1",
-    "spec": "",
-    "sale": 0,
-    "bc": "8809985000324",
-    "price": 57000
-  },
-  {
-    "name": "썬크림",
-    "brand": "제론셀베인",
-    "cat": "브랜드존",
-    "rack": "H1",
-    "zone": "H",
-    "en": "",
-    "benefit": "브랜드존 · 섹션 H1",
-    "spec": "",
-    "sale": 0,
-    "bc": "8800296556005",
-    "price": 36000
-  },
-  {
-    "name": "앰플",
-    "brand": "제론셀베인",
-    "cat": "브랜드존",
-    "rack": "H1",
-    "zone": "H",
-    "en": "",
-    "benefit": "브랜드존 · 섹션 H1",
-    "spec": "",
-    "sale": 0,
-    "bc": "8809968204954",
-    "price": 78000
-  },
-  {
-    "name": "코어리바이탈 크림",
-    "brand": "제론셀베인",
-    "cat": "브랜드존",
-    "rack": "H1",
-    "zone": "H",
-    "en": "",
-    "benefit": "브랜드존 · 섹션 H1",
-    "spec": "",
-    "sale": 0,
-    "bc": "8809985000331",
-    "price": 73000,
-    "img": "./thumbs/8809985000331.webp"
-  },
-  {
     "name": "스킨 클로토 앰플",
     "brand": "온도",
     "cat": "브랜드존",
@@ -21119,45 +21050,6 @@ export const ALL_PRODUCTS = [
     "bc": "8809783301333",
     "price": 32000,
     "img": "./thumbs/8809783301333.webp"
-  },
-  {
-    "name": "글로우 스킨핏 콜라겐 마스크",
-    "brand": "오드벨",
-    "cat": "브랜드존",
-    "rack": "I1",
-    "zone": "I",
-    "en": "",
-    "benefit": "브랜드존 · 섹션 I1",
-    "spec": "",
-    "sale": 0,
-    "bc": "8809750462784",
-    "price": 35000
-  },
-  {
-    "name": "워터 브라이튼 톤업 썬크림",
-    "brand": "오드벨",
-    "cat": "브랜드존",
-    "rack": "I1",
-    "zone": "I",
-    "en": "",
-    "benefit": "브랜드존 · 섹션 I1",
-    "spec": "",
-    "sale": 0,
-    "bc": "8809968208112",
-    "price": 29000
-  },
-  {
-    "name": "피토 뮤신 리페어 크림",
-    "brand": "오드벨",
-    "cat": "브랜드존",
-    "rack": "I1",
-    "zone": "I",
-    "en": "",
-    "benefit": "브랜드존 · 섹션 I1",
-    "spec": "",
-    "sale": 0,
-    "bc": "8809795340689",
-    "price": 47000
   },
   {
     "name": "피디알엔큐브 미들샷 2000 세럼 30ml",
