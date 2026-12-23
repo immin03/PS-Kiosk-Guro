@@ -31,6 +31,15 @@ export default function Rolling({ children }) {
   /* 영상을 눌러 멈춘 손가락이 떼어질 때까지 판이 잠깐 받아 낸다 — 판이 사라진 자리 밑 키오스크 버튼이 눌리지 않게 */
   const [shield, setShield] = useState(false);
   const vids = useRef({});
+  /* 터치 안내 배율 — 1080 × 1920 기준. 키오스크가 html 에 거는 zoom(App.jsx)까지 들어간 판의 안쪽 크기로 잰다 */
+  const panel = useRef(null);
+  const [scale, setScale] = useState(0);
+  useEffect(() => {
+    const el = panel.current; if (!el) return;
+    const f = () => setScale(Math.min(el.clientWidth / 1080, el.clientHeight / 1920));
+    f(); const ro = new ResizeObserver(f); ro.observe(el);
+    return () => ro.disconnect();
+  }, [cfg]);
   /* 지금 할 일(planFor) — 바퀴가 끝날 때와 운영 시간 · 기간 경계에서만 바꾼다(도는 중간에 목록이 바뀌지 않게) */
   const [plan, setPlan] = useState({ mode: "kiosk", slides: [] });
   const cfgRef = useRef(null);
@@ -123,7 +132,7 @@ export default function Rolling({ children }) {
       {cfg && (
         /* 영상 판 — 영상 차례에만 보인다. 영상은 모두 미리 깔아 두고 지금 것만 보여 바로 잘라 넘긴다(검은 틈 없이).
            판을 누른 손가락은 밑의 키오스크 버튼을 누르지 않게 여기서 받는다 */
-        <div aria-hidden={!cover} data-rolling={showVideo ? "video" : showDark ? "dark" : "kiosk"} data-plan={plan.mode}
+        <div ref={panel} aria-hidden={!cover} data-rolling={showVideo ? "video" : showDark ? "dark" : "kiosk"} data-plan={plan.mode}
           onPointerDown={(e) => { if (cover) { e.preventDefault(); setShield(true); setTimeout(() => setShield(false), 500); } }}
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
           style={{ position: "fixed", inset: 0, zIndex: 2147483000, background: showDark ? "#000000" : showVideo ? cfg.bg : "transparent",
@@ -134,13 +143,16 @@ export default function Rolling({ children }) {
               style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: s.fit,
                 visibility: showVideo && i === idx ? "visible" : "hidden" }} />
           ))}
-          {/* 터치 안내 — 영상 차례에만 아래쪽에. 매장 DID(보이미) 화면과 같은 문구 · 자리(2026-12-21 사용자 사진) */}
+          {/* 터치 안내 — 영상 차례에만 맨 아래에. 1080 × 1920 판에서 짠 뒤 판 크기만큼 통째로 줄인다 — vw 로 적으면
+              html zoom 이 한 번 더 곱해져 글자가 두 배 넘게 커지고 영상 속 오너먼트를 덮었다(2026-12-23 사용자 「겹친다」). 글 덩어리는 아래 8% 안에만 */}
           {showVideo && !(cur && cur.touch === false) && (cfg.touch.length > 0 || cfg.touchEn) && (
-            <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "14vh 8vw 6vh", textAlign: "center", color: "#FFFFFF", pointerEvents: "none",
-              /* 작고 가늘게(2026-12-22 사용자 「더 작고 세련되게」) — 바탕 그늘도 옅게 */
-              background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.30) 100%)" }}>
-              {cfg.touch.map((t, i) => <div key={i} style={{ fontSize: "2.5vw", fontWeight: 400, lineHeight: 1.6, letterSpacing: "0" }}>{t}</div>)}
-              {cfg.touchEn && <div style={{ marginTop: "1.1vh", fontFamily: '"PS Haas", Pretendard, sans-serif', fontSize: "1.55vw", fontWeight: 400, lineHeight: 1.4, letterSpacing: "0.04em", opacity: .75 }}>{cfg.touchEn}</div>}
+            <div data-touch-guide style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 280 * scale, pointerEvents: "none",
+              background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.45) 55%, rgba(0,0,0,.55) 100%)" }}>
+            <div style={{ position: "absolute", left: "50%", bottom: 0, width: 1080, marginLeft: -540, paddingBottom: 34,
+              transform: `scale(${scale})`, transformOrigin: "50% 100%", textAlign: "center", whiteSpace: "nowrap", color: "#FFFFFF" }}>
+              {cfg.touch.map((t, i) => <div key={i} style={{ fontSize: 27, fontWeight: 400, lineHeight: 1.5 }}>{t}</div>)}
+              {cfg.touchEn && <div style={{ marginTop: 10, fontFamily: '"PS Haas", Pretendard, sans-serif', fontSize: 17, fontWeight: 400, lineHeight: 1.4, letterSpacing: "0.04em", opacity: .75 }}>{cfg.touchEn}</div>}
+            </div>
             </div>
           )}
         </div>
