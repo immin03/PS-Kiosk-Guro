@@ -82,9 +82,9 @@ test("touch: false 인 영상 장만 터치 안내를 끈다 — 지점 기기�
   const day = new Date("2026-12-24T03:00:00Z");
   const hn = planFor(cfg, "DD-KSK-ENT-V1", day).slides.filter((s) => s.type === "video");
   const gr = planFor(cfg, "DD-DID-ENT-75T-V2", day).slides.filter((s) => s.type === "video");
-  assert.ok(hn.some((s) => s.file === "2612-gacha-hanam.mp4" && s.touch === false));
-  assert.ok(gr.some((s) => s.file === "2612-gacha-guro.mp4" && s.touch === false));
-  assert.ok(!hn.some((s) => s.file === "2612-gacha-guro.mp4") && !gr.some((s) => s.file === "2612-gacha-hanam.mp4"));
+  assert.ok(hn.some((s) => s.file === "2612-gacha-red-hanam.mp4" && s.touch === false));
+  assert.ok(gr.some((s) => s.file === "2612-gacha-red-guro.mp4" && s.touch === false));
+  assert.ok(!hn.some((s) => s.file === "2612-gacha-red-guro.mp4") && !gr.some((s) => s.file === "2612-gacha-red-hanam.mp4"));
   assert.ok(hn.filter((s) => s.touch === false).length === 1 && hn.every((s) => s.touch === false || s.touch === undefined));
   const after = planFor(cfg, "DD-KSK-ENT-V1", new Date("2027-01-04T03:00:00Z")).slides;
   assert.ok(!after.some((s) => /gacha/.test(s.file || "")));
