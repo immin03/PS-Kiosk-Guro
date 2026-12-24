@@ -70,7 +70,10 @@ const MAP_ZONES = (() => {
 const CONCERN_EMOJI = { fatigue:"⚡", sleep_stress:"😴", probiotics:"🦠", immunity:"🛡️", joint:"🦴", liver_hangover:"🍺" };
 import { categoriesOf, countOf } from "./categories.js";
 import { RACK_BY_CODE, RACKS, CAT_SIGN, rackNo } from "./rackLayout.js";
-import { RACK_THUMB } from "./rackThumbs.js";
+import { RACK_THUMB, RACK_CUT } from "./rackThumbs.js";
+import { SHELF } from "./shelfLook.js";
+import { usualCut } from "./marketPrice.js";
+import { ShelfHero, ProductGrid, IngCards, CutPrice } from "./ShelfParts.jsx";
 import { BRAND, ZONE_COLOR, ZONE_FALLBACK } from "./theme.js";
 
 /* 옛 존 코드(A~E)는 랙 코드 앞글자에서 나옵니다. 카테고리 화면 이동에 그대로 씁니다. */
@@ -250,6 +253,19 @@ function StartButton({ onStart, lang }) {
 /* 지금 어느 지점인지 — 언어 바꾸기 왼쪽, 회색 글자만(2026-12-02 사용자 「메인은 어디 지점인지만 표기」 「그레이로 글자만」) */
 const STORE_LABEL = { guro: { ko: "구로점", en: "Guro", zh: "九老店" }, hanam: { ko: "하남점", en: "Hanam", zh: "河南店" } }[STORE];
 
+/* 머리줄 제목 — 늘 한 줄. 자리가 모자라면 영문을 빼고, 그래도 넘치면 글자를 한 단계 줄이고, 마지막에만 줄바꿈(2026-12-24) */
+function FitTitle({ title, sub }) {
+  const ref = useRef(null);
+  const [lv, setLv] = useState(sub ? 0 : 1);
+  useLayoutEffect(() => { const el = ref.current; if (el && lv < 3 && el.scrollWidth > el.clientWidth) setLv(lv + 1); }, [lv]);
+  useEffect(() => { let on = true; document.fonts?.ready.then(() => { const el = ref.current; if (on && el && el.scrollWidth > el.clientWidth) setLv((v) => Math.min(v + 1, 3)); }); return () => { on = false; }; }, []);
+  return (
+    <span ref={ref} style={{ flex:1, minWidth:0, overflow:"hidden", fontSize:lv < 2 ? 17 : 15, fontWeight:600, color:INK, lineHeight:1.3, wordBreak:"keep-all", whiteSpace:lv < 3 ? "nowrap" : "normal" }}>
+      {title}{sub && lv === 0 && <small style={{ marginLeft:6, fontSize:12, fontWeight:400, color:MUTED }}>{sub}</small>}
+    </span>
+  );
+}
+
 /* 머리줄 한 꼴 — 높이 56 · 흰 바탕 · 아래 선 하나. 홈은 가운데 로고(키움), 다른 화면은 ← + 제목(카테고리 상세는 매대 번호 + 영문 작게) */
 function TopBar({ title, onBack, isHome, lang, setLang, onStart, badge, sub, onHome }) {
   return (
@@ -275,9 +291,7 @@ function TopBar({ title, onBack, isHome, lang, setLang, onStart, badge, sub, onH
           {/* 매대 번호는 랙 상부 사인처럼 「번호 | 이름 영문」(2026-11-18 사용자) — 민트 상자 대신 글자 + 세로 선, 이름은 줄임표 대신 줄바꿈 */}
           {badge && <span style={{ flexShrink:0, display:"inline-flex", alignItems:"center", fontSize:17, fontWeight:600, color:INK, fontVariantNumeric:"tabular-nums" }}>
             {badge}<span aria-hidden="true" style={{ width:1, height:15, marginLeft:10, background:"#D9DDE1" }} /></span>}
-          <span style={{ flex:1, minWidth:0, fontSize:17, fontWeight:600, color:INK, lineHeight:1.3, wordBreak:"keep-all" }}>
-            {title}{sub && <small style={{ marginLeft:6, fontSize:12, fontWeight:400, color:MUTED }}>{sub}</small>}
-          </span>
+          <FitTitle key={title + "|" + sub} title={title} sub={sub} />
           <StartButton onStart={onStart} lang={lang} />
           {/* 건강 가이드 홈으로(2026-11-18 사용자) — 가이드 탭은 설문부터 열려서 가이드 홈으로 갈 길이 없었다. 뒤로 버튼과 같은 36 칸 */}
           {onHome && (
@@ -640,7 +654,9 @@ export default function KioskApp() {
                 <div style={{ width:120, height:120, borderRadius:10, background:"#F2F4F5", overflow:"hidden" }}><img src={x.img} alt="" loading="lazy" style={{ display:"block", width:"100%", height:"100%", objectFit:"cover" }}/></div>
                 <span style={{ display:"block", marginTop:7, fontSize:11, color:MUTED }}>{x.br}</span>
                 <span style={{ display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden", marginTop:1, fontSize:13, fontWeight:600, color:INK, lineHeight:1.4 }}>{x.name}{x.kinds > 1 && <span style={{ color:MINT }}> {x.kinds}종</span>}</span>
-                <span style={{ display:"block", marginTop:3, fontSize:14, fontWeight:700, color:INK }}>{x.pct > 0 && <span style={{ color:MINT, marginRight:4 }}>{x.pct}%</span>}{won(x.price)}</span>
+                {/* 평소 매장 판매가와 견준 값(2026-12-23 사용자 「평소보다 얼마 더 싸요, 몇 %」). 평소가를 모르면 행사가만 */}
+                <span style={{ display:"block", marginTop:3 }}>{usualCut(x.price, x.usual) ? <CutPrice lang={lang} c={usualCut(x.price, x.usual)} size={14}/>
+                  : <span style={{ fontSize:14, fontWeight:700, color:INK }}>{won(x.price)}</span>}</span>
               </div>
             ))}
           </div>
@@ -716,40 +732,38 @@ export default function KioskApp() {
   };
 
   /* 매대 안내 한 틀 — 키오스크 카테고리 상세 · 하남 매대 안내가 같은 차례 · 같은 부품(2026-11-17 「매대 안내랑 카테고리 상세를 합쳐야 함」).
-     한 줄 소개(큰 글씨) → 이런 분께(칩) → 고르는 기준(줄) → 매장 내 위치(지도) → 상품(줄). 문구는 PS-OS racks.json(CAT_SIGN) */
+     구매 가이드 개편 꼴(2026-12-17 1안)로 맞춤(2026-12-23 사용자 「여기같은 리스트로」): 화보와 제목 → 상품(두 칸 카드) → 매장 내 위치(지도) → 성분. 문구는 PS-OS racks.json(CAT_SIGN), 화보 · 성분 카드는 SHELF */
   const renderCatDetail = () => {
     const cat = cur.cat;
     const loaded = catalogByCat[cat.fileId];
     const prods = loaded?.products || [];
     const sg = CAT_SIGN[cat.name] || {};
     const firstRack = String(cat.racks || "").split(",")[0].trim();
-    const oneRack = !String(cat.racks || "").includes(",");
+    const look = String(cat.racks || "").split(",").map((x) => SHELF[x.trim()]).find(Boolean) || {};
+    const why = sg.why || [];
     return (
       <div style={{ padding:`20px ${PAD}px 24px` }}>
-        {(sg.head || sg.sub) && (
+        {look.hero ? <ShelfHero look={look} who={sg.who || []} kicker={cat.type === "brand" ? zoneLabel(lang,"브랜드존") : null}/>
+          : (sg.head || sg.sub) && (
           <div style={{ marginBottom:GAP }}>
-            {sg.head && <p style={{ margin:0, fontSize:20, fontWeight:600, color:INK, lineHeight:1.4, wordBreak:"keep-all" }}>{sg.head}</p>}
-            {sg.sub && <p style={{ ...LEAD, margin:"6px 0 0" }}>{sg.sub}</p>}
+            {sg.head && <h2 style={{ margin:0, fontSize:25, fontWeight:700, color:INK, lineHeight:1.3, wordBreak:"keep-all" }}>{sg.head}</h2>}
+            {((sg.who || []).length > 0 || sg.sub) && <p style={{ ...LEAD, margin:"6px 0 0" }}>{(sg.who || []).slice(0,3).join(", ") || sg.sub}</p>}
           </div>
         )}
-        {sg.who && sg.who.length > 0 && (
-          <Section title={t(lang,"whoFor")}><ChipRow>{sg.who.map((w) => <Chip key={w}>{w}</Chip>)}</ChipRow></Section>
-        )}
-        {sg.why && sg.why.length > 0 && (
-          <Section title={t(lang,"howToPick")}>
-            <Rows>{sg.why.map((w, i) => { const m = /^(.+?)\s+[—-]\s+(.+)$/.exec(w); return <Row key={i} title={m ? m[1] : w} sub={m ? m[2] : null} clamp={false} />; })}</Rows>
-          </Section>
-        )}
+        <Section title={t(lang,"productList")} count={prods.length || null}>
+          {!loaded ? <Loading lang={lang}/>
+            : prods.length>0 ? <ProductGrid key={cat.fileId} lang={lang} items={prods} market={liveMarket} onLocate={(prod) => navTo("location",{product:prod})}/>
+            : <p style={{ textAlign:"center", padding:24, fontSize:13, color:MUTED }}>{t(lang,"skuNote")}</p>}
+        </Section>
         <Section>
           <GuideMap lang={lang} heading={t(lang,"inStoreLocation")} did={visit.device} rack={RACK_BY_CODE[firstRack] ? firstRack : undefined}/>
         </Section>
-        <Section title={t(lang,"productList")} count={prods.length || null} gap={0}>
-          {!loaded ? <Loading lang={lang}/>
-            : prods.length>0 ? (
-              <VirtualProductList items={prods} itemKey={(p,i) => `${productKey(p)}|${i}`}
-                renderItem={(p) => <ProductCard p={p} hideRack={oneRack} onLocate={(prod) => navTo("location",{product:prod})}/>}/>
-            ) : <p style={{ textAlign:"center", padding:24, fontSize:13, color:MUTED }}>{t(lang,"skuNote")}</p>}
-        </Section>
+        {look.cards ? <Section title={t(lang,"ingTitle")} gap={0}><IngCards cards={look.cards}/></Section>
+          : why.length > 0 && (
+          <Section title={t(lang,"howToPick")} gap={0}>
+            <Rows>{why.map((w, i) => { const m = /^(.+?)\s+[—-]\s+(.+)$/.exec(w); return <Row key={i} title={m ? m[1] : w} sub={m ? m[2] : null} clamp={false} />; })}</Rows>
+          </Section>
+        )}
       </div>
     );
   };
@@ -830,6 +844,8 @@ export default function KioskApp() {
     const m = {}, byBc = {};
     searchIndex.products.forEach(p => { if (p.img && p.bc) byBc[p.bc] = p.img; if (p.img && p.rack && !m[p.rack]) m[p.rack] = p.img; });
     Object.keys(RACK_THUMB).forEach(r => { if (byBc[RACK_THUMB[r]]) m[r] = byBc[RACK_THUMB[r]]; });
+    /* 따 둔 누끼 먼저, 빈 글자는 쓸 사진이 없어 그림 아이콘(2026-12-23 사용자 「누끼 이상한 애들 제품 바꿔」, scripts/rack-thumb-picks.json) */
+    Object.keys(RACK_CUT).forEach(r => { if (RACK_CUT[r]) m[r] = RACK_CUT[r]; else delete m[r]; });
     return m;
   }, [searchIndex.products]);
   const renderSubGrid = () => {
@@ -852,7 +868,7 @@ export default function KioskApp() {
           {cats.map(cat => {
             const racks = cat.rackList || String(cat.racks || "").split(",").map(x => x.trim()).filter(Boolean);
             const img = racks.map(r => rackImg[r]).find(Boolean);
-            const no = racks.length > 1 ? rackNo(racks[0]) + "–" + rackNo(racks[racks.length - 1]) : rackNo(racks[0]);
+            const no = [...new Set([rackNo(racks[0]), rackNo(racks[racks.length - 1])])].join("–");
             return (
               <button key={cat.id} type="button" onClick={() => navTo("catDetail",{cat})}
                 style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:0, padding:0, border:"none", background:"none",
