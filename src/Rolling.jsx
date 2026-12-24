@@ -179,10 +179,10 @@ export default function Rolling({ children }) {
           {showVideo && !(cur && cur.touch === false) && (cfg.touch.length > 0 || cfg.touchEn) && (
             <div data-touch-guide style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 280 * scale, pointerEvents: "none",
               background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.45) 55%, rgba(0,0,0,.55) 100%)" }}>
-            <div style={{ position: "absolute", left: "50%", bottom: 0, width: 1080, marginLeft: -540, paddingBottom: 88,
+            <div style={{ position: "absolute", left: "50%", bottom: 0, width: 1080, marginLeft: -540, paddingBottom: 116,
               transform: `scale(${scale})`, transformOrigin: "50% 100%", textAlign: "center", whiteSpace: "nowrap", color: "#FFFFFF" }}>
-              {cfg.touch.length > 0 && <div style={{ fontSize: 27, fontWeight: 400, lineHeight: 1.5 }}>{cfg.touch.join(" ")}</div>}
-              {cfg.touchEn && <div style={{ marginTop: 10, fontFamily: '"PS Haas", Pretendard, sans-serif', fontSize: 17, fontWeight: 400, lineHeight: 1.4, letterSpacing: "0.04em", opacity: .75 }}>{cfg.touchEn}</div>}
+              {cfg.touch.length > 0 && <div style={{ fontSize: 27, fontWeight: 300, lineHeight: 1.5 }}>{cfg.touch.join(" ")}</div>}
+              {cfg.touchEn && <div style={{ marginTop: 20, fontFamily: '"PS Haas", Pretendard, sans-serif', fontSize: 17, fontWeight: 400, lineHeight: 1.4, letterSpacing: "0.04em", opacity: .75 }}>{cfg.touchEn}</div>}
             </div>
             </div>
           )}
