@@ -76,7 +76,7 @@
         {
           "type": "video",
           "name": "스노우볼 가챠 하남 (QR gacha-hn)",
-          "file": "2612-gacha-hanam.mp4",
+          "file": "2612-gacha-soft-hanam.mp4",
           "sec": 20,
           "fit": "cover",
           "touch": false,
@@ -120,7 +120,7 @@
         {
           "type": "video",
           "name": "스노우볼 가챠 구로 (QR gacha-gr)",
-          "file": "2612-gacha-guro.mp4",
+          "file": "2612-gacha-soft-guro.mp4",
           "sec": 20,
           "fit": "cover",
           "touch": false,

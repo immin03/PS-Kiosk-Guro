@@ -12,7 +12,8 @@ const CFG_URL = resolveBaseRelativeUrl(import.meta.env.BASE_URL, "rolling/rollin
 const BASE = import.meta.env.BASE_URL;
 /* 이 기기 코드 — 주소의 ?did=, 빠졌으면 이 탭에 기억한 것(main.jsx 와 같은 규칙). 기기마다 목록 · 운영 시간이 다를 수 있다 */
 const DID = (() => { let d = ""; try { d = new URLSearchParams(window.location.search).get("did") || sessionStorage.getItem("ps_did") || ""; } catch (e) {} return d; })();
-const PLAN_CHECK_MS = 30_000;   /* 운영 시간 · 기간 경계를 이만큼마다 다시 본다 */
+const PLAN_CHECK_MS = 30_000;
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";   /* 운영 시간 · 기간 경계를 이만큼마다 다시 본다 */
 
 async function loadCfg() {
   try {
@@ -85,7 +86,10 @@ export default function Rolling({ children }) {
     if (cur.type === "video") {
       playlog.video(cur.name || cur.file);
       const v = vids.current[idx];
-      if (v) { try { v.currentTime = 0; } catch (e) {} v.play().catch(() => {}); }
+      /* 틀지 못하면(디코더 부족 · 파일 오류) 회색 재생 표시를 띄워 둔 채 sec 초를 버티지 않고 곧바로 넘긴다(2026-12-23 구로 셋탑 「마지막에 이런 화면」) */
+      let skip;
+      if (v) { try { v.currentTime = 0; } catch (e) {} v.play().catch(() => { skip = setTimeout(next, 800); }); }
+      return () => { clearTimeout(t); clearTimeout(skip); };
     }
     return () => clearTimeout(t);
   }, [cur, idx, next]);
@@ -117,6 +121,23 @@ export default function Rolling({ children }) {
     return () => { clearTimeout(timer); evs.forEach((e) => window.removeEventListener(e, touch, { capture: true })); window.removeEventListener("message", onMsg); };
   }, [cfg]);
 
+  /* 영상 판이 덮는 동안 밑 키오스크 홈의 배너 영상(다섯 편이 동시에 돈다)은 멈춘다 — 안 보이는데 셋탑 디코더를 다 차지해
+     롤링 영상이 열리지 못했다(2026-12-23 구로 「마지막에 이런 화면」). 판이 걷히면 멈췄던 것만 다시 튼다 */
+  const coverVid = on && !!(cur && cur.type === "video");
+  useEffect(() => {
+    if (!coverVid) return;
+    /* 배너는 넘길 때마다 스스로 다시 트므로, 덮는 동안 틀리는 것도 그때그때 멈춘다(play 를 문서에서 잡음) */
+    const held = new Set();
+    const hold = (v) => { if (!v || v.tagName !== "VIDEO" || (panel.current && panel.current.contains(v))) return; held.add(v); try { v.pause(); } catch (e) {} };
+    document.querySelectorAll("video").forEach((v) => { if (!v.paused) hold(v); });
+    const onPlay = (e) => hold(e.target);
+    document.addEventListener("play", onPlay, true);
+    return () => {
+      document.removeEventListener("play", onPlay, true);
+      held.forEach((v) => { if (v.isConnected) v.play().catch(() => {}); });
+    };
+  }, [coverVid]);
+
   /* 멈추면 영상도 멈춘다 */
   useEffect(() => {
     if (on) return;
@@ -124,6 +145,13 @@ export default function Rolling({ children }) {
   }, [on]);
 
   const showVideo = !!(cur && cur.type === "video");
+  /* 깔아 둘 영상 — 지금 차례가 영상이면 그것, 그리고 그다음에 올 첫 영상 */
+  const keep = new Set();
+  if (slides.length) {
+    const n = slides.length, at = idx % n;
+    if (slides[at].type === "video") keep.add(at);
+    for (let k = 1; k <= n; k++) { const j = (at + k) % n; if (slides[j].type === "video") { keep.add(j); break; } }
+  }
   /* 판을 덮는 때 — 영상 차례, 또는 운영 시간 밖 검은 화면(dark). 둘 다 만지면 키오스크 */
   const cover = showVideo || showDark;
   return (
@@ -137,9 +165,12 @@ export default function Rolling({ children }) {
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
           style={{ position: "fixed", inset: 0, zIndex: 2147483000, background: showDark ? "#000000" : showVideo ? cfg.bg : "transparent",
             visibility: cover || shield ? "visible" : "hidden", pointerEvents: cover || shield ? "auto" : "none" }}>
+          {/* 영상은 지금 것과 다음 영상만 깐다 — 셋탑(안드로이드 10)은 동시에 여는 영상 수에 한도가 있어 셋을 다 깔면 마지막 것이 안 열렸다(2026-12-23 구로).
+              poster 는 투명 한 점 — 첫 장면이 뜨기 전 웹뷰가 그리는 큰 회색 재생 표시를 막는다 */}
           {slides.map((s, i) => s.type === "video" && (
-            <video key={i + ":" + s.file} ref={(v) => { vids.current[i] = v; }} src={videoUrl(s.file, BASE)}
-              muted playsInline preload="auto" onEnded={() => { if (showVideo && i === idx) next(); }}
+            <video key={i + ":" + s.file} ref={(v) => { vids.current[i] = v; }} src={keep.has(i) ? videoUrl(s.file, BASE) : undefined}
+              poster={BLANK} muted playsInline preload="auto" onEnded={() => { if (showVideo && i === idx) next(); }}
+              onError={() => { if (showVideo && i === idx) next(); }}
               style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: s.fit,
                 visibility: showVideo && i === idx ? "visible" : "hidden" }} />
           ))}
@@ -148,10 +179,10 @@ export default function Rolling({ children }) {
           {showVideo && !(cur && cur.touch === false) && (cfg.touch.length > 0 || cfg.touchEn) && (
             <div data-touch-guide style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 280 * scale, pointerEvents: "none",
               background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.45) 55%, rgba(0,0,0,.55) 100%)" }}>
-            <div style={{ position: "absolute", left: "50%", bottom: 0, width: 1080, marginLeft: -540, paddingBottom: 88,
+            <div style={{ position: "absolute", left: "50%", bottom: 0, width: 1080, marginLeft: -540, paddingBottom: 116,
               transform: `scale(${scale})`, transformOrigin: "50% 100%", textAlign: "center", whiteSpace: "nowrap", color: "#FFFFFF" }}>
-              {cfg.touch.length > 0 && <div style={{ fontSize: 27, fontWeight: 400, lineHeight: 1.5 }}>{cfg.touch.join(" ")}</div>}
-              {cfg.touchEn && <div style={{ marginTop: 10, fontFamily: '"PS Haas", Pretendard, sans-serif', fontSize: 17, fontWeight: 400, lineHeight: 1.4, letterSpacing: "0.04em", opacity: .75 }}>{cfg.touchEn}</div>}
+              {cfg.touch.length > 0 && <div style={{ fontSize: 27, fontWeight: 300, lineHeight: 1.5 }}>{cfg.touch.join(" ")}</div>}
+              {cfg.touchEn && <div style={{ marginTop: 20, fontFamily: '"PS Haas", Pretendard, sans-serif', fontSize: 17, fontWeight: 400, lineHeight: 1.4, letterSpacing: "0.04em", opacity: .75 }}>{cfg.touchEn}</div>}
             </div>
             </div>
           )}
