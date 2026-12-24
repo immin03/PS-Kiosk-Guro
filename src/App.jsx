@@ -253,6 +253,19 @@ function StartButton({ onStart, lang }) {
 /* 지금 어느 지점인지 — 언어 바꾸기 왼쪽, 회색 글자만(2026-12-02 사용자 「메인은 어디 지점인지만 표기」 「그레이로 글자만」) */
 const STORE_LABEL = { guro: { ko: "구로점", en: "Guro", zh: "九老店" }, hanam: { ko: "하남점", en: "Hanam", zh: "河南店" } }[STORE];
 
+/* 머리줄 제목 — 늘 한 줄. 자리가 모자라면 영문을 빼고, 그래도 넘치면 글자를 한 단계 줄이고, 마지막에만 줄바꿈(2026-12-24) */
+function FitTitle({ title, sub }) {
+  const ref = useRef(null);
+  const [lv, setLv] = useState(sub ? 0 : 1);
+  useLayoutEffect(() => { const el = ref.current; if (el && lv < 3 && el.scrollWidth > el.clientWidth) setLv(lv + 1); }, [lv]);
+  useEffect(() => { let on = true; document.fonts?.ready.then(() => { const el = ref.current; if (on && el && el.scrollWidth > el.clientWidth) setLv((v) => Math.min(v + 1, 3)); }); return () => { on = false; }; }, []);
+  return (
+    <span ref={ref} style={{ flex:1, minWidth:0, overflow:"hidden", fontSize:lv < 2 ? 17 : 15, fontWeight:600, color:INK, lineHeight:1.3, wordBreak:"keep-all", whiteSpace:lv < 3 ? "nowrap" : "normal" }}>
+      {title}{sub && lv === 0 && <small style={{ marginLeft:6, fontSize:12, fontWeight:400, color:MUTED }}>{sub}</small>}
+    </span>
+  );
+}
+
 /* 머리줄 한 꼴 — 높이 56 · 흰 바탕 · 아래 선 하나. 홈은 가운데 로고(키움), 다른 화면은 ← + 제목(카테고리 상세는 매대 번호 + 영문 작게) */
 function TopBar({ title, onBack, isHome, lang, setLang, onStart, badge, sub, onHome }) {
   return (
@@ -278,9 +291,7 @@ function TopBar({ title, onBack, isHome, lang, setLang, onStart, badge, sub, onH
           {/* 매대 번호는 랙 상부 사인처럼 「번호 | 이름 영문」(2026-11-18 사용자) — 민트 상자 대신 글자 + 세로 선, 이름은 줄임표 대신 줄바꿈 */}
           {badge && <span style={{ flexShrink:0, display:"inline-flex", alignItems:"center", fontSize:17, fontWeight:600, color:INK, fontVariantNumeric:"tabular-nums" }}>
             {badge}<span aria-hidden="true" style={{ width:1, height:15, marginLeft:10, background:"#D9DDE1" }} /></span>}
-          <span style={{ flex:1, minWidth:0, fontSize:17, fontWeight:600, color:INK, lineHeight:1.3, wordBreak:"keep-all" }}>
-            {title}{sub && <small style={{ marginLeft:6, fontSize:12, fontWeight:400, color:MUTED }}>{sub}</small>}
-          </span>
+          <FitTitle key={title + "|" + sub} title={title} sub={sub} />
           <StartButton onStart={onStart} lang={lang} />
           {/* 건강 가이드 홈으로(2026-11-18 사용자) — 가이드 탭은 설문부터 열려서 가이드 홈으로 갈 길이 없었다. 뒤로 버튼과 같은 36 칸 */}
           {onHome && (
