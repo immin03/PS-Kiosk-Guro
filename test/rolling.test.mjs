@@ -1,5 +1,5 @@
 import test from "node:test";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { normalizeRolling, nextIndex, videoUrl } from "../src/rolling.js";
 
@@ -112,4 +112,12 @@ test("PS-OS 에서 내린 영상은 그 지점에서만 빠지고 키오스크 �
   assert.deepEqual(names(["guro:a.mp4"], "hanam"), ["kiosk", "a.mp4", "kiosk", "b.mp4"]);
   assert.equal(planFor(cfg, "X", now, ["guro:a.mp4", "guro:b.mp4"], "guro").mode, "kiosk");
   assert.deepEqual(names([], "guro"), ["kiosk", "a.mp4", "kiosk", "b.mp4"]);
+});
+
+test("롤링 폴더의 영상은 모두 목록이나 보관(archive)에 적혀 있다 — 내린 영상이 이름만 남지 않게", () => {
+  const dir = new URL("../public/rolling/", import.meta.url), raw = JSON.parse(readFileSync(new URL("rolling.json", dir), "utf8"));
+  const used = new Set([raw, ...Object.values(raw.devices)].flatMap((d) => (d.slides || []).map((s) => s.file)).concat((raw.archive || []).flatMap((a) => [a.file, ...(a.prev || [])])));
+  assert.deepEqual(readdirSync(dir).filter((f) => /\.mp4$/.test(f) && !used.has(f)), []);
+  for (const a of raw.archive) assert.ok(a.store && a.name && /^\d{4}-\d{2}-\d{2}$/.test(a.to));
+  assert.equal(normalizeRolling(raw).archive, undefined);
 });
