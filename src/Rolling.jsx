@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DEFAULT_ROLLING, normalizeRolling, nextIndex, videoUrl, planFor } from "./rolling.js";
 import { resolveBaseRelativeUrl } from "./baseRelativeUrl.js";
 import { playlog } from "./playlog.js";
+import { SUPABASE_URL, SUPABASE_ANON } from "./usage.js";
+import { STORE } from "./store.js";
 
 /* 키오스크 롤링(?roll=1, 2026-12-21 시험판) — 키오스크 홈 몇 초 → 영상 → 영상 → 키오스크 홈 … 끝없이.
  * 키오스크는 늘 밑에 깔려 있고, 영상 차례에만 화면 전체에 영상 판을 덮는다(키오스크를 다시 띄우지 않아 손님이 만질 때 바로 반응).
@@ -15,11 +17,30 @@ const DID = (() => { let d = ""; try { d = new URLSearchParams(window.location.s
 const PLAN_CHECK_MS = 30_000;
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";   /* 운영 시간 · 기간 경계를 이만큼마다 다시 본다 */
 
+/* PS-OS 에서 내린 영상 — 못 읽으면(망 끊김 · 함수 없음) 마지막으로 읽은 것을 그대로 쓴다. 4초 안에 답이 없어도 롤링은 돈다 */
+const OFF_KEY = "ps_roll_off";
+let OFF = [];
+try { OFF = JSON.parse(localStorage.getItem(OFF_KEY) || "[]") || []; } catch (e) {}
+async function loadOff() {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000);
+  try {
+    const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/psos_rolling_off", { method: "POST", signal: ctl.signal, body: "{}",
+      headers: { apikey: SUPABASE_ANON, Authorization: "Bearer " + SUPABASE_ANON, "Content-Type": "application/json" } });
+    const v = r.ok ? await r.json() : null;
+    if (Array.isArray(v)) { OFF = v; try { localStorage.setItem(OFF_KEY, JSON.stringify(v)); } catch (e) {} }
+  } catch (e) {}
+  clearTimeout(t);
+}
+const planNow = (c) => planFor(c, DID, new Date(), OFF, STORE);
+
 async function loadCfg() {
+  const off = loadOff();
   try {
     const r = await fetch(CFG_URL + "?t=" + Date.now(), { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
-    return normalizeRolling(await r.json());
+    const c = normalizeRolling(await r.json());
+    await off;
+    return c;
   } catch (e) {
     return null;
   }
@@ -49,7 +70,7 @@ export default function Rolling({ children }) {
   planRef.current = plan;
   const applyCfg = useCallback((c) => {
     setCfg(c);
-    const p = planFor(c, DID);
+    const p = planNow(c);
     if (JSON.stringify(p) !== JSON.stringify(planRef.current)) { setPlan(p); setIdx(0); }
   }, []);
 
@@ -58,7 +79,7 @@ export default function Rolling({ children }) {
   useEffect(() => {
     const id = setInterval(() => {
       const c = cfgRef.current; if (!c) return;
-      const p = planFor(c, DID);
+      const p = planNow(c);
       if (p.mode !== planRef.current.mode) { setPlan(p); setIdx(0); }
     }, PLAN_CHECK_MS);
     return () => clearInterval(id);
@@ -75,7 +96,7 @@ export default function Rolling({ children }) {
   const next = useCallback(() => {
     const n = planRef.current.slides.length;
     const ni = nextIndex(idx, n);
-    if (ni === 0) loadCfg().then((c) => { const p = planFor(c || cfgRef.current, DID); if (c) setCfg(c); setPlan(p); setIdx(0); });
+    if (ni === 0) loadCfg().then((c) => { const p = planNow(c || cfgRef.current); if (c) setCfg(c); setPlan(p); setIdx(0); });
     else setIdx(ni);
   }, [idx]);
 

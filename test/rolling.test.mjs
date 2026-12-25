@@ -100,3 +100,13 @@ test("12월 25일 하루는 연말 합본이 맨 앞에 서고 키오스크 홈�
     assert.ok(!next.some((s) => /xmas-mix/.test(s.file || "")));
   }
 });
+
+test("PS-OS 에서 내린 영상은 그 지점에서만 빠지고 키오스크 홈은 잇달아 서지 않는다", () => {
+  const cfg = normalizeRolling({ slides: [{ type: "kiosk" }, { type: "video", file: "a.mp4" }, { type: "kiosk" }, { type: "video", file: "b.mp4" }] });
+  const now = new Date("2026-12-26T03:00:00Z");
+  const names = (off, store) => planFor(cfg, "X", now, off, store).slides.map((s) => s.file || s.type);
+  assert.deepEqual(names(["guro:a.mp4"], "guro"), ["kiosk", "b.mp4"]);
+  assert.deepEqual(names(["guro:a.mp4"], "hanam"), ["kiosk", "a.mp4", "kiosk", "b.mp4"]);
+  assert.equal(planFor(cfg, "X", now, ["guro:a.mp4", "guro:b.mp4"], "guro").mode, "kiosk");
+  assert.deepEqual(names([], "guro"), ["kiosk", "a.mp4", "kiosk", "b.mp4"]);
+});

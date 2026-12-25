@@ -90,12 +90,19 @@ export function inHours(h, hm) {
 
 /* 지금 이 기기가 할 일 — mode: roll(돌림) · kiosk(키오스크만) · dark(검은 화면). slides 는 오늘 기간에 드는 것만.
    기간이 다 지나 영상이 하나도 안 남으면 롤링하지 않고 키오스크만 */
-export function planFor(cfg, did, now = new Date()) {
+/* off — PS-OS 고객 화면 › 롤링 영상에서 내린 것(「지점:파일」, 2026-12-25). 내린 영상을 빼고, 그 자리에 키오스크 홈이 잇달아 서면 하나만 남긴다 */
+export function dropOff(slides, off, store) {
+  if (!Array.isArray(off) || !off.length) return slides;
+  const left = slides.filter((s) => s.type !== "video" || !off.includes(`${store}:${s.file}`));
+  if (left.length === slides.length) return slides;
+  return left.filter((s, i) => s.type !== "kiosk" || !i || left[i - 1].type !== "kiosk");
+}
+export function planFor(cfg, did, now = new Date(), off = [], store = "") {
   const dev = deviceEntry(cfg, did);
   const hours = dev && dev.hours !== undefined ? dev.hours : cfg.hours;
   const { day, hm } = kstParts(now);
   if (!inHours(hours, hm)) return { mode: hours.outside, slides: [] };
-  const slides = ((dev && dev.slides) || cfg.slides).filter((s) => (!s.from || day >= s.from) && (!s.to || day <= s.to));
+  const slides = dropOff(((dev && dev.slides) || cfg.slides).filter((s) => (!s.from || day >= s.from) && (!s.to || day <= s.to)), off, store);
   if (!slides.some((s) => s.type === "video")) return { mode: "kiosk", slides: [] };
   return { mode: "roll", slides };
 }
