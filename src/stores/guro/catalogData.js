@@ -1,5 +1,5 @@
 /* 자동 생성 — 직접 고치지 마세요. 갱신: node scripts/sync-products.mjs
- * 정본: PS-OS catalog/pog.json(구로 랙 자리) + catalog/products.json(상품 원장 2026-12-23).
+ * 정본: PS-OS catalog/pog.json(구로 랙 자리) + catalog/products.json(상품 원장 2026-12-25).
  * 빌드할 때만 읽습니다. 앱 코드에서 import 하지 마세요 — scripts/publish-catalog.mjs 가 화면별 조각으로 나눕니다.
  */
 
@@ -425,7 +425,7 @@ export const ALL_PRODUCTS = [
     "spec": "",
     "sale": 0,
     "bc": "8809821043812",
-    "price": 11100
+    "price": 11900
   },
   {
     "name": "가슴살100%치킨텐더동결건조300g [18000]",
@@ -438,7 +438,7 @@ export const ALL_PRODUCTS = [
     "spec": "",
     "sale": 0,
     "bc": "8809821043836",
-    "price": 11100
+    "price": 11900
   },
   {
     "name": "OMG 레디 투 유즈 1L",
