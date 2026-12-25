@@ -1,5 +1,5 @@
 {
-  "_설명": "키오스크 롤링(?roll=1) 설정 한 곳. 빌드 없이 바꿔도 다음 바퀴부터 반영. slides 를 위에서부터 차례로 끝없이 돈다. kiosk = 키오스크 홈을 sec 초, video = file 을 끝까지 한 번(sec 는 영상이 멈췄을 때 넘길 최대 초). from · to = 그 기간(한국 날짜)에만 돈다, 기간이 지나면 저절로 빠지고 영상이 하나도 안 남으면 키오스크만. fit: cover(화면 꽉) · contain(안 잘리게). hours = 영상 돌리는 시간(한국 시각), 밖에서는 outside: kiosk(키오스크 홈만) · dark(검은 화면, 만지면 키오스크), 적지 않으면 하루 종일. devices = 기기 코드(?did=)마다 다른 slides · hours, 끝이 * 인 키는 앞부분이 같은 기기 전부. touch = 영상 아래 안내 문구(빈 배열이면 안 띄움). idleSec = 손님이 만진 뒤 롤링으로 돌아가는 초. touch: false = 그 영상에만 터치 안내를 띄우지 않음(영상에 글 · QR 이 박힌 장). 하남 키오스크(DD-KSK-*) · 구로 DID(DD-DID-*)는 공통 목록 + 지점 가챠 영상",
+  "_설명": "키오스크 롤링(?roll=1) 설정 한 곳. 빌드 없이 바꿔도 다음 바퀴부터 반영. slides 를 위에서부터 차례로 끝없이 돈다. kiosk = 키오스크 홈을 sec 초, video = file 을 끝까지 한 번(sec 는 영상이 멈췄을 때 넘길 최대 초). from · to = 그 기간(한국 날짜)에만 돈다, 기간이 지나면 저절로 빠지고 영상이 하나도 안 남으면 키오스크만. fit: cover(화면 꽉) · contain(안 잘리게). hours = 영상 돌리는 시간(한국 시각), 밖에서는 outside: kiosk(키오스크 홈만) · dark(검은 화면, 만지면 키오스크), 적지 않으면 하루 종일. devices = 기기 코드(?did=)마다 다른 slides · hours, 끝이 * 인 키는 앞부분이 같은 기기 전부. touch = 영상 아래 안내 문구(빈 배열이면 안 띄움). idleSec = 손님이 만진 뒤 롤링으로 돌아가는 초. touch: false = 그 영상에만 터치 안내를 띄우지 않음(영상에 글 · QR 이 박힌 장). 하남 키오스크(DD-KSK-*) · 구로 DID(DD-DID-*)는 공통 목록 + 지점 영상",
   "idleSec": 100,
   "bg": "#000000",
   "touch": [
@@ -94,21 +94,6 @@
         },
         {
           "type": "video",
-          "name": "스노우볼 가챠 하남 (QR gacha-hn)",
-          "file": "2612-gacha-soft-hanam.mp4",
-          "sec": 20,
-          "fit": "cover",
-          "touch": false,
-          "from": "2026-12-26",
-          "to": "2027-01-03"
-        },
-        {
-          "type": "kiosk",
-          "sec": 12,
-          "from": "2026-12-26"
-        },
-        {
-          "type": "video",
           "name": "코어 아이템 하남 (요즘 하남점에서 많이 찾아요)",
           "file": "2612-core-item-hanam.mp4",
           "sec": 18,
@@ -162,21 +147,6 @@
           "file": "2612-pami-ornament-adieu.mp4",
           "sec": 25,
           "fit": "cover",
-          "from": "2026-12-26",
-          "to": "2027-01-03"
-        },
-        {
-          "type": "kiosk",
-          "sec": 12,
-          "from": "2026-12-26"
-        },
-        {
-          "type": "video",
-          "name": "스노우볼 가챠 구로 (QR gacha-gr)",
-          "file": "2612-gacha-soft-guro.mp4",
-          "sec": 20,
-          "fit": "cover",
-          "touch": false,
           "from": "2026-12-26",
           "to": "2027-01-03"
         }

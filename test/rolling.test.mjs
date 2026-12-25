@@ -76,24 +76,22 @@ test("자정을 넘기는 운영 시간", () => {
   assert.equal(inHours(null, "03:00"), true);
 });
 
-test("touch: false 인 영상 장만 터치 안내를 끈다 — 지점 기기는 * 키로 가챠 영상까지", () => {
+test("touch: false 인 영상 장만 터치 안내를 끈다 — 지점 기기는 * 키로 지점 영상까지, 가챠 영상은 내림(2026-12-25)", () => {
   const raw = JSON.parse(readFileSync(new URL("../public/rolling/rolling.json", import.meta.url), "utf8"));
   const cfg = normalizeRolling(raw);
   const day = new Date("2026-12-27T03:00:00Z");
   const hn = planFor(cfg, "DD-KSK-ENT-V1", day).slides.filter((s) => s.type === "video");
   const gr = planFor(cfg, "DD-DID-ENT-75T-V2", day).slides.filter((s) => s.type === "video");
-  assert.ok(hn.some((s) => s.file === "2612-gacha-soft-hanam.mp4" && s.touch === false));
-  assert.ok(gr.some((s) => s.file === "2612-gacha-soft-guro.mp4" && s.touch === false));
-  assert.ok(!hn.some((s) => s.file === "2612-gacha-soft-guro.mp4") && !gr.some((s) => s.file === "2612-gacha-soft-hanam.mp4"));
+  assert.ok(![...hn, ...gr].some((s) => /gacha/.test(s.file)));
   assert.ok(hn.some((s) => s.file === "2612-core-item-hanam.mp4" && s.touch === false) && !gr.some((s) => /core-item/.test(s.file || "")));
-  assert.ok(hn.filter((s) => s.touch === false).length === 2 && hn.every((s) => s.touch === false || s.touch === undefined));
+  assert.ok(hn.filter((s) => s.touch === false).length === 1 && hn.every((s) => s.touch === false || s.touch === undefined));
   const after = planFor(cfg, "DD-KSK-ENT-V1", new Date("2027-01-04T03:00:00Z")).slides;
   assert.ok(!after.some((s) => /gacha|core-item/.test(s.file || "")));
 });
 
 test("12월 25일 하루는 연말 합본이 맨 앞에 서고 키오스크 홈과 번갈아 돈다 — 다음 날은 원래 목록", () => {
   const cfg = normalizeRolling(JSON.parse(readFileSync(new URL("../public/rolling/rolling.json", import.meta.url), "utf8")));
-  for (const [did, mix, n] of [["DD-KSK-ENT-V1", "2612-xmas-mix-hanam.mp4", 8], ["DD-DID-ENT-75T-V2", "2612-xmas-mix-guro.mp4", 6]]) {
+  for (const [did, mix, n] of [["DD-KSK-ENT-V1", "2612-xmas-mix-hanam.mp4", 6], ["DD-DID-ENT-75T-V2", "2612-xmas-mix-guro.mp4", 4]]) {
     const today = planFor(cfg, did, new Date("2026-12-25T04:00:00Z")).slides;
     assert.deepEqual(today.map((s) => s.file || s.type), [mix, "kiosk"]);
     assert.equal(today[0].touch, false);
