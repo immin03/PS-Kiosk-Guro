@@ -156,7 +156,8 @@ export function visitMode({ search = "", hostname = "", inFrame = false, referre
   /* 기기 코드는 이 탭에 기억한다 — 가이드의 「매장에서 위치 찾기」 처럼 주소를 새로 열며 ?did 가 빠져도 같은 기기. 기기를 다시 켜면 처음 주소에서 다시 받는다 */
   let did = (qs.get("did") || "").toUpperCase();
   try {
-    if (SRC_RE.test(did)) session && session.setItem("ps_did", did);
+    if (psosPreview) { /* PS-OS 미리보기 — 여러 기기를 한 탭에서 보므로 기억하지도, 꺼내지도 않는다(2026-12-25) */ }
+    else if (SRC_RE.test(did)) session && session.setItem("ps_did", did);
     else did = (session && session.getItem("ps_did")) || "";
   } catch (e) {}
   /* preview = PS-OS 고객 화면 미리보기 안 — 키오스크가 90초 유휴 복귀를 하지 않는다(2026-12-03 사용자 「다 메인 페이지잖아」) */

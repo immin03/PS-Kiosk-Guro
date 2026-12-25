@@ -5,11 +5,13 @@ import ReactDOM from "react-dom/client";
 import KioskApp from "./App.jsx";
 import Shell75 from "./Shell75.jsx";
 import Rolling from "./Rolling.jsx";
+import { mode } from "./usage.js";
 /* 75" 입구 DID — 아래쪽 50" 만한 판에 키오스크, 위는 행사 장표(Shell75). 판 안쪽(&inner=1)은 그냥 키오스크.
    ?did=75(PS-OS 미리보기) · ?did=DD-DID-ENT-75T-…(매장 기기 링크), 주소에서 빠져도 이 탭에 기억한 기기 코드(ps_did)로 */
 const QS = new URLSearchParams(window.location.search);
 let DID = QS.get("did") || "";
-try { if (!DID) DID = sessionStorage.getItem("ps_did") || ""; } catch (e) {}
+/* PS-OS 미리보기 안에서는 기억한 코드를 쓰지 않는다 — 75" 를 한 번 보면 같은 탭의 폰 미리보기까지 75" 판으로 떴다(2026-12-25) */
+try { if (!DID && !mode.preview) DID = sessionStorage.getItem("ps_did") || ""; } catch (e) {}
 const SHELL75 = !QS.has("inner") && /(^|\D)75(\D|$)/.test(DID);
 /* 롤링(?roll=1) — 키오스크 홈과 DID 영상을 차례로 돌리는 자체 페이지(Rolling.jsx, 설정은 public/rolling/rolling.json) */
 /* 75" 판도 판 전체를 덮어 돈다(2026-12-22) — 안쪽 키오스크(?inner)에는 걸지 않는다 */

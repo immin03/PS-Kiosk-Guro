@@ -22,6 +22,7 @@ import PamiTopGame from "./pamitop/PamiTopGame.jsx";
 import PamiBreadGame from "./pamibread/PamiBreadGame.jsx";
 import Arcade from "./arcade/Arcade.jsx";
 import PhoneHandoff, { canWebGL } from "./arcade/PhoneHandoff.jsx";
+import { phoneQrUrl } from "./arcade/phoneQr.js";
 const EVENTS_URL = "https://info.phamasquare.com/promo";
 /* 기획전 상품 줄 — PS-OS 가 info 에 내보내는 목록(2026-12-11 사용자 「행사 기간엔 매장 추천 자리에 기획전 상품」) */
 const MARKET_FEED = "https://info.phamasquare.com/go/promo/market.json";
@@ -1066,12 +1067,12 @@ export default function KioskApp() {
       case "location": return renderLocation();
       case "site": return <SiteFrame src={SITE} title={t(lang,"gateSite")} />;
       /* 3D 를 못 그리는 기기면 게임 · 월드 대신 휴대폰으로 넘기는 QR(2026-11-27, src/arcade/PhoneHandoff.jsx) */
-      case "world": return canWebGL() ? <SiteFrame src={WORLD} title="PHAMA SQUARE WORLD" /> : <PhoneHandoff url={WORLD} name={t(lang,"gateWorld")} onExit={goBack} />;
+      case "world": return canWebGL() ? <SiteFrame src={WORLD} title="PHAMA SQUARE WORLD" /> : <PhoneHandoff url={phoneQrUrl("world", STORE, visit.device)} name={t(lang,"gateWorld")} onExit={goBack} />;
       /* 진행 중 이벤트 — 안내 허브 이벤트 페이지(info.phamasquare.com/promo)를 그대로 연다. 키오스크 따로 두던 목록과 하나로(2026-12-10 사용자) */
       case "events": return <GuideFrame url={cur.url || `${EVENTS_URL}?kiosk=${STORE}`} title={t(lang,"eventsTitle")} lang={lang} nonce={cur.nonce || 0} />;
       case "promo": return <PromoDetail promo={cur.promo} lang={lang} onMap={() => tabTo("map")} />;
       case "pamitop": case "pamibread":
-        if (!canWebGL()) return <PhoneHandoff url={`https://kiosk.phamasquare.com/${STORE}/?view=${cur.page}`} name={PAGE_TITLES[cur.page]} onExit={goBack} />;
+        if (!canWebGL()) return <PhoneHandoff url={phoneQrUrl(cur.page, STORE, visit.device)} name={PAGE_TITLES[cur.page]} onExit={goBack} />;
         return cur.page === "pamitop" ? <PamiTopGame onExit={goBack} /> : <PamiBreadGame onExit={goBack} tabBar={FROM_WORLD ? 0 : 64} />;
       case "arcade": return <Arcade onOpen={(pg) => navTo(pg)} />;
       /* 파마즈 멤버십 — 공개 전, ?view=membership 로만(2026-12-03). 가입은 회원 가입 덮개(join.phamasquare.com, 하남 회원 등록) */

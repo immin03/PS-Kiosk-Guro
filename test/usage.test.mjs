@@ -143,3 +143,11 @@ test("기기 코드는 주소 ?did 에서, 빠진 주소로 다시 열려도 그
   assert.equal(visitMode({ search: "?did=<x>" }).device, "");
   assert.equal(visitMode({ search: "" }).device, "");
 });
+
+test("PS-OS 미리보기 안에서는 기기 코드를 기억하지도 꺼내지도 않는다", () => {
+  const mem = { ps_did: "DD-DID-ENT-75T-V2" }; const session = { getItem: (k) => mem[k] || null, setItem: (k, v) => { mem[k] = v; } };
+  const at = { inFrame: true, referrer: "https://os.phamasquare.com/", session };
+  assert.equal(visitMode({ search: "?view=pamitop", ...at }).device, "");
+  assert.equal(visitMode({ search: "?did=DD-KSK-ENT-V1", ...at }).device, "DD-KSK-ENT-V1");
+  assert.equal(mem.ps_did, "DD-DID-ENT-75T-V2", "덮어쓰지 않는다");
+});
