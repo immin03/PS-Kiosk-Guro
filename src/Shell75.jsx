@@ -76,7 +76,7 @@ export default function Shell75() {
       {/* 제목 묶음은 판 바로 위에 붙인다 — 판 자리(FRAME_TOP)는 손 높이라 고정, 묶음이 위로 떠 판까지 8cqh 가 비었다(2026-12-20 사용자 「사이 여백만 너무 넓어」) */}
       <div style={{ position: "absolute", top: "12.8cqh", left: 0, right: 0, textAlign: "center" }}>
         <img src={LOGO} alt="PHAMA SQUARE" style={{ height: "2cqh", display: "block", margin: "0 auto", filter: "brightness(0) invert(1)" }} />
-        <div style={{ marginTop: "2.6cqh", fontSize: "5.4cqw", fontWeight: 600, color: "#FFFFFF", letterSpacing: "-0.02em" }}>파마스퀘어 {STORE_CONFIG.name}</div>
+        <div style={{ marginTop: "2.6cqh", fontSize: "5.4cqw", fontWeight: 600, color: "#FFFFFF", letterSpacing: "0.02em" }}>파마스퀘어 {STORE_CONFIG.name}</div>
         <div style={{ marginTop: "1.2cqh", fontSize: "2.5cqw", fontWeight: 300, color: "#FFFFFF", whiteSpace: "nowrap" }}>
           화면을 터치해 상품 검색과 이벤트, 매장 지도를 만나 보세요
         </div>
