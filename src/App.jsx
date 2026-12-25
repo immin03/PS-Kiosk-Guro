@@ -406,6 +406,9 @@ export default function KioskApp() {
   useEffect(() => { fetch(MARKET_FEED, { cache: "no-store" }).then((r) => r.ok ? r.json() : []).then((d) => Array.isArray(d) && setMarkets(d)).catch(() => {}); }, []);
   const liveMarket = markets.find((m) => m.items && m.items.length && (!m.from || m.from <= kstToday()) && (!m.to || kstToday() <= m.to));
   const openMarket = (m) => { setActiveTab("events"); setNav([{ page:"events", url:`https://info.phamasquare.com${m.href}?kiosk=${STORE}` }]); };
+  /* 상품 썸네일 → 그 제품 화면(2026-12-25 사용자 「윈터마켓 상품 썸네일 누르면 해당 제품으로」). 바코드는 목록의 사진 이름(pm/<바코드>.webp), 못 읽으면 기획전 화면으로 */
+  const openMarketItem = (m, x) => { const bc = (/\/pm\/(\d{8,14})\./.exec(x.img || "") || [])[1];
+    if (bc) navTo("events", { url:`https://info.phamasquare.com${m.href}-item?p=${bc}&kiosk=${STORE}` }); else openMarket(m); };
   const [brandQ, setBrandQ] = useState("");
   const [infoOpen, setInfoOpen] = useState(false);
   const [searchFacet, setSearchFacet] = useState("cat");
@@ -650,7 +653,7 @@ export default function KioskApp() {
           right={<button onClick={() => openMarket(liveMarket)} style={{ font:"inherit", fontSize:13, fontWeight:500, color:SUB, background:"none", border:0, padding:"4px 0", cursor:"pointer" }}>{t(lang,"viewAll")}</button>}>
           <div className="ui-swipe" style={{ display:"flex", gap:10, overflowX:"auto", margin:`0 -${PAD}px`, padding:`0 ${PAD}px` }}>
             {liveMarket.items.map((x, i) => (
-              <div key={i} role="button" onClick={() => openMarket(liveMarket)} style={{ flex:"0 0 120px", cursor:"pointer", minWidth:0 }}>
+              <div key={i} role="button" onClick={() => openMarketItem(liveMarket, x)} style={{ flex:"0 0 120px", cursor:"pointer", minWidth:0 }}>
                 <div style={{ width:120, height:120, borderRadius:10, background:"#F2F4F5", overflow:"hidden" }}><img src={x.img} alt="" loading="lazy" style={{ display:"block", width:"100%", height:"100%", objectFit:"cover" }}/></div>
                 <span style={{ display:"block", marginTop:7, fontSize:11, color:MUTED }}>{x.br}</span>
                 <span style={{ display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden", marginTop:1, fontSize:13, fontWeight:600, color:INK, lineHeight:1.4 }}>{x.name}{x.kinds > 1 && <span style={{ color:MINT }}> {x.kinds}종</span>}</span>
@@ -907,7 +910,8 @@ export default function KioskApp() {
         ) : (
           <>
             {/* 세 탭(2026-12-19 사용자 「카테고리 / 세부 항목 / 브랜드 이 탭은 있으면 좋겠어」) — 브랜드 찾기는 브랜드 탭이 맡는다 */}
-            <div style={{ marginBottom:GAP - 8 }}>
+            {/* 탭 아래 — 목록 줄 · 초성 줄은 스스로 위 여백이 있어 4, 칩이 바로 오는 세부 항목만 12(2026-12-25 사용자 「탭 아래 여백 좁혀」) */}
+            <div style={{ marginBottom:searchFacet === "sub" ? 12 : 4 }}>
               <Seg full value={searchFacet} onChange={setSearchFacet} items={[["cat",t(lang,"filterCat")],["sub",t(lang,"filterSub")],["brand",t(lang,"filterBrand")]]} />
             </div>
             {searchFacet==="cat" ? (
