@@ -101,6 +101,21 @@
           "touch": false,
           "from": "2026-12-26",
           "to": "2027-01-03"
+        },
+        {
+          "type": "kiosk",
+          "sec": 12,
+          "from": "2026-12-26"
+        },
+        {
+          "type": "video",
+          "name": "코어 아이템 하남 (요즘 하남점에서 많이 찾아요)",
+          "file": "2612-core-item-hanam.mp4",
+          "sec": 18,
+          "fit": "cover",
+          "touch": false,
+          "from": "2026-12-26",
+          "to": "2027-01-03"
         }
       ]
     },
