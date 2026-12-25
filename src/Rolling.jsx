@@ -80,10 +80,12 @@ export default function Rolling({ children }) {
     const id = setInterval(() => {
       const c = cfgRef.current; if (!c) return;
       const p = planNow(c);
-      if (p.mode !== planRef.current.mode) { setPlan(p); setIdx(0); }
+      if (p.mode !== planRef.current.mode) { setPlan(p); setIdx(0); return; }
+      /* 도는 영상이 없으면 바퀴도 없어 설정을 다시 읽을 때가 없다 — 여기서 읽어, 영상을 다 내린 뒤 다시 올린 것도 받는다(2026-12-25) */
+      if (planRef.current.mode !== "roll") loadCfg().then((n) => { if (n && planRef.current.mode !== "roll") applyCfg(n); });
     }, PLAN_CHECK_MS);
     return () => clearInterval(id);
-  }, []);
+  }, [applyCfg]);
 
   const slides = plan.mode === "roll" ? plan.slides : [];
   const cur = on && slides.length ? slides[idx % slides.length] : null;
