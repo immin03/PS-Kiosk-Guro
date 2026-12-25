@@ -149,6 +149,21 @@
           "fit": "cover",
           "from": "2026-12-26",
           "to": "2027-01-03"
+        },
+        {
+          "type": "kiosk",
+          "sec": 12,
+          "from": "2026-12-26"
+        },
+        {
+          "type": "video",
+          "name": "코어 아이템 구로 (요즘 구로점에서 많이 찾아요)",
+          "file": "2612-core-item-guro.mp4",
+          "sec": 18,
+          "fit": "cover",
+          "touch": false,
+          "from": "2026-12-26",
+          "to": "2027-01-03"
         }
       ]
     }
