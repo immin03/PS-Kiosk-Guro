@@ -3,13 +3,16 @@ import { BRAND } from "./theme.js";
 import { STORE_PHOTOS } from "./storePhoto.js";
 import { STORE_CONFIG } from "./store.js";
 import { resolveBaseRelativeUrl } from "./baseRelativeUrl.js";
+import { Qr } from "./arcade/ScoreSave.jsx";
+import { canWebGL } from "./arcade/PhoneHandoff.jsx";
+import { phoneQrUrl } from "./arcade/phoneQr.js";
+import { mode } from "./usage.js";
 
 /* 75" 입구 DID 판 — 2026-11-22 개편(사용자 「화면이 구리다 · 아예 다른 스타일」 「소비자가 누르기 좋은 위치에 떠 있어야」 「슬라이드 배너는 화면 안에」).
  * 바탕: 매장 사진이 천천히 겹쳐 바뀌고 위아래로 흰 막이 덮인다. 로고는 위 가운데 흰 알약.
  * 키오스크 판: 75"(바닥에서 화면 중심 ≈ 1.1m) 손이 편한 높이 — 화면 세로 가운데 조금 위에 띄운다. 바닥 쪽 버튼이 안 눌리던 것 해결.
  * 행사 배너는 판 안 홈의 슬라이드 배너 그대로(바깥에 따로 두지 않는다).
  * 키오스크는 같은 주소에 &inner=1 — 방문 기록 · 기기 코드(?did)는 안쪽 키오스크가 센다. 바깥 판은 기록을 쌓지 않는다 */
-const QR = resolveBaseRelativeUrl(import.meta.env.BASE_URL, `assets/qr-kiosk-${STORE_CONFIG.id}.svg`);
 const WORLD_ORIGIN = "https://guide.phamasquare.com";
 const LOGO = resolveBaseRelativeUrl(import.meta.env.BASE_URL, "assets/logo-wordmark.png");
 export const SHELL_FRAME_W = 0.58;   /* 판 폭 = 화면 폭의 58% */
@@ -39,7 +42,8 @@ export default function Shell75() {
       if (e.origin === WORLD_ORIGIN && e.data && e.data.w3d === "close") { setWorld(false); try { frame.current && frame.current.contentWindow.postMessage({ psNav: "back" }, window.location.origin); } catch (er) {} return; }
       if (e.origin !== window.location.origin) return;
       const m = e.data; if (!m || !m.psShell) return;
-      if (m.page !== undefined) { setWide(m.page === "map" || m.page === "world"); setPage(m.page); setWorld(m.page === "world"); }
+      if (m.page !== undefined) { const w3 = m.page === "world" && canWebGL();   /* 3D 를 못 그리는 기기면 덮지 않는다 — 안쪽 키오스크가 휴대폰 QR 을 띄운다(2026-12-25) */
+        setWide(m.page === "map" || w3); setPage(m.page); setWorld(w3); }
       if (m.kbd === "open") setKb(true);
       if (m.kbd === "close") setKb(false);
     };
@@ -97,7 +101,8 @@ export default function Shell75() {
       {/* 내 휴대폰으로 보기 — 이 키오스크 주소 QR(2026-11-22 사용자 「큐알을 하단에 배치해서 내 폰에서도 볼 수 있게」) */}
       <div style={{ position: "absolute", left: "50%", top: `${(FRAME_TOP + FRAME_H) * 100 + 4.2}cqh`, transform: "translateX(-50%)", animation: kb ? "none" : "ps-qr-float 3.6s ease-in-out infinite", display: "flex", alignItems: "center", gap: "2.4cqw", opacity: kb ? 0 : 1, pointerEvents: kb ? "none" : "auto", transition: "opacity .25s",
         padding: "1.1cqh 2.6cqw 1.1cqh 1.6cqw", background: "#FFFFFF", borderRadius: "1.8cqw", border: "1px solid #E2E5E8" }}>
-        <img src={QR} alt="휴대폰으로 보기 QR" style={{ height: "7.6cqh", width: "7.6cqh", display: "block" }} />
+        {/* 게임 · 월드를 연 동안은 그 화면으로 바로 가는 QR, 그 밖에는 키오스크 홈(2026-12-25) */}
+        <div role="img" aria-label="휴대폰으로 보기 QR" style={{ height: "7.6cqh", width: "7.6cqh", display: "block" }}><Qr text={phoneQrUrl(page, STORE_CONFIG.id, mode.device)} size="100%" /></div>
         <div style={{ width: 1, alignSelf: "stretch", background: "#E2E5E8" }} />
         <div style={{ whiteSpace: "nowrap" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "1.3cqw", fontSize: "2.9cqw", fontWeight: 600, color: BRAND.ink, letterSpacing: "-0.01em" }}>
