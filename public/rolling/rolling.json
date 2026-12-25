@@ -44,8 +44,25 @@
     "DD-KSK-*": {
       "slides": [
         {
+          "type": "video",
+          "name": "연말 합본 하남 (트리 · 가챠 QR · 메리 웰니스마스)",
+          "file": "2612-xmas-mix-hanam.mp4",
+          "sec": 23,
+          "fit": "cover",
+          "touch": false,
+          "from": "2026-12-25",
+          "to": "2026-12-25"
+        },
+        {
           "type": "kiosk",
-          "sec": 12
+          "sec": 12,
+          "from": "2026-12-25",
+          "to": "2026-12-25"
+        },
+        {
+          "type": "kiosk",
+          "sec": 12,
+          "from": "2026-12-26"
         },
         {
           "type": "video",
@@ -53,12 +70,13 @@
           "file": "2612-pami-mio-reel.mp4",
           "sec": 30,
           "fit": "cover",
-          "from": "2026-12-11",
+          "from": "2026-12-26",
           "to": "2027-01-03"
         },
         {
           "type": "kiosk",
-          "sec": 12
+          "sec": 12,
+          "from": "2026-12-26"
         },
         {
           "type": "video",
@@ -66,12 +84,13 @@
           "file": "2612-pami-ornament-adieu.mp4",
           "sec": 25,
           "fit": "cover",
-          "from": "2026-12-04",
+          "from": "2026-12-26",
           "to": "2027-01-03"
         },
         {
           "type": "kiosk",
-          "sec": 12
+          "sec": 12,
+          "from": "2026-12-26"
         },
         {
           "type": "video",
@@ -80,7 +99,7 @@
           "sec": 20,
           "fit": "cover",
           "touch": false,
-          "from": "2026-12-22",
+          "from": "2026-12-26",
           "to": "2027-01-03"
         }
       ]
@@ -88,8 +107,25 @@
     "DD-DID-*": {
       "slides": [
         {
+          "type": "video",
+          "name": "연말 합본 구로 (트리 · 가챠 QR · 메리 웰니스마스)",
+          "file": "2612-xmas-mix-guro.mp4",
+          "sec": 23,
+          "fit": "cover",
+          "touch": false,
+          "from": "2026-12-25",
+          "to": "2026-12-25"
+        },
+        {
           "type": "kiosk",
-          "sec": 12
+          "sec": 12,
+          "from": "2026-12-25",
+          "to": "2026-12-25"
+        },
+        {
+          "type": "kiosk",
+          "sec": 12,
+          "from": "2026-12-26"
         },
         {
           "type": "video",
@@ -97,12 +133,13 @@
           "file": "2612-pami-mio-reel.mp4",
           "sec": 30,
           "fit": "cover",
-          "from": "2026-12-11",
+          "from": "2026-12-26",
           "to": "2027-01-03"
         },
         {
           "type": "kiosk",
-          "sec": 12
+          "sec": 12,
+          "from": "2026-12-26"
         },
         {
           "type": "video",
@@ -110,12 +147,13 @@
           "file": "2612-pami-ornament-adieu.mp4",
           "sec": 25,
           "fit": "cover",
-          "from": "2026-12-04",
+          "from": "2026-12-26",
           "to": "2027-01-03"
         },
         {
           "type": "kiosk",
-          "sec": 12
+          "sec": 12,
+          "from": "2026-12-26"
         },
         {
           "type": "video",
@@ -124,7 +162,7 @@
           "sec": 20,
           "fit": "cover",
           "touch": false,
-          "from": "2026-12-22",
+          "from": "2026-12-26",
           "to": "2027-01-03"
         }
       ]
