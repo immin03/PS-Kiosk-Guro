@@ -19,6 +19,12 @@ let bookP = null;
 const loadBook = () => bookP || (bookP = fetch(`${GUIDE}/go/${STORE}-p.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
   .catch(() => { bookP = null; return {}; }));
 
+/* POS 에서 실제로 받는 값 — 바코드 → 값(지점마다). 못 받으면 등록가로 */
+const POS_URL = "https://info.phamasquare.com/go/promo/pos-price.json";
+let posP = null;
+const loadPos = () => posP || (posP = fetch(POS_URL, { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((d) => d[STORE] || {})
+  .catch(() => { posP = null; return {}; }));
+
 /* f: [폭%, 왼쪽%, 위%, 누끼, 잘라낼 위 · 오른쪽 · 아래 · 왼쪽%, 밝기] — 누끼가 아니면 [.., 0, 바탕색, 잘라낼 넷] */
 function FitImg({ im, f, onFail }) {
   const cut = !!(f && f[3]);
@@ -60,8 +66,9 @@ export function CutPrice({ lang, c, size = 16 }) {
 
 export function ProductGrid({ lang, items, market, onLocate }) {
   const [book, setBook] = useState({});
+  const [pos, setPos] = useState(null);   /* 받기 전에는 등록가를 잠깐 보였다 바꾸지 않게 값을 비워 둔다 */
   const [all, setAll] = useState(false);
-  useEffect(() => { let on = true; loadBook().then((b) => on && setBook(b)); return () => { on = false; }; }, []);
+  useEffect(() => { let on = true; loadBook().then((b) => on && setBook(b)); loadPos().then((d) => on && setPos(d)); return () => { on = false; }; }, []);
   /* 기획전 상품 먼저, 그다음 사진 있는 상품 — 구매 가이드와 같은 차례 */
   const score = (p) => (marketCut(market, p.bc) ? 2 : 0) + ((book[p.bc] || {}).im || p.img ? 1 : 0);
   const list = items.map((p, i) => [p, score(p), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map((a) => a[0]);
@@ -71,7 +78,7 @@ export function ProductGrid({ lang, items, market, onLocate }) {
     <>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "22px 10px" }}>
         {shown.map((p, i) => {
-          const x = book[p.bc], c = marketCut(market, p.bc), price = shelfPrice(x, p.price, today);
+          const x = book[p.bc], c = marketCut(market, p.bc), price = pos ? shelfPrice({ bc: p.bc, x, pos, market, fallback: p.price, today }) : 0;
           return (
             <div key={(p.bc || p.name) + "|" + i} role="button" onClick={() => onLocate(p)} style={{ minWidth: 0, cursor: "pointer" }}>
               <Picture p={p} x={x} tag={c ? market.title : null} />

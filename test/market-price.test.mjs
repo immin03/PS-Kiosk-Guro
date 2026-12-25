@@ -13,9 +13,16 @@ test("진행 중 기획전이 없거나 다른 상품이면 없습니다", () =>
   assert.equal(marketCut({ by: { 1: [10, 20] } }, "2"), null);
   assert.equal(marketCut({ by: { 1: [10, 20] } }, 1).cut, 10);
 });
-test("행사 기간에는 행사가, 끝나면 판매가로 돌아옵니다", () => {
-  const x = { p: 13900, s: [10900, 13900, "2026-12-11", "2027-01-03", "윈터 마켓"] };
-  assert.equal(shelfPrice(x, 0, "2026-12-23"), 10900);
-  assert.equal(shelfPrice(x, 0, "2027-01-04"), 13900);
-  assert.equal(shelfPrice(undefined, 6900, "2026-12-23"), 6900);
+test("행사 중에는 행사가, 끝나면 POS 판매가, 기록이 없으면 등록가", () => {
+  const bc = "8809097853788", x = { p: 26900, s: [14900, 26900, "2026-12-11", "2027-01-03", "윈터 마켓"] }, pos = { [bc]: 19700 };
+  const market = { now: { [bc]: 14900 } };
+  assert.equal(shelfPrice({ bc, x, pos, market, today: "2027-01-03" }), 14900);
+  assert.equal(shelfPrice({ bc, x, pos, market: undefined, today: "2027-01-03" }), 14900);
+  assert.equal(shelfPrice({ bc, x, pos, market: undefined, today: "2027-01-04" }), 19700);
+  assert.equal(shelfPrice({ bc, x, pos: {}, market: undefined, today: "2027-01-04" }), 26900);
+  assert.equal(shelfPrice({ bc: "1", x: undefined, pos, fallback: 6900, today: "2026-12-25" }), 6900);
+});
+test("할인 없는 행사 상품은 정가가 아니라 실제 받는 값", () => {
+  const x = { p: 20000, s: [20000, 20000, "2026-12-11", "2027-01-03", "윈터 마켓"] };
+  assert.equal(shelfPrice({ bc: "2", x, pos: { 2: 15000 }, today: "2026-12-25" }), 15000);
 });
