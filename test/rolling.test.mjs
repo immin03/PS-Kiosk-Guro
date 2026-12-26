@@ -85,22 +85,23 @@ test("touch: false 인 영상 장만 터치 안내를 끈다 — 지점 기기�
   assert.ok(![...hn, ...gr].some((s) => /gacha/.test(s.file)));
   assert.ok(hn.some((s) => s.file === "2612-core-item-hanam.mp4" && s.touch === false) && gr.some((s) => s.file === "2612-core-item-guro.mp4" && s.touch === false));
   assert.ok(!hn.some((s) => /core-item-guro/.test(s.file)) && !gr.some((s) => /core-item-hanam/.test(s.file)));
-  for (const l of [hn, gr]) assert.ok(l.filter((s) => s.touch === false).length === 1 && l.every((s) => s.touch === false || s.touch === undefined));
+  for (const l of [hn, gr]) assert.ok(l.filter((s) => s.touch === false).length === 2 && l.every((s) => s.touch === false || s.touch === undefined));
   for (const did of ["DD-KSK-ENT-V1", "DD-DID-ENT-75T-V2"]) {
     const after = planFor(cfg, did, new Date("2027-01-04T03:00:00Z")).slides;
     assert.ok(!after.some((s) => /gacha|core-item/.test(s.file || "")));
   }
 });
 
-test("12월 25일 하루는 연말 합본이 맨 앞에 서고 키오스크 홈과 번갈아 돈다 — 다음 날은 원래 목록", () => {
+test("연말 합본(크리스마스 레드)은 1월 3일까지 첫 영상으로 돌고, 영상 사이마다 키오스크 홈이 한 번 선다(2026-12-26)", () => {
   const cfg = normalizeRolling(JSON.parse(readFileSync(new URL("../public/rolling/rolling.json", import.meta.url), "utf8")));
-  for (const [did, mix, n] of [["DD-KSK-ENT-V1", "2612-xmas-mix-hanam.mp4", 6], ["DD-DID-ENT-75T-V2", "2612-xmas-mix-guro.mp4", 6]]) {
-    const today = planFor(cfg, did, new Date("2026-12-25T04:00:00Z")).slides;
-    assert.deepEqual(today.map((s) => s.file || s.type), [mix, "kiosk"]);
-    assert.equal(today[0].touch, false);
-    const next = planFor(cfg, did, new Date("2026-12-26T03:00:00Z")).slides;
-    assert.equal(next.length, n);
-    assert.ok(!next.some((s) => /xmas-mix/.test(s.file || "")));
+  for (const [did, store] of [["DD-KSK-ENT-V1", "hanam"], ["DD-DID-ENT-75T-V2", "guro"]]) {
+    const at = (t) => planFor(cfg, did, new Date(t)).slides;
+    for (const t of ["2026-12-26T03:00:00Z", "2027-01-03T13:59:00Z"]) {
+      const l = at(t);
+      assert.deepEqual(l.map((s) => s.file || s.type), ["kiosk", `2612-xmas-mix-${store}.mp4`, "kiosk", "2612-pami-mio-reel.mp4", "kiosk", "2612-pami-ornament-adieu.mp4", "kiosk", `2612-core-item-${store}.mp4`]);
+      assert.equal(l[1].touch, false);
+    }
+    assert.ok(!at("2027-01-04T03:00:00Z").some((s) => s.file));
   }
 });
 
