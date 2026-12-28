@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DEFAULT_ROLLING, normalizeRolling, nextIndex, videoUrl, planFor } from "./rolling.js";
 import { resolveBaseRelativeUrl } from "./baseRelativeUrl.js";
 import { playlog } from "./playlog.js";
+import { GAP_MS, releaseVideo, setRollBusy } from "./videoGate.js";
 import { SUPABASE_URL, SUPABASE_ANON } from "./usage.js";
 import { STORE } from "./store.js";
 
@@ -15,6 +16,7 @@ const BASE = import.meta.env.BASE_URL;
 /* 이 기기 코드 — 주소의 ?did=, 빠졌으면 이 탭에 기억한 것(main.jsx 와 같은 규칙). 기기마다 목록 · 운영 시간이 다를 수 있다 */
 const DID = (() => { let d = ""; try { d = new URLSearchParams(window.location.search).get("did") || sessionStorage.getItem("ps_did") || ""; } catch (e) {} return d; })();
 const PLAN_CHECK_MS = 30_000;
+const OPEN_MS = 10_000;   /* 영상이 이 안에 안 뜨면 다음 차례로 */
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";   /* 운영 시간 · 기간 경계를 이만큼마다 다시 본다 */
 
 /* PS-OS 에서 내린 영상 — 못 읽으면(망 끊김 · 함수 없음) 마지막으로 읽은 것을 그대로 쓴다. 4초 안에 답이 없어도 롤링은 돈다 */
@@ -52,7 +54,9 @@ export default function Rolling({ children }) {
   const [on, setOn] = useState(true);      /* 롤링 중인지 — 손님이 만지면 false */
   /* 영상을 눌러 멈춘 손가락이 떼어질 때까지 판이 잠깐 받아 낸다 — 판이 사라진 자리 밑 키오스크 버튼이 눌리지 않게 */
   const [shield, setShield] = useState(false);
-  const vids = useRef({});
+  /* 영상 칸은 하나 — 차례가 오면 파일을 넣고, 끝나면 비워 디코더를 놓는다(videoGate.js). ready = 첫 장면이 떠서 판을 덮어도 되는 때 */
+  const vid = useRef(null);
+  const [ready, setReady] = useState(false);
   /* 터치 안내 배율 — 1080 × 1920 기준. 키오스크가 html 에 거는 zoom(App.jsx)까지 들어간 판의 안쪽 크기로 잰다 */
   const panel = useRef(null);
   const [scale, setScale] = useState(0);
@@ -102,19 +106,26 @@ export default function Rolling({ children }) {
     else setIdx(ni);
   }, [idx]);
 
-  /* 차례마다 — 키오스크는 sec 초 뒤 넘김, 영상은 처음부터 틀고 끝나면(ended) 넘김, sec 는 멈췄을 때 대비한 최대 시간 */
+  /* 차례마다 — 키오스크는 sec 초 뒤 넘김. 영상은 홈 배너 영상을 비운 뒤 열고, 첫 장면이 뜨면 판을 덮고, 끝나면(ended) 넘긴다.
+     열리기 전에는 키오스크 홈이 그대로 보여 검은 틈이 없다. sec 는 영상이 중간에 멈췄을 때 대비한 최대 시간(뜬 때부터) */
   useEffect(() => {
     if (!cur) return;
-    const t = setTimeout(next, cur.sec * 1000);
-    if (cur.type === "video") {
-      playlog.video(cur.name || cur.file);
-      const v = vids.current[idx];
-      /* 틀지 못하면(디코더 부족 · 파일 오류) 회색 재생 표시를 띄워 둔 채 sec 초를 버티지 않고 곧바로 넘긴다(2026-12-23 구로 셋탑 「마지막에 이런 화면」) */
-      let skip;
-      if (v) { try { v.currentTime = 0; } catch (e) {} v.play().catch(() => { skip = setTimeout(next, 800); }); }
-      return () => { clearTimeout(t); clearTimeout(skip); };
-    }
-    return () => clearTimeout(t);
+    if (cur.type !== "video") { const t = setTimeout(next, cur.sec * 1000); return () => clearTimeout(t); }
+    const v = vid.current; if (!v) return;
+    let done = false, seen = false, limit;
+    const go = () => { if (done) return; done = true; next(); };
+    /* 틀지 못하면(디코더 부족 · 파일 오류) 오래 붙들지 않고 다음 차례로 */
+    const start = setTimeout(() => { v.muted = true; v.src = videoUrl(cur.file, BASE); const p = v.play(); if (p) p.catch(() => { if (!done) limit = setTimeout(go, 800); }); }, GAP_MS);
+    const wait = setTimeout(go, OPEN_MS);
+    /* 재생 횟수는 실제로 뜬 것만 센다 */
+    const shown = () => { if (seen || done) return; seen = true; clearTimeout(wait); setReady(true); playlog.video(cur.name || cur.file); limit = setTimeout(go, (cur.sec + 1) * 1000); };
+    v.addEventListener("playing", shown); v.addEventListener("ended", go); v.addEventListener("error", go);
+    setRollBusy(true);
+    return () => {
+      done = true; [start, wait, limit].forEach(clearTimeout);
+      v.removeEventListener("playing", shown); v.removeEventListener("ended", go); v.removeEventListener("error", go);
+      releaseVideo(v); setReady(false); setRollBusy(false);
+    };
   }, [cur, idx, next]);
 
   /* 손님이 만진 것 — 롤링을 멈추고, idleSec 동안 조용하면 처음 차례부터 다시.
@@ -144,59 +155,23 @@ export default function Rolling({ children }) {
     return () => { clearTimeout(timer); evs.forEach((e) => window.removeEventListener(e, touch, { capture: true })); window.removeEventListener("message", onMsg); };
   }, [cfg]);
 
-  /* 영상 판이 덮는 동안 밑 키오스크 홈의 배너 영상(다섯 편이 동시에 돈다)은 멈춘다 — 안 보이는데 셋탑 디코더를 다 차지해
-     롤링 영상이 열리지 못했다(2026-12-23 구로 「마지막에 이런 화면」). 판이 걷히면 멈췄던 것만 다시 튼다 */
-  const coverVid = on && !!(cur && cur.type === "video");
-  useEffect(() => {
-    if (!coverVid) return;
-    /* 배너는 넘길 때마다 스스로 다시 트므로, 덮는 동안 틀리는 것도 그때그때 멈춘다(play 를 문서에서 잡음) */
-    const held = new Set();
-    const hold = (v) => { if (!v || v.tagName !== "VIDEO" || (panel.current && panel.current.contains(v))) return; held.add(v); try { v.pause(); } catch (e) {} };
-    document.querySelectorAll("video").forEach((v) => { if (!v.paused) hold(v); });
-    const onPlay = (e) => hold(e.target);
-    document.addEventListener("play", onPlay, true);
-    return () => {
-      document.removeEventListener("play", onPlay, true);
-      held.forEach((v) => { if (v.isConnected) v.play().catch(() => {}); });
-    };
-  }, [coverVid]);
-
-  /* 멈추면 영상도 멈춘다 */
-  useEffect(() => {
-    if (on) return;
-    Object.values(vids.current).forEach((v) => { try { v && v.pause(); } catch (e) {} });
-  }, [on]);
-
-  const showVideo = !!(cur && cur.type === "video");
-  /* 깔아 둘 영상 — 지금 차례가 영상이면 그것, 그리고 그다음에 올 첫 영상 */
-  const keep = new Set();
-  if (slides.length) {
-    const n = slides.length, at = idx % n;
-    if (slides[at].type === "video") keep.add(at);
-    for (let k = 1; k <= n; k++) { const j = (at + k) % n; if (slides[j].type === "video") { keep.add(j); break; } }
-  }
+  const showVideo = !!(cur && cur.type === "video" && ready);
   /* 판을 덮는 때 — 영상 차례, 또는 운영 시간 밖 검은 화면(dark). 둘 다 만지면 키오스크 */
   const cover = showVideo || showDark;
   return (
     <>
       {children}
       {cfg && (
-        /* 영상 판 — 영상 차례에만 보인다. 영상은 모두 미리 깔아 두고 지금 것만 보여 바로 잘라 넘긴다(검은 틈 없이).
+        /* 영상 판 — 영상 차례에만 보인다. 첫 장면이 뜬 뒤에 덮어 검은 틈이 없다.
            판을 누른 손가락은 밑의 키오스크 버튼을 누르지 않게 여기서 받는다 */
         <div ref={panel} aria-hidden={!cover} data-rolling={showVideo ? "video" : showDark ? "dark" : "kiosk"} data-plan={plan.mode}
           onPointerDown={(e) => { if (cover) { e.preventDefault(); setShield(true); setTimeout(() => setShield(false), 500); } }}
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
           style={{ position: "fixed", inset: 0, zIndex: 2147483000, background: showDark ? "#000000" : showVideo ? cfg.bg : "transparent",
             visibility: cover || shield ? "visible" : "hidden", pointerEvents: cover || shield ? "auto" : "none" }}>
-          {/* 영상은 지금 것과 다음 영상만 깐다 — 셋탑(안드로이드 10)은 동시에 여는 영상 수에 한도가 있어 셋을 다 깔면 마지막 것이 안 열렸다(2026-12-23 구로).
-              poster 는 투명 한 점 — 첫 장면이 뜨기 전 웹뷰가 그리는 큰 회색 재생 표시를 막는다 */}
-          {slides.map((s, i) => s.type === "video" && (
-            <video key={i + ":" + s.file} ref={(v) => { vids.current[i] = v; }} src={keep.has(i) ? videoUrl(s.file, BASE) : undefined}
-              poster={BLANK} muted playsInline preload="auto" onEnded={() => { if (showVideo && i === idx) next(); }}
-              onError={() => { if (showVideo && i === idx) next(); }}
-              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: s.fit,
-                visibility: showVideo && i === idx ? "visible" : "hidden" }} />
-          ))}
+          {/* poster 는 투명 한 점 — 첫 장면이 뜨기 전 웹뷰가 그리는 큰 회색 재생 표시를 막는다 */}
+          <video ref={vid} poster={BLANK} muted playsInline
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: (cur && cur.fit) || "cover" }} />
           {/* 터치 안내 — 영상 차례에만 맨 아래에. 1080 × 1920 판에서 짠 뒤 판 크기만큼 통째로 줄인다 — vw 로 적으면
               html zoom 이 한 번 더 곱해져 글자가 두 배 넘게 커지고 영상 속 오너먼트를 덮었다(2026-12-23 사용자 「겹친다」). 한글은 한 줄로 이어 오너먼트 아래 · 바닥 여백 88 사이에 */}
           {showVideo && !(cur && cur.touch === false) && (cfg.touch.length > 0 || cfg.touchEn) && (

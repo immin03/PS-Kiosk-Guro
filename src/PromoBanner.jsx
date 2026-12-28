@@ -5,6 +5,7 @@ import { STORE } from "./store.js";
 import WorldCta from "./WorldCta.jsx";
 import { liveHero, heroPeriod, heroDates } from "./heroSlides.js";
 import { playlog } from "./playlog.js";
+import OneVideo from "./OneVideo.jsx";
 
 /* PS-OS 프로모션 화면에서 고친 현황 · 이름 · 기간 · 지점을 열 때 받아 덮는다(2026-11-19 사용자 「공개 통로 열기」).
    Supabase 함수 psos_promo_feed(PS-OS supabase/psos-promo-feed.sql)가 네 칸만 공개한다. 못 받으면 빌드 때 실린 값 그대로.
@@ -156,8 +157,8 @@ export default function PromoBanner({ onPress, interval = 5000, bleed = 0, bleed
         >
           {/* 돌아가는 장표(kioskVideo) — 정지 장표를 포스터로 깔고 소리 없이 되풀이(2026-11-19 룰렛 「돌아가는 파일 활용」) */}
           {p.video && slideUrl(p.video) && (
-            /* 길이가 정해진 영상(videoSec)은 그 장이 올 때 처음부터 — 뒤에서 돌던 중간부터 보이지 않게 */
-            <video ref={(v) => { if (!v || !p.videoSec) return; if (k !== i) { v.dataset.on = ""; return; } if (v.dataset.on !== "1") { v.dataset.on = "1"; v.currentTime = 0; v.play().catch(() => {}); } }} src={slideUrl(p.video)} poster={p.image || p.img ? slideUrl(p.image || p.img) : undefined} autoPlay muted loop playsInline
+            /* 보이는 장 하나만 연다 — 다섯 장을 다 열어 두면 셋탑 디코더가 모자라 롤링 영상까지 안 나왔다(2026-12-28). 장이 올 때마다 처음부터 */
+            <OneVideo on={k === i} src={slideUrl(p.video)} poster={p.image || p.img ? slideUrl(p.image || p.img) : undefined}
               style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }} />
           )}
           {/* 그림 안에 이미 문구가 박힌 디자인 시안이면 글자를 얹지 않습니다 —
@@ -276,7 +277,7 @@ export function PromoSlides({ promo }) {
         <div style={{ display: "flex", alignItems: "flex-start", transform: `translateX(calc(${-i * 100}% + ${dx}px))`, transition: dx ? "none" : "transform .4s cubic-bezier(.3,.7,.2,1)" }}>
           {imgs.map((name, k) => (
             k === 0 && promo.detailVideo && slideUrl(promo.detailVideo) ? (
-              <video key={name} src={slideUrl(promo.detailVideo)} poster={slideUrl(name)} autoPlay muted loop playsInline
+              <OneVideo key={name} on={i === 0} src={slideUrl(promo.detailVideo)} poster={slideUrl(name)}
                 onLoadedData={(e) => { const h = e.currentTarget.offsetHeight; setHs((o) => ({ ...o, [k]: h })); }}
                 style={{ flex: "0 0 100%", width: "100%", height: "auto", display: "block", pointerEvents: "none" }} />
             ) : (
