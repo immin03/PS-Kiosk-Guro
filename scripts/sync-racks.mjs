@@ -15,6 +15,7 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import os from "node:os";
 import { loadLedgers, buildPage, makeCopier } from "./promo-page.mjs";
+import { publicRack } from "./public-rack.mjs";
 /* 웹 이벤트 페이지 전용 칸(video · covers)은 키오스크가 안 쓰고, 안에 작업 파일 경로가 들어 있어 뺀다(2026-12-17) */
 const kioskPage = (pg) => { if (!pg) return pg; const { video, covers, ...rest } = pg; return rest; };
 
@@ -52,7 +53,7 @@ for (const STORE of Object.keys(STORES)) {
   const store = doc.stores.find((s) => s.id === STORE);
   if (!store) { console.error(`정본에 '${STORE}' 지점이 없습니다.`); process.exit(1); }
 
-  const racks = [...store.racks].sort((a, b) =>
+  const racks = store.racks.map(publicRack).sort((a, b) =>
     a.code.localeCompare(b.code, "en", { numeric: true })
   );
 
