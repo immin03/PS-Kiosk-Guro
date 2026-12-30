@@ -122,3 +122,11 @@ test("롤링 폴더의 영상은 모두 목록이나 보관(archive)에 적혀 �
   for (const a of raw.archive) assert.ok(a.store && a.name && /^\d{4}-\d{2}-\d{2}$/.test(a.to));
   assert.equal(normalizeRolling(raw).archive, undefined);
 });
+
+test("구로 43인치 V2.2 한 대만 줄인 영상(720×1280)을 시험으로 튼다 — 다른 기기는 그대로(2026-12-30)", () => {
+  const cfg = normalizeRolling(JSON.parse(readFileSync(new URL("../public/rolling/rolling.json", import.meta.url), "utf8")));
+  const files = (did) => planFor(cfg, did, new Date("2026-12-30T07:00:00Z")).slides.map((s) => s.file).filter(Boolean);
+  const base = ["2612-xmas-mix-guro.mp4", "2612-pami-mio-reel.mp4", "2612-pami-ornament-adieu.mp4", "2612-core-item-guro.mp4"];
+  assert.deepEqual(files("DD-DID-BEA-43T-V2.2"), ["2612-xmas-mix-guro-720.mp4", base[1], base[2], "2612-core-item-guro-720.mp4"]);
+  for (const did of ["DD-DID-BEA-43T-V2.1", "DD-DID-ENT-75T-V2", "DD-DID-PB-50T-V2"]) assert.deepEqual(files(did), base);
+});
