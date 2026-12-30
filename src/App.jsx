@@ -41,6 +41,7 @@ const JOIN = "https://join.phamasquare.com/";
 import EntryGate, { SITE, SITE_EVENT } from "./EntryGate.jsx";
 import GuideFrame, { frameBack } from "./GuideFrame.jsx";
 import { usage, installUsage, mode as visit, GUIDE_ORIGIN } from "./usage.js";
+import { createBackGuard, wantsBackGuard } from "./backGuard.js";
 import { installHeat } from "./heatmap.js";
 import { GUIDE_PAGES, CONCERNS } from "./guide.js";
 import { loadCoreFeed, coreItems } from "./coreFeed.js";
@@ -502,6 +503,16 @@ export default function KioskApp() {
   }, [nav]);
   const tabTo = (tab) => { setActiveTab(tab); setNav([{ page:tab }]); };
   const goBack = () => { if (cur.page === "events" && frameBack()) return; if (FROM_WORLD && nav.length <= 2) { toWorld("close"); return; } if (nav.length > 1) pop(); else if (activeTab !== "home") tabTo("home"); };
+  /* 휴대폰의 뒤로 가기 — 위 ← 와 같은 자리로(backGuard.js). 깊이 = 쌓인 화면 + 홈이 아닌 탭 한 칸 */
+  const level = nav.length - 1 + (activeTab !== "home" ? 1 : 0);
+  const guard = useRef(null), stepBack = useRef(null);
+  stepBack.current = (by) => { if (by < nav.length) setNav(nav.slice(0, nav.length - by)); else tabTo("home"); };
+  useEffect(() => {
+    if (!wantsBackGuard({ device: visit.device, search: window.location.search, framed: window.top !== window.self })) return;
+    guard.current = createBackGuard({ win: window, onBack: (by) => stepBack.current(by) });
+    return () => { guard.current.stop(); guard.current = null; };
+  }, []);
+  useEffect(() => { if (guard.current) guard.current.set(level); }, [level]);
 
   /* 매장에 놓인 공용 단말입니다. 손님이 떠난 자리에 앞사람이 보던 화면이
      남아 있으면 다음 손님은 그 화면부터 시작하게 됩니다.
