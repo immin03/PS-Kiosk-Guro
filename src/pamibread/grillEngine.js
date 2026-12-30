@@ -1,5 +1,6 @@
 /* 파미빵 타이쿤 — 3D 굽기판. 규칙(tycoon.js)의 상태를 매 프레임 읽어 그리기만 하고, 누른 틀 번호를 돌려준다.
  * 파미 얼굴 틀 6개(3 × 2), 반죽 → 뒤집기 → 꺼내기 동작, 익은 정도 테두리(흰 진행 → 민트 알맞음 → 주황 조금 탐, 파미 머리 윤곽 띠), 김 · 연기. */
+import { viewRect } from "../zoom.js";
 import * as THREE from "three";
 import { drawFace } from "../pamitop/faceTexture.js";
 import { MOLDS, READY, PERFECT_HI, BURN, step, takeEvents, tapMold } from "./tycoon.js";
@@ -73,7 +74,7 @@ export class PamiGrill {
     this.ray = new THREE.Raycaster();
     this.onDown = (e) => {
       e.preventDefault();
-      const r = this.renderer.domElement.getBoundingClientRect();
+      const r = viewRect(this.renderer.domElement);
       const p = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       this.ray.setFromCamera(p, this.camera);
       const hit = this.ray.intersectObjects(this.hits, false)[0];

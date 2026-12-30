@@ -13,6 +13,8 @@ const MAX = 500, BATCH = 300;
 const clean = (s) => String(s == null ? "" : s).replace(/\s*\([^)]*\)\s*$/, "").replace(/\//g, " ").replace(/\s+/g, " ").trim().slice(0, 50);
 const kst = (t) => new Date(t + 9 * 3600e3).toISOString();
 
+const ua = (() => { const m = /Chrome\/(\d+)/.exec((typeof navigator !== "undefined" && navigator.userAgent) || ""); return "Chrome " + (m ? m[1] : "?"); })();
+
 export function createPlaylog({ store = STORE, device = "", url = SUPABASE_URL, key = SUPABASE_ANON, storage, storageKey = "ps_play_q", fetchFn, now = () => Date.now(), enabled = true } = {}) {
   /* q 보낼 줄 · hour/plays 이번 한 시간에 돈 횟수 · day/seen 오늘 이미 알린 시안 */
   let st = { q: [], hour: "", plays: {}, day: "", seen: {} };
@@ -36,10 +38,12 @@ export function createPlaylog({ store = STORE, device = "", url = SUPABASE_URL, 
     if (st.day !== day) { st.day = day; st.seen = {}; }
   };
   const api = {
-    video(name) {
+    /* 못 튼 영상 — 까닭과 브라우저 판까지(「실패/이름 · 까닭 · Chrome 판」). 첫 번은 바로, 그 뒤는 한 시간치씩 */
+    fail(name, why) { name = clean(name); if (name) api.video(name.slice(0, 20) + " · " + String(why).slice(0, 14) + " · " + ua, "실패/"); },
+    video(name, head = "영상/") {
       name = clean(name); if (!live || !name) return;
       roll();
-      const t = "영상/" + name;
+      const t = head + name;
       if (!st.seen[t]) { st.seen[t] = 1; push(t, 1); save(); api.flush(); return; }
       st.plays[t] = (st.plays[t] || 0) + 1; save();
     },

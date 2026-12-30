@@ -1,3 +1,4 @@
+import { viewRect } from "../zoom.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { INK, SUB, LINE, SOFT, MINT } from "../ui.jsx";
 import { createGame, setFilling, serve, trayCount, stampsFor, comboMult, FILLINGS, STAMP_MAX, STAMP_WON, TRAY_MAX, ROUND, HEARTS, BURN_COST } from "./tycoon.js";
@@ -113,7 +114,7 @@ export default function PamiBreadGame({ onExit, tabBar = 64 }) {
     const fit = () => {
       const el = stageRef.current; if (!el) return;
       const z = parseFloat(document.documentElement.style.zoom) || 1;
-      const top = el.getBoundingClientRect().top;
+      const top = viewRect(el).top;
       setStageH(Math.max(560, Math.round((window.innerHeight - top) / z - tabBar)));
     };
     fit();

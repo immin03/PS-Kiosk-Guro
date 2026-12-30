@@ -5,6 +5,7 @@ import { t } from "./i18n.js";
 import { resolveBaseRelativeUrl } from "./baseRelativeUrl.js";
 import { spotOf, clamp, stepIn, stepOut, scrollFor, boundsOf, fitTo, cellAt, IMG, MIN, MAX } from "./guideMapView.js";
 import { CELLS, routeTo } from "./guideCells.js";
+import { viewRect } from "./zoom.js";
 
 /* 매장 지도 — 손님 지도(STORE GUIDE MAP) 그림 한 장(2026-12-02 사용자 「손님지도로 바꿔야하나 · 도면 뜨는걸」).
  * 도면(FloorPlan)은 매대가 가늘고 글자가 작아 번호를 붙여도 읽히지 않았다. 손님 지도는 매장 사인과 같은 번호가 크게 있고
@@ -18,6 +19,8 @@ const SRC = resolveBaseRelativeUrl(import.meta.env.BASE_URL, `assets/store-guide
 /* 현재 위치 — 지도의 「엘리베이터 입구」 와 같은 청록 점과 옅은 원, 흰 테를 두른 글자(2026-12-03 시안 C). 빨간 점 · 알약은 지도와 따로 놀았다 */
 /* 칙칙한 7716 C 대신 화면 민트 한 값(2026-12-03 사용자 「칙칙한 민트색 쓰지 마」) */
 const HERE = BRAND.accent;
+/* 글자 흰 테 — 글자 획(WebkitTextStroke)과 paintOrder 는 옛 웹뷰에서 테가 글자를 덮어 「현재 위치」 가 하얗게 지워졌다(2026-12-29 하남). 그림자를 둘러 어디서나 같게 */
+const HALO = Array.from({ length: 16 }, (_, i) => `${(2 * Math.cos((i * Math.PI) / 8)).toFixed(2)}px ${(2 * Math.sin((i * Math.PI) / 8)).toFixed(2)}px 0 #FFFFFF`).join(",");
 const disc = (d, o) => ({ position: "absolute", width: d, height: d, borderRadius: "50%", background: HERE, opacity: o, transform: "translate(-50%,-50%)" });
 
 /* 길 점(평평한 [x,y,x,y…])의 꺾인 자리만 둥글린 경로 — 직각 꺾임이 날카로워 보이던 것을 한 가닥 선으로(2026-12-03 사용자 「라인 세련되게」) */
@@ -84,7 +87,7 @@ export default function GuideMap({ heading, lang = "ko", did = "", rack, path = 
   useEffect(() => {
     const el = box.current; let pinch = null, tap = null, lastTap = 0, moved = false, drag = null, pick = 0;
     /* 화면 전체 zoom(App.jsx) · 75" 판 축소 안에서도 맞게, 상자의 실제 크기와 안쪽 크기의 비로 바꾼다 */
-    const at = (x, y) => { const r = el.getBoundingClientRect(); const k = r.width / el.offsetWidth || 1; return { x: (x - r.left) / k, y: (y - r.top) / k }; };
+    const at = (x, y) => { const r = viewRect(el); const k = r.width / el.offsetWidth || 1; return { x: (x - r.left) / k, y: (y - r.top) / k }; };
     const two = (e) => { const [a, b] = e.touches; return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), m: at((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2) }; };
     const start = (e) => {
       if (e.touches.length === 2) { const p = two(e); pinch = { d: p.d, z: zr.current, m: p.m }; tap = null; moved = true; e.preventDefault(); }
@@ -174,7 +177,7 @@ export default function GuideMap({ heading, lang = "ko", did = "", rack, path = 
                 <span aria-hidden="true" style={{ ...disc(64, 0.1), animation: "gm-here 2.8s ease-in-out infinite" }} />
                 <span aria-hidden="true" style={disc(40, 0.14)} />
                 <span aria-hidden="true" style={{ ...disc(19, 1), boxSizing: "border-box", border: "3.5px solid #FFFFFF", boxShadow: "0 1px 3px rgba(45,55,61,.3)" }} />
-                <span style={{ position: "absolute", whiteSpace: "nowrap", color: HERE, fontSize: 14, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1, WebkitTextStroke: "4px #FFFFFF", paintOrder: "stroke",
+                <span style={{ position: "absolute", whiteSpace: "nowrap", color: HERE, fontSize: 14, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1, textShadow: HALO,
                   ...(spot.side === "left" ? { right: 18, top: 0, transform: "translateY(-50%)" } : { left: 0, bottom: 18, transform: "translateX(-50%)" }) }}>{t(lang, "youAreHere")}</span>
               </div>
             )}

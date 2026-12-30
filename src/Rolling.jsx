@@ -16,7 +16,8 @@ const BASE = import.meta.env.BASE_URL;
 /* 이 기기 코드 — 주소의 ?did=, 빠졌으면 이 탭에 기억한 것(main.jsx 와 같은 규칙). 기기마다 목록 · 운영 시간이 다를 수 있다 */
 const DID = (() => { let d = ""; try { d = new URLSearchParams(window.location.search).get("did") || sessionStorage.getItem("ps_did") || ""; } catch (e) {} return d; })();
 const PLAN_CHECK_MS = 30_000;
-const OPEN_MS = 10_000;   /* 영상이 이 안에 안 뜨면 다음 차례로 */
+const OPEN_MS = 10_000;   /* 영상이 이 안에 안 뜨면 한 번 더, 그다음은 다음 차례로 */
+const RETRY_MS = 1200;     /* 다시 열기 전 — 셋탑이 앞 플레이어를 놓을 틈 */
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";   /* 운영 시간 · 기간 경계를 이만큼마다 다시 본다 */
 
 /* PS-OS 에서 내린 영상 — 못 읽으면(망 끊김 · 함수 없음) 마지막으로 읽은 것을 그대로 쓴다. 4초 안에 답이 없어도 롤링은 돈다 */
@@ -96,7 +97,8 @@ export default function Rolling({ children }) {
   const showDark = on && plan.mode === "dark";
   /* 만진 순간 떠 있던 것 — 시안 기록(playlog)용. 롤링이 멈춘 뒤의 터치는 다시 적지 않는다 */
   const curRef = useRef(null);
-  curRef.current = cur;
+  /* 아직 안 뜬 영상을 만진 것은 보이던 홈을 만진 것이다 */
+  curRef.current = cur && cur.type === "video" && !ready ? { type: "kiosk" } : cur;
 
   /* 다음 차례 — 끝에서 처음으로 돌 때 설정을 다시 읽는다(못 읽으면 쓰던 것 그대로) */
   const next = useCallback(() => {
@@ -107,23 +109,49 @@ export default function Rolling({ children }) {
   }, [idx]);
 
   /* 차례마다 — 키오스크는 sec 초 뒤 넘김. 영상은 홈 배너 영상을 비운 뒤 열고, 첫 장면이 뜨면 판을 덮고, 끝나면(ended) 넘긴다.
-     열리기 전에는 키오스크 홈이 그대로 보여 검은 틈이 없다. sec 는 영상이 중간에 멈췄을 때 대비한 최대 시간(뜬 때부터) */
+     열리기 전에는 키오스크 홈이 그대로 보여 검은 틈이 없다. sec 는 영상이 중간에 멈췄을 때 대비한 최대 시간(뜬 때부터).
+     한 번에 못 열면 비우고 한 번 더 — 그래도 안 되면 까닭을 남기고 다음 차례로(2026-12-29 구로 세 대가 하루 종일 재생 0, 까닭을 알 길이 없었다) */
   useEffect(() => {
     if (!cur) return;
-    if (cur.type !== "video") { const t = setTimeout(next, cur.sec * 1000); return () => clearTimeout(t); }
+    if (cur.type !== "video") {
+      /* 쉬는 동안 다음 영상 파일만 미리 받아 둔다 — 플레이어는 열지 않는다. 느린 망에서 여는 시간을 넘기지 않게 */
+      const n = slides[nextIndex(idx, slides.length)];
+      const ctl = new AbortController();
+      if (n && n.type === "video") fetch(videoUrl(n.file, BASE), { signal: ctl.signal }).then((r) => r.arrayBuffer()).catch(() => {});
+      const t = setTimeout(next, cur.sec * 1000);
+      return () => { clearTimeout(t); ctl.abort(); };
+    }
     const v = vid.current; if (!v) return;
-    let done = false, seen = false, limit;
+    let done = false, seen = false, tries = 0, start, wait, limit;
+    const name = cur.name || cur.file;
     const go = () => { if (done) return; done = true; next(); };
-    /* 틀지 못하면(디코더 부족 · 파일 오류) 오래 붙들지 않고 다음 차례로 */
-    const start = setTimeout(() => { v.muted = true; v.src = videoUrl(cur.file, BASE); const p = v.play(); if (p) p.catch(() => { if (!done) limit = setTimeout(go, 800); }); }, GAP_MS);
-    const wait = setTimeout(go, OPEN_MS);
-    /* 재생 횟수는 실제로 뜬 것만 센다 */
-    const shown = () => { if (seen || done) return; seen = true; clearTimeout(wait); setReady(true); playlog.video(cur.name || cur.file); limit = setTimeout(go, (cur.sec + 1) * 1000); };
-    v.addEventListener("playing", shown); v.addEventListener("ended", go); v.addEventListener("error", go);
+    const open = (gap) => {
+      const n = (tries += 1);
+      start = setTimeout(() => {
+        v.muted = true; v.src = videoUrl(cur.file, BASE);
+        const p = v.play(); if (p) p.catch((e) => { if (n === tries) fail((e && e.name) || "play"); });
+        wait = setTimeout(() => fail("시간 초과 " + v.readyState), OPEN_MS);
+      }, gap);
+    };
+    const fail = (why) => {
+      if (done || seen) return;
+      clearTimeout(start); clearTimeout(wait);
+      if (tries < 2) { releaseVideo(v); open(RETRY_MS); return; }
+      playlog.fail(name, why); go();
+    };
+    /* 재생 횟수는 실제로 뜬 것만 센다. playing 을 안 보내는 웹뷰도 있어 시간이 흐르는 것으로도 본다 */
+    const shown = (e) => {
+      if (seen || done || (e.type === "timeupdate" && !(v.currentTime > 0))) return;
+      seen = true; clearTimeout(wait); setReady(true); playlog.video(name); limit = setTimeout(go, (cur.sec + 1) * 1000);
+    };
+    const onErr = () => { if (!v.getAttribute("src")) return; if (seen) go(); else fail("오류 " + ((v.error && v.error.code) || 0)); };
+    const evs = [["playing", shown], ["timeupdate", shown], ["ended", go], ["error", onErr]];
+    evs.forEach(([k, f]) => v.addEventListener(k, f));
     setRollBusy(true);
+    open(GAP_MS);
     return () => {
       done = true; [start, wait, limit].forEach(clearTimeout);
-      v.removeEventListener("playing", shown); v.removeEventListener("ended", go); v.removeEventListener("error", go);
+      evs.forEach(([k, f]) => v.removeEventListener(k, f));
       releaseVideo(v); setReady(false); setRollBusy(false);
     };
   }, [cur, idx, next]);
@@ -156,6 +184,8 @@ export default function Rolling({ children }) {
   }, [cfg]);
 
   const showVideo = !!(cur && cur.type === "video" && ready);
+  /* 여는 중 — 판을 거의 투명하게 띄워 둔다. 아예 숨긴 영상은 틀지 않는 웹뷰가 있을 수 있어(구로 셋탑 의심) */
+  const opening = !!(cur && cur.type === "video" && !ready);
   /* 판을 덮는 때 — 영상 차례, 또는 운영 시간 밖 검은 화면(dark). 둘 다 만지면 키오스크 */
   const cover = showVideo || showDark;
   return (
@@ -168,7 +198,7 @@ export default function Rolling({ children }) {
           onPointerDown={(e) => { if (cover) { e.preventDefault(); setShield(true); setTimeout(() => setShield(false), 500); } }}
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
           style={{ position: "fixed", inset: 0, zIndex: 2147483000, background: showDark ? "#000000" : showVideo ? cfg.bg : "transparent",
-            visibility: cover || shield ? "visible" : "hidden", pointerEvents: cover || shield ? "auto" : "none" }}>
+            visibility: cover || shield || opening ? "visible" : "hidden", opacity: opening && !shield ? 0.01 : 1, pointerEvents: cover || shield ? "auto" : "none" }}>
           {/* poster 는 투명 한 점 — 첫 장면이 뜨기 전 웹뷰가 그리는 큰 회색 재생 표시를 막는다 */}
           <video ref={vid} poster={BLANK} muted playsInline
             style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: (cur && cur.fit) || "cover" }} />

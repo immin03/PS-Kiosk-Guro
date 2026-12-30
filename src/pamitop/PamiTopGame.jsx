@@ -1,3 +1,4 @@
+import { viewRect } from "../zoom.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { INK, SUB, LINE, SOFT, MINT } from "../ui.jsx";
 import { stampsFor, STAMP_MAX, STAMP_EVERY, SPEED_EVERY, RANDOM_DIR_AT } from "./cut.js";
@@ -68,7 +69,7 @@ export default function PamiTopGame({ onExit }) {
     const fit = () => {
       const el = stageRef.current; if (!el) return;
       const z = parseFloat(document.documentElement.style.zoom) || 1;
-      const top = el.getBoundingClientRect().top;
+      const top = viewRect(el).top;
       setStageH(Math.max(440, Math.round((window.innerHeight - top) / z - 64)));
     };
     fit();

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { guideUrl } from "./guide.js";
 import { BRAND, RADIUS } from "./theme.js";
+import ZoomFrame from "./ZoomFrame.jsx";
 
 /* 이 판(배포본 기준)의 theme 에는 글자 층 표가 없어 값을 여기 둡니다 — 배포본 화면과 같은 값 */
 const TYPE = { title: 16, body: 13 };
@@ -81,19 +82,18 @@ export default function GuideFrame({ path, lang, nonce = 0, url, title }) {
   }
 
   return (
-    <div style={{ position: "relative", height: h, background: BRAND.bg }}>
+    <div style={{ position: "relative", height: h, background: BRAND.bg, overflow: "hidden" }}>
       {state === "loading" && slow && (
         <p style={{ position: "absolute", inset: 0, margin: 0, display: "flex", alignItems: "center", justifyContent: "center",
           fontSize: TYPE["body"], color: BRAND.gray }}>{t(lang, "guideLoading")}</p>
       )}
-      <iframe
+      <ZoomFrame
         key={`${src}#${tryNo}#${nonce}`}
         src={src}
         title={title || t(lang, "tabGuide")}
         onLoad={() => { setState("ready"); if (url) { if (frame.skip) frame.skip = false; else frame.depth += 1; } }}
         allow="clipboard-write"
-        style={{ position: "relative", display: "block", width: "100%", height: "100%", border: "none",
-          opacity: state === "ready" ? 1 : 0 }}
+        style={{ position: "relative", opacity: state === "ready" ? 1 : 0 }}
       />
     </div>
   );

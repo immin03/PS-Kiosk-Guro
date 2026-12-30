@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { BRAND } from "./theme.js";
+import ZoomFrame from "./ZoomFrame.jsx";
 
 /* 홈페이지를 키오스크 안에 띄운다(2026-11-19 사용자 「홈페이지 들어가면 홈으로 갈 길이 없어, 하단 홈 고정」).
  * 예전엔 매장 기기 브라우저가 홈페이지로 통째로 넘어가 돌아올 단추가 없었다. 이제 머리줄 · 아래 탭이 그대로 남는다 */
@@ -17,8 +18,8 @@ export default function SiteFrame({ src, title }) {
     return () => window.removeEventListener("resize", fit);
   }, []);
   return (
-    <div style={{ height: h, background: BRAND.bg }}>
-      <iframe src={src} title={title} allow="camera; fullscreen; clipboard-write" style={{ width: "100%", height: "100%", border: 0, display: "block" }} />
+    <div style={{ height: h, background: BRAND.bg, overflow: "hidden" }}>
+      <ZoomFrame src={src} title={title} allow="camera; fullscreen; clipboard-write" />
     </div>
   );
 }
