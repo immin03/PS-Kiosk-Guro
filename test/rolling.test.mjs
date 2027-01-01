@@ -79,11 +79,11 @@ test("자정을 넘기는 운영 시간", () => {
 test("touch: false 인 영상 장만 터치 안내를 끈다 — 지점 기기는 * 키로 지점 영상까지, 가챠 영상은 내림(2026-12-25)", () => {
   const raw = JSON.parse(readFileSync(new URL("../public/rolling/rolling.json", import.meta.url), "utf8"));
   const cfg = normalizeRolling(raw);
-  const day = new Date("2026-12-27T03:00:00Z");
+  const day = new Date("2027-01-02T03:00:00Z");
   const hn = planFor(cfg, "DD-KSK-ENT-V1", day).slides.filter((s) => s.type === "video");
   const gr = planFor(cfg, "DD-DID-ENT-75T-V2", day).slides.filter((s) => s.type === "video");
   assert.ok(![...hn, ...gr].some((s) => /gacha/.test(s.file)));
-  assert.ok(hn.some((s) => s.file === "2612-core-item-hanam.mp4" && s.touch === false) && gr.some((s) => s.file === "2612-core-item-guro.mp4" && s.touch === false));
+  assert.ok(hn.some((s) => s.file === "2701-core-item-hanam.mp4" && s.touch === false) && gr.some((s) => s.file === "2701-core-item-guro.mp4" && s.touch === false));
   assert.ok(!hn.some((s) => /core-item-guro/.test(s.file)) && !gr.some((s) => /core-item-hanam/.test(s.file)));
   for (const l of [hn, gr]) assert.ok(l.filter((s) => s.touch === false).length === 2 && l.every((s) => s.touch === false || s.touch === undefined));
   for (const did of ["DD-KSK-ENT-V1", "DD-DID-ENT-75T-V2"]) {
@@ -96,9 +96,9 @@ test("연말 합본(크리스마스 레드)은 1월 3일까지 첫 영상으로 
   const cfg = normalizeRolling(JSON.parse(readFileSync(new URL("../public/rolling/rolling.json", import.meta.url), "utf8")));
   for (const [did, store] of [["DD-KSK-ENT-V1", "hanam"], ["DD-DID-ENT-75T-V2", "guro"]]) {
     const at = (t) => planFor(cfg, did, new Date(t)).slides;
-    for (const t of ["2026-12-26T03:00:00Z", "2027-01-03T13:59:00Z"]) {
+    for (const t of ["2027-01-01T03:00:00Z", "2027-01-03T13:59:00Z"]) {
       const l = at(t);
-      assert.deepEqual(l.map((s) => s.file || s.type), ["kiosk", `2612-xmas-mix-${store}.mp4`, "kiosk", "2612-pami-mio-reel.mp4", "kiosk", "2612-pami-ornament-adieu.mp4", "kiosk", `2612-core-item-${store}.mp4`]);
+      assert.deepEqual(l.map((s) => s.file || s.type), ["kiosk", `2612-xmas-mix-${store}.mp4`, "kiosk", "2612-pami-mio-reel.mp4", "kiosk", "2612-pami-ornament-adieu.mp4", "kiosk", `2701-core-item-${store}.mp4`]);
       assert.equal(l[1].touch, false);
     }
     assert.ok(!at("2027-01-04T03:00:00Z").some((s) => s.file));
@@ -125,8 +125,14 @@ test("롤링 폴더의 영상은 모두 목록이나 보관(archive)에 적혀 �
 
 test("구로 43인치 V2.2 한 대만 줄인 영상(720×1280)을 시험으로 튼다 — 다른 기기는 그대로(2026-12-30)", () => {
   const cfg = normalizeRolling(JSON.parse(readFileSync(new URL("../public/rolling/rolling.json", import.meta.url), "utf8")));
-  const files = (did) => planFor(cfg, did, new Date("2026-12-30T07:00:00Z")).slides.map((s) => s.file).filter(Boolean);
-  const base = ["2612-xmas-mix-guro.mp4", "2612-pami-mio-reel.mp4", "2612-pami-ornament-adieu.mp4", "2612-core-item-guro.mp4"];
-  assert.deepEqual(files("DD-DID-BEA-43T-V2.2"), ["2612-xmas-mix-guro-720.mp4", base[1], base[2], "2612-core-item-guro-720.mp4"]);
+  const files = (did) => planFor(cfg, did, new Date("2027-01-02T07:00:00Z")).slides.map((s) => s.file).filter(Boolean);
+  const base = ["2612-xmas-mix-guro.mp4", "2612-pami-mio-reel.mp4", "2612-pami-ornament-adieu.mp4", "2701-core-item-guro.mp4"];
+  assert.deepEqual(files("DD-DID-BEA-43T-V2.2"), ["2612-xmas-mix-guro-720.mp4", base[1], base[2], "2701-core-item-guro-720.mp4"]);
   for (const did of ["DD-DID-BEA-43T-V2.1", "DD-DID-ENT-75T-V2", "DD-DID-PB-50T-V2"]) assert.deepEqual(files(did), base);
+});
+
+test("정가로 잘못 나간 12월 코어 아이템 영상은 어느 기기에도 걸리지 않는다(2027-01-01)", () => {
+  const raw = JSON.parse(readFileSync(new URL("../public/rolling/rolling.json", import.meta.url), "utf8"));
+  const on = [raw, ...Object.values(raw.devices)].flatMap((d) => (d.slides || []).map((s) => s.file || ""));
+  assert.ok(!on.some((f) => /^2612-core-item/.test(f)));
 });

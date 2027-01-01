@@ -93,11 +93,11 @@
         {
           "type": "video",
           "name": "코어 아이템 하남 (요즘 하남점에서 많이 찾아요)",
-          "file": "2612-core-item-hanam.mp4",
+          "file": "2701-core-item-hanam.mp4",
           "sec": 18,
           "fit": "cover",
           "touch": false,
-          "from": "2026-12-26",
+          "from": "2027-01-01",
           "to": "2027-01-03"
         }
       ]
@@ -154,11 +154,11 @@
         {
           "type": "video",
           "name": "코어 아이템 구로 (요즘 구로점에서 많이 찾아요)",
-          "file": "2612-core-item-guro.mp4",
+          "file": "2701-core-item-guro.mp4",
           "sec": 18,
           "fit": "cover",
           "touch": false,
-          "from": "2026-12-26",
+          "from": "2027-01-01",
           "to": "2027-01-03"
         }
       ]
@@ -215,11 +215,11 @@
         {
           "type": "video",
           "name": "시험 720 코어 아이템 구로",
-          "file": "2612-core-item-guro-720.mp4",
+          "file": "2701-core-item-guro-720.mp4",
           "sec": 18,
           "fit": "cover",
           "touch": false,
-          "from": "2026-12-26",
+          "from": "2027-01-01",
           "to": "2027-01-03"
         }
       ]
@@ -248,6 +248,25 @@
       "prev": [
         "2612-gacha-guro.mp4",
         "2612-gacha-red-guro.mp4"
+      ]
+    },
+    {
+      "store": "hanam",
+      "name": "코어 아이템 하남 12월 판 (정가로 잘못 나감)",
+      "file": "2612-core-item-hanam.mp4",
+      "sec": 18,
+      "from": "2026-12-26",
+      "to": "2026-12-31"
+    },
+    {
+      "store": "guro",
+      "name": "코어 아이템 구로 12월 판 (정가로 잘못 나감)",
+      "file": "2612-core-item-guro.mp4",
+      "sec": 18,
+      "from": "2026-12-26",
+      "to": "2026-12-31",
+      "prev": [
+        "2612-core-item-guro-720.mp4"
       ]
     }
   ],
