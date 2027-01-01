@@ -1,5 +1,5 @@
 /* 자동 생성 — 직접 고치지 마세요. 갱신: node scripts/sync-products.mjs
- * 정본: PS-OS catalog/pog.json(구로 랙 자리) + catalog/products.json(상품 원장 2026-12-25).
+ * 정본: PS-OS catalog/pog.json(구로 랙 자리) + catalog/products.json(상품 원장 2026-12-30).
  * 빌드할 때만 읽습니다. 앱 코드에서 import 하지 마세요 — scripts/publish-catalog.mjs 가 화면별 조각으로 나눕니다.
  */
 
@@ -20265,7 +20265,7 @@ export const ALL_PRODUCTS = [
     "spec": "",
     "sale": 0,
     "bc": "8806325614661",
-    "price": 12300,
+    "price": 17800,
     "img": "./thumbs/8806325614661.webp"
   },
   {

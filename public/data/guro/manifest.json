@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "currentVersion": "848b725287230709",
-  "baseUrl": "releases/848b725287230709/",
+  "currentVersion": "951c65ab9f357251",
+  "baseUrl": "releases/951c65ab9f357251/",
   "resources": {
     "brands": "brands.json",
     "searchIndex": "search-index.json",
