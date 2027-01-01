@@ -87,8 +87,10 @@ test("touch: false 인 영상 장만 터치 안내를 끈다 — 지점 기기�
   assert.ok(!hn.some((s) => /core-item-guro/.test(s.file)) && !gr.some((s) => /core-item-hanam/.test(s.file)));
   for (const l of [hn, gr]) assert.ok(l.filter((s) => s.touch === false).length === 2 && l.every((s) => s.touch === false || s.touch === undefined));
   for (const did of ["DD-KSK-ENT-V1", "DD-DID-ENT-75T-V2"]) {
-    const after = planFor(cfg, did, new Date("2027-01-04T03:00:00Z")).slides;
-    assert.ok(!after.some((s) => /gacha|core-item/.test(s.file || "")));
+    const files = (t) => planFor(cfg, did, new Date(t)).slides.map((s) => s.file || "");
+    assert.ok(!files("2027-01-04T03:00:00Z").some((f) => /gacha/.test(f)));
+    assert.ok(files("2027-01-31T03:00:00Z").some((f) => /2701-core-item/.test(f)));   /* 코어 아이템은 1월 말까지(2027-01-01 사용자) */
+    assert.ok(!files("2027-02-01T03:00:00Z").some((f) => /core-item/.test(f)));
   }
 });
 
@@ -101,7 +103,7 @@ test("연말 합본(크리스마스 레드)은 1월 3일까지 첫 영상으로 
       assert.deepEqual(l.map((s) => s.file || s.type), ["kiosk", `2612-xmas-mix-${store}.mp4`, "kiosk", "2612-pami-mio-reel.mp4", "kiosk", "2612-pami-ornament-adieu.mp4", "kiosk", `2701-core-item-${store}.mp4`]);
       assert.equal(l[1].touch, false);
     }
-    assert.ok(!at("2027-01-04T03:00:00Z").some((s) => s.file));
+    assert.deepEqual(at("2027-01-04T03:00:00Z").map((s) => s.file || s.type), ["kiosk", `2701-core-item-${store}.mp4`]);
   }
 });
 

@@ -90,11 +90,10 @@ export function inHours(h, hm) {
 
 /* 지금 이 기기가 할 일 — mode: roll(돌림) · kiosk(키오스크만) · dark(검은 화면). slides 는 오늘 기간에 드는 것만.
    기간이 다 지나 영상이 하나도 안 남으면 롤링하지 않고 키오스크만 */
-/* off — PS-OS 고객 화면 › 롤링 영상에서 내린 것(「지점:파일」, 2026-12-25). 내린 영상을 빼고, 그 자리에 키오스크 홈이 잇달아 서면 하나만 남긴다 */
+/* off — PS-OS 고객 화면 › 롤링 영상에서 내린 것(「지점:파일」, 2026-12-25). 내린 영상을 빼고, 그 자리에 키오스크 홈이 잇달아 서면 하나만 남긴다.
+   기간이 끝나 빠진 영상 자리도 같다(2027-01-01) */
 export function dropOff(slides, off, store) {
-  if (!Array.isArray(off) || !off.length) return slides;
-  const left = slides.filter((s) => s.type !== "video" || !off.includes(`${store}:${s.file}`));
-  if (left.length === slides.length) return slides;
+  const left = Array.isArray(off) && off.length ? slides.filter((s) => s.type !== "video" || !off.includes(`${store}:${s.file}`)) : slides;
   return left.filter((s, i) => s.type !== "kiosk" || !i || left[i - 1].type !== "kiosk");
 }
 export function planFor(cfg, did, now = new Date(), off = [], store = "") {
