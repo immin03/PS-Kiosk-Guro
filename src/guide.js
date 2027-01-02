@@ -8,7 +8,7 @@ import { mode, usage } from "./usage.js";
  *
  * 주소를 바꾸려면 빌드할 때 VITE_GUIDE_URL 을 줍니다.
  */
-export const GUIDE_BASE = (import.meta.env.VITE_GUIDE_URL || "https://ps-aihealthguide.netlify.app").replace(/\/$/, "");
+export const GUIDE_BASE = (import.meta.env.VITE_GUIDE_URL || "https://health.phamasquare.com").replace(/\/$/, "");
 
 /* 고민 칩 — 가이드 「주제로 빠르게 보기」(explore.html?topic=) 의 주제 id 입니다.
    가이드 js/wellness-content.js 에 있는 주제만 씁니다. */
