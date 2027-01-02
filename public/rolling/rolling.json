@@ -49,6 +49,20 @@
         },
         {
           "type": "video",
+          "name": "새해 댓글 이벤트 하남 (팔로우 · 채팅 · 전용 QR)",
+          "file": "2701-newyear-hanam.mp4",
+          "sec": 26,
+          "fit": "cover",
+          "touch": false,
+          "from": "2027-01-01",
+          "to": "2027-01-15"
+        },
+        {
+          "type": "kiosk",
+          "sec": 12
+        },
+        {
+          "type": "video",
           "name": "연말 합본 하남 (트리 · 가챠 QR · 메리 웰니스마스)",
           "file": "2612-xmas-mix-hanam.mp4",
           "sec": 23,
@@ -110,6 +124,20 @@
         },
         {
           "type": "video",
+          "name": "새해 댓글 이벤트 구로 (팔로우 · 채팅 · 전용 QR)",
+          "file": "2701-newyear-guro.mp4",
+          "sec": 26,
+          "fit": "cover",
+          "touch": false,
+          "from": "2027-01-01",
+          "to": "2027-01-15"
+        },
+        {
+          "type": "kiosk",
+          "sec": 12
+        },
+        {
+          "type": "video",
           "name": "연말 합본 구로 (트리 · 가챠 QR · 메리 웰니스마스)",
           "file": "2612-xmas-mix-guro.mp4",
           "sec": 23,
@@ -165,6 +193,20 @@
     },
     "DD-DID-BEA-43T-V2.2": {
       "slides": [
+        {
+          "type": "kiosk",
+          "sec": 12
+        },
+        {
+          "type": "video",
+          "name": "시험 720 새해 댓글 이벤트 구로",
+          "file": "2701-newyear-guro-720.mp4",
+          "sec": 26,
+          "fit": "cover",
+          "touch": false,
+          "from": "2027-01-01",
+          "to": "2027-01-15"
+        },
         {
           "type": "kiosk",
           "sec": 12

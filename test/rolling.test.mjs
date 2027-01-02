@@ -85,7 +85,7 @@ test("touch: false 인 영상 장만 터치 안내를 끈다 — 지점 기기�
   assert.ok(![...hn, ...gr].some((s) => /gacha/.test(s.file)));
   assert.ok(hn.some((s) => s.file === "2701-core-item-hanam.mp4" && s.touch === false) && gr.some((s) => s.file === "2701-core-item-guro.mp4" && s.touch === false));
   assert.ok(!hn.some((s) => /core-item-guro/.test(s.file)) && !gr.some((s) => /core-item-hanam/.test(s.file)));
-  for (const l of [hn, gr]) assert.ok(l.filter((s) => s.touch === false).length === 2 && l.every((s) => s.touch === false || s.touch === undefined));
+  for (const l of [hn, gr]) assert.ok(l.filter((s) => s.touch === false).length === 3 && l.every((s) => s.touch === false || s.touch === undefined));
   for (const did of ["DD-KSK-ENT-V1", "DD-DID-ENT-75T-V2"]) {
     const files = (t) => planFor(cfg, did, new Date(t)).slides.map((s) => s.file || "");
     assert.ok(!files("2027-01-04T03:00:00Z").some((f) => /gacha/.test(f)));
@@ -94,16 +94,17 @@ test("touch: false 인 영상 장만 터치 안내를 끈다 — 지점 기기�
   }
 });
 
-test("연말 합본(크리스마스 레드)은 1월 3일까지 첫 영상으로 돌고, 영상 사이마다 키오스크 홈이 한 번 선다(2026-12-26)", () => {
+test("새해 댓글 이벤트가 1월 15일까지 첫 영상으로, 연말 합본은 1월 3일까지 그다음으로 돌고, 영상 사이마다 키오스크 홈이 한 번 선다(2026-12-26)", () => {
   const cfg = normalizeRolling(JSON.parse(readFileSync(new URL("../public/rolling/rolling.json", import.meta.url), "utf8")));
   for (const [did, store] of [["DD-KSK-ENT-V1", "hanam"], ["DD-DID-ENT-75T-V2", "guro"]]) {
     const at = (t) => planFor(cfg, did, new Date(t)).slides;
     for (const t of ["2027-01-01T03:00:00Z", "2027-01-03T13:59:00Z"]) {
       const l = at(t);
-      assert.deepEqual(l.map((s) => s.file || s.type), ["kiosk", `2612-xmas-mix-${store}.mp4`, "kiosk", "2612-pami-mio-reel.mp4", "kiosk", "2612-pami-ornament-adieu.mp4", "kiosk", `2701-core-item-${store}.mp4`]);
+      assert.deepEqual(l.map((s) => s.file || s.type), ["kiosk", `2701-newyear-${store}.mp4`, "kiosk", `2612-xmas-mix-${store}.mp4`, "kiosk", "2612-pami-mio-reel.mp4", "kiosk", "2612-pami-ornament-adieu.mp4", "kiosk", `2701-core-item-${store}.mp4`]);
       assert.equal(l[1].touch, false);
     }
-    assert.deepEqual(at("2027-01-04T03:00:00Z").map((s) => s.file || s.type), ["kiosk", `2701-core-item-${store}.mp4`]);
+    for (const t of ["2027-01-04T03:00:00Z", "2027-01-15T13:00:00Z"]) assert.deepEqual(at(t).map((s) => s.file || s.type), ["kiosk", `2701-newyear-${store}.mp4`, "kiosk", `2701-core-item-${store}.mp4`]);
+    assert.deepEqual(at("2027-01-16T03:00:00Z").map((s) => s.file || s.type), ["kiosk", `2701-core-item-${store}.mp4`]);
   }
 });
 
@@ -128,8 +129,8 @@ test("롤링 폴더의 영상은 모두 목록이나 보관(archive)에 적혀 �
 test("구로 43인치 V2.2 한 대만 줄인 영상(720×1280)을 시험으로 튼다 — 다른 기기는 그대로(2026-12-30)", () => {
   const cfg = normalizeRolling(JSON.parse(readFileSync(new URL("../public/rolling/rolling.json", import.meta.url), "utf8")));
   const files = (did) => planFor(cfg, did, new Date("2027-01-02T07:00:00Z")).slides.map((s) => s.file).filter(Boolean);
-  const base = ["2612-xmas-mix-guro.mp4", "2612-pami-mio-reel.mp4", "2612-pami-ornament-adieu.mp4", "2701-core-item-guro.mp4"];
-  assert.deepEqual(files("DD-DID-BEA-43T-V2.2"), ["2612-xmas-mix-guro-720.mp4", base[1], base[2], "2701-core-item-guro-720.mp4"]);
+  const base = ["2701-newyear-guro.mp4", "2612-xmas-mix-guro.mp4", "2612-pami-mio-reel.mp4", "2612-pami-ornament-adieu.mp4", "2701-core-item-guro.mp4"];
+  assert.deepEqual(files("DD-DID-BEA-43T-V2.2"), ["2701-newyear-guro-720.mp4", "2612-xmas-mix-guro-720.mp4", base[2], base[3], "2701-core-item-guro-720.mp4"]);
   for (const did of ["DD-DID-BEA-43T-V2.1", "DD-DID-ENT-75T-V2", "DD-DID-PB-50T-V2"]) assert.deepEqual(files(did), base);
 });
 
